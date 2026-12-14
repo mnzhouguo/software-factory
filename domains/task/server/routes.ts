@@ -12,13 +12,27 @@ export async function ensureWorkSchema() {
 const label = z.string().trim().min(1).max(120);
 const note = z.string().trim().min(1).max(100000);
 const user = z.string().regex(/^[a-f0-9]{64}$/);
-const project = z.object({ title:label, goal:note, members:z.array(user).max(100).default([]), knowledge:z.string().max(500000).default('') });
+const project = z.object({
+  title: label,
+  goal: note,
+  members: z.array(user).max(100).default([]),
+  knowledge: z.string().max(500000).default(''),
+  template: z.string().trim().max(64).default(''),
+});
 const task = z.object({ title:label, criteria:note, agent:label, assignee:user, due:z.string().datetime(),
   mode:z.enum(['auto','guided','manual']), depends:z.array(z.string().uuid()).max(50).default([]),
   skill:z.enum(['harmony-policy','digest']).default('digest'), repeatDays:z.number().int().min(0).max(365).default(0) });
 type Event = {at:number, actor:string, action:string, text:string};
 type Task = z.infer<typeof task> & {id:string, status:string, events:Event[], versions:Event[], device?:string, lease?:string, until?:number, rev:number};
-type Project = z.infer<typeof project> & {id:string,owner:string,tasks:Task[],nodes:Record<string,number>};
+type Project = z.infer<typeof project> & {
+  id: string;
+  owner: string;
+  tasks: Task[];
+  nodes: Record<string, number>;
+  createdAt: number;
+  updatedAt: number;
+  archived?: boolean;
+};
 const fresh = (input:z.infer<typeof task>):Task => ({...input,id:randomUUID(),status:input.mode==='auto'?'queued':'pending',events:[],versions:[],rev:1});
 class Conflict extends Error {}
 function check(ok:unknown, message='状态已变更，请刷新后重试'): asserts ok { if(!ok) throw new Conflict(message); }
@@ -48,21 +62,42 @@ workRouter.post('/',async(req,res)=>{
     let result:unknown={};
     if(b.op==='list'){
       const [rows]=await db.query<RowDataPacket[]>('SELECT body FROM work_projects WHERE workspace_id=?',[workspace]);
-      const projects:Project[]=rows.map(row=>JSON.parse(row.body)).filter(p=>p.members.includes(me));
+      const projects:Project[]=rows.map(row=>{
+        const p=JSON.parse(row.body) as Project;
+        if(!p.createdAt) p.createdAt = 0;
+        if(!p.updatedAt) p.updatedAt = p.createdAt;
+        if(p.template === undefined) p.template = '';
+        return p;
+      }).filter(p=>p.members.includes(me) && !p.archived);
       for(const p of projects){expire(p,now); for(const t of p.tasks) delete t.lease;}
       result={me,projects,agents};
     }else if(b.op==='create'){
       const data=project.parse(b);
-      const p:Project={...data,id:randomUUID(),owner:me,members:[...new Set([me,...data.members])],tasks:[],nodes:{}};
-      await db.query('INSERT INTO work_projects VALUES(?,?,?)',[workspace,p.id,JSON.stringify(p)]);result={id:p.id};
+      const p:Project={
+        ...data,
+        id:randomUUID(),
+        owner:me,
+        members:[...new Set([me,...data.members])],
+        tasks:[],
+        nodes:{},
+        createdAt:now,
+        updatedAt:now,
+        archived:false,
+      };
+      await db.query('INSERT INTO work_projects VALUES(?,?,?)',[workspace,p.id,JSON.stringify(p)]);
+      result={id:p.id,createdAt:p.createdAt,template:p.template};
     }else{
       const [rows]=await db.query<RowDataPacket[]>('SELECT body FROM work_projects WHERE workspace_id=? AND id=? FOR UPDATE',[workspace,z.string().uuid().parse(b.project)]);
       const p:Project|undefined=rows.length?JSON.parse(rows[0].body):undefined;
       if(!p || !p.members.includes(me)){await db.rollback();res.status(404).json({error:'项目不存在或无权访问'});return;}
+      if(!p.createdAt) p.createdAt = now;
+      if(p.template === undefined) p.template = '';
       expire(p,now);
       const owner=p.owner===me;
       const allowed=(id:string)=>agents.some(a=>a.id===id);
-      if(b.op==='invite'){
+      if(b.op==='archive'){
+        check(owner); p.archived=true;
+      }else if(b.op==='invite'){
         check(owner); const id=user.parse(b.member); if(!p.members.includes(id))p.members.push(id);
       }else if(b.op==='add'){
         check(owner);const data=task.parse(b);
@@ -106,6 +141,7 @@ workRouter.post('/',async(req,res)=>{
         }
         if(b.op!=='renew'){t.rev++;t.events.push(b.op==='submit'?{...event,text:'提交 v'+t.versions.length}:event);}
       }
+      p.updatedAt = now;
       await db.query('UPDATE work_projects SET body=? WHERE workspace_id=? AND id=?',[JSON.stringify(p),workspace,p.id]);
     }
     await db.commit();res.json(result);
