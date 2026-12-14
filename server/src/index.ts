@@ -22,6 +22,8 @@ import { ensureDefaultWorkspace } from "../../domains/workspace/server/store.js"
 import { ensureConnectorSchema, connectorRouter } from "../../domains/agent/server/connectors.js";
 import { ensureKnowledgeSchema, knowledgeRouter } from "../../domains/knowledge/server/routes.js";
 
+import { workRouter, ensureWorkSchema } from '../../domains/task/server/routes.js';
+
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "5mb" }));
@@ -42,7 +44,8 @@ app.get("/api/health", async (_req, res) => {
   });
 });
 
-app.use("/api/workspaces", workspacesRouter);
+app.use('/api/work', workRouter);
+app.use('/api/workspaces', workspacesRouter);
 app.use("/api/requirements", requirementsRouter);
 app.use("/api/agent", knowledgeRouter);
 app.use("/api/agent", connectorRouter);
@@ -66,6 +69,7 @@ async function boot() {
   await ensureDefaultWorkspace();
   await ensureConnectorSchema();
   await ensureKnowledgeSchema();
+  await ensureWorkSchema();
   try {
     const reaped = await reapStaleAgentRuns(20);
     if (reaped > 0) {
@@ -89,3 +93,4 @@ boot().catch((err) => {
   console.error("[oh-server-ma] boot failed", err);
   process.exit(1);
 });
+
