@@ -1,0 +1,659 @@
+/* Ops Bay — 构建与运维机舱语言（与一级页壳配合，禁止页头横幅） */
+.ops-bay {
+  --ops-ink: #142033;
+  --ops-muted: #5c6d7f;
+  --ops-panel: #f4f7fa;
+  --ops-line: #c8d3df;
+  --ops-signal: #0f766e;
+  --ops-signal-soft: #ccfbf1;
+  --ops-warn: #b45309;
+  --ops-danger: #b91c1c;
+  --ops-terminal: #0b1420;
+  --ops-terminal-fg: #b7dfd0;
+  --ops-terminal-meta: #6f9e93;
+  --ops-terminal-err: #f0a8ad;
+  --ops-sans: "IBM Plex Sans", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --ops-mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+  color: var(--ops-ink);
+  font-family: var(--ops-sans);
+  min-width: 0;
+}
+
+.ops-bay * {
+  box-sizing: border-box;
+}
+
+.ops-bay .ops-mono {
+  font-family: var(--ops-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-bay-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ops-board {
+  background: #fff;
+  border: 1px solid var(--ops-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ops-board + .ops-board {
+  margin-top: 10px;
+}
+
+.ops-board-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, #f8fafc, #eef3f7);
+  border-bottom: 1px solid var(--ops-line);
+}
+
+.ops-board-chrome strong {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ops-board-chrome .ops-host {
+  font-family: var(--ops-mono);
+  font-size: 12px;
+  color: var(--ops-muted);
+}
+
+.ops-board-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ops-board-body {
+  padding: 12px;
+}
+
+.ops-bay .ops-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ops-muted);
+  cursor: pointer;
+}
+
+.ops-bay .ops-check input {
+  accent-color: var(--ops-signal);
+  width: 14px;
+  height: 14px;
+}
+
+.ops-bay button.ops-btn {
+  border: 1px solid var(--ops-line);
+  background: #fff;
+  color: var(--ops-ink);
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 3px;
+  font-family: var(--ops-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ops-bay button.ops-btn:hover:not(:disabled) {
+  border-color: #94a8bc;
+  background: #f0f5f8;
+}
+
+.ops-bay button.ops-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ops-bay button.ops-btn-primary {
+  background: var(--ops-signal);
+  border-color: var(--ops-signal);
+  color: #fff;
+}
+
+.ops-bay button.ops-btn-primary:hover:not(:disabled) {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+
+.ops-bay button.ops-btn-danger {
+  color: var(--ops-danger);
+  border-color: #f1c0c4;
+  background: #fff7f7;
+}
+
+.ops-bay .ops-alert {
+  border: 1px solid #f1c0c4;
+  background: #fff7f7;
+  color: var(--ops-danger);
+  padding: 10px 12px;
+  border-radius: 3px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.ops-bay .ops-alert a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ops-bay .ops-ok {
+  border: 1px solid #99d6c4;
+  background: #f0fdf8;
+  color: #0f766e;
+  padding: 10px 12px;
+  border-radius: 3px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* —— Monitor —— */
+.ops-gauge-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ops-gauge {
+  border: 1px solid var(--ops-line);
+  background: var(--ops-panel);
+  border-radius: 3px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.ops-gauge-label {
+  font-size: 11px;
+  color: var(--ops-muted);
+  font-weight: 500;
+}
+
+.ops-gauge-value {
+  margin-top: 6px;
+  font-family: var(--ops-mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.ops-gauge-value.is-sm {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.ops-gauge-sub {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ops-muted);
+  line-height: 1.5;
+}
+
+.ops-meter {
+  margin-top: 10px;
+  height: 6px;
+  background: #d9e2eb;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.ops-meter > i {
+  display: block;
+  height: 100%;
+  background: var(--ops-signal);
+  border-radius: inherit;
+}
+
+.ops-meter > i.warn {
+  background: var(--ops-warn);
+}
+
+.ops-meter > i.danger {
+  background: var(--ops-danger);
+}
+
+.ops-table-wrap {
+  overflow-x: hidden;
+  overflow-y: visible;
+  min-width: 0;
+  width: 100%;
+}
+
+.ops-bay table.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.ops-bay .ops-table th {
+  font-weight: 500;
+  color: var(--ops-muted);
+  background: #eef3f7;
+  white-space: nowrap;
+}
+
+.ops-bay .ops-table th,
+.ops-bay .ops-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ops-line);
+  vertical-align: top;
+}
+
+.ops-bay .ops-table tbody tr:hover {
+  background: #f3faf8;
+}
+
+.ops-bay .ops-table .ops-mono {
+  font-size: 12px;
+}
+
+.ops-disk-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ops-disk-use .ops-meter {
+  width: 72px;
+  margin: 0;
+}
+
+/* —— Command terminal —— */
+.ops-terminal-bay {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.ops-terminal-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  background: var(--ops-terminal);
+  border: 1px solid #1c2c3d;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ops-terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #101c2a;
+  border-bottom: 1px solid #1f3246;
+  color: var(--ops-terminal-meta);
+  font-family: var(--ops-mono);
+  font-size: 11px;
+}
+
+.ops-terminal-bar .ops-live {
+  color: #5eead4;
+}
+
+.ops-terminal-bar .ops-fail {
+  color: var(--ops-terminal-err);
+}
+
+.ops-terminal-bar .ops-board-actions {
+  margin-left: auto;
+}
+
+.ops-terminal-bar button.ops-btn {
+  background: #152536;
+  border-color: #2a4158;
+  color: #d7e8ef;
+  min-height: 28px;
+}
+
+.ops-terminal-bar button.ops-btn:hover:not(:disabled) {
+  background: #1b3044;
+}
+
+.ops-terminal-bar button.ops-btn-danger {
+  background: #2a171a;
+  border-color: #5c3036;
+  color: #f5c2c6;
+}
+
+.ops-terminal-out {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--ops-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ops-terminal-fg);
+  background: transparent;
+}
+
+.ops-terminal-out .line-meta {
+  color: #7dd3c0;
+}
+
+.ops-terminal-out .line-stderr {
+  color: var(--ops-terminal-err);
+}
+
+.ops-terminal-out .line-system {
+  color: var(--ops-terminal-meta);
+}
+
+.ops-terminal-out .muted-term {
+  color: #4f6b66;
+}
+
+.ops-command-dock {
+  border: 1px solid var(--ops-line);
+  background: #fff;
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.ops-command-dock label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ops-muted);
+  margin: 0;
+}
+
+.ops-command-dock textarea,
+.ops-command-dock input {
+  width: 100%;
+  border: 1px solid var(--ops-line);
+  border-radius: 3px;
+  padding: 10px 12px;
+  font-family: var(--ops-mono);
+  font-size: 13px;
+  color: var(--ops-ink);
+  background: #f8fbfd;
+}
+
+.ops-command-dock textarea:focus,
+.ops-command-dock input:focus {
+  outline: 2px solid color-mix(in srgb, var(--ops-signal) 35%, transparent);
+  border-color: var(--ops-signal);
+}
+
+.ops-command-row {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.ops-command-row label {
+  flex: 0 0 160px;
+}
+
+.ops-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ops-bay button.ops-chip {
+  border: 1px dashed #a9bacb;
+  background: #f7fafc;
+  color: #3d556c;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--ops-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ops-bay button.ops-chip:hover:not(:disabled) {
+  border-style: solid;
+  border-color: var(--ops-signal);
+  color: var(--ops-signal);
+  background: var(--ops-signal-soft);
+}
+
+/* —— Presets —— */
+.ops-preset-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  gap: 10px;
+  align-items: stretch;
+  min-height: calc(100vh - 150px);
+}
+
+.ops-recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 10px;
+  max-height: calc(100vh - 180px);
+}
+
+.ops-recipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--ops-line);
+  border-radius: 3px;
+  background: #fff;
+  text-align: left;
+}
+
+.ops-recipe:hover {
+  border-color: #9eb6c8;
+}
+
+.ops-recipe h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ops-recipe p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ops-muted);
+  line-height: 1.5;
+}
+
+.ops-recipe code {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #edf3f7;
+  border-radius: 3px;
+  font-family: var(--ops-mono);
+  font-size: 11px;
+  color: #254055;
+  overflow: auto;
+}
+
+.ops-result-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+  background: var(--ops-terminal);
+  border: 1px solid #1c2c3d;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ops-result-pane .ops-terminal-bar {
+  flex-shrink: 0;
+}
+
+.ops-result-pane .ops-terminal-out {
+  flex: 1;
+}
+
+.ops-result-empty {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+  color: #5f7d76;
+  font-size: 13px;
+}
+
+/* —— Config —— */
+.ops-config-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.ops-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ops-config-grid label,
+.ops-config-full label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ops-muted);
+}
+
+.ops-config-full {
+  margin-top: 12px;
+}
+
+.ops-bay .ops-field {
+  width: 100%;
+  border: 1px solid var(--ops-line);
+  border-radius: 3px;
+  padding: 9px 11px;
+  font-family: var(--ops-mono);
+  font-size: 13px;
+  color: var(--ops-ink);
+  background: #fff;
+}
+
+.ops-bay .ops-field:focus {
+  outline: 2px solid color-mix(in srgb, var(--ops-signal) 35%, transparent);
+  border-color: var(--ops-signal);
+}
+
+.ops-secret-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ops-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ops-line);
+  background: #f5f8fb;
+  font-size: 11px;
+  color: var(--ops-muted);
+}
+
+.ops-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.ops-pill.is-on {
+  border-color: #99d6c4;
+  background: var(--ops-signal-soft);
+  color: #115e59;
+}
+
+.ops-pill.is-on i {
+  background: var(--ops-signal);
+}
+
+.ops-config-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.ops-identity {
+  margin: 0;
+  padding: 14px;
+  min-height: 180px;
+  background: var(--ops-terminal);
+  color: var(--ops-terminal-fg);
+  border: 0;
+  border-radius: 0;
+  font-family: var(--ops-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+@media (max-width: 960px) {
+  .ops-gauge-row,
+  .ops-preset-layout,
+  .ops-config-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-preset-layout {
+    min-height: 0;
+  }
+
+  .ops-recipe-list {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ops-gauge-row,
+  .ops-config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-command-row label {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-bay button {
+    transition: none !important;
+  }
+}

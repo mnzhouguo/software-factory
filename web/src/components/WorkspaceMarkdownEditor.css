@@ -1,0 +1,477 @@
+﻿.cw-workspace-markdown-shell {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.cw-workspace-markdown-shell.has-outline {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.cw-workspace-markdown-shell.has-outline-collapsed {
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+
+.cw-workspace-markdown-shell.has-outline .cw-markdown-outline {
+  grid-column: 1;
+}
+
+.cw-workspace-markdown-shell.has-outline .cw-workspace-markdown-editor {
+  grid-column: 2;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cw-workspace-markdown-editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cw-workspace-markdown-editor > div {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.cw-workspace-markdown-toolbar {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 6px 18px;
+  border-bottom: 1px solid #eef1f5;
+  background: #fff;
+}
+
+.cw-workspace-markdown-content {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  /* 勿用 min-height:100%：在 mdxeditor-full-height 的 overflow 链里会把
+     scrollHeight 撑出「一屏空白」，正文被顶到视口中下部、上方像被挡住。 */
+  min-height: 0;
+  padding: 28px 28px 64px;
+  color: #22252b;
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  caret-color: #2563eb;
+  outline: none;
+}
+
+/* 空文档仍可点选整列：用稳定类名补 flex-grow（不依赖 CSS module hash） */
+.mdxeditor-full-height
+  .mdxeditor-contenteditable-wrapper
+  .cw-workspace-markdown-content {
+  flex-grow: 1;
+}
+
+/* 灵感碎片 / 完整文章：正文铺满编辑列，与口语稿一致，不再二次居中留白 */
+.cw-qa-editor .cw-workspace-markdown-content,
+.cw-article-markdown-editor .cw-workspace-markdown-content,
+.cw-article-editor .cw-workspace-markdown-content {
+  max-width: none !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 28px 44px 72px 32px;
+}
+
+/* 完整文章：目录列宽与口语稿一致；正文列吃满剩余宽度 */
+.cw-article-markdown-editor {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.cw-article-markdown-editor.has-outline {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+.cw-article-markdown-editor.has-outline-collapsed {
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+.cw-article-markdown-editor .cw-workspace-markdown-editor,
+.cw-article-markdown-editor .mdxeditor-full-height,
+.cw-article-markdown-editor .mdxeditor {
+  width: 100%;
+  min-width: 0;
+}
+
+.cw-workspace-markdown-content h1 {
+  margin: 1.8em 0 0.75em;
+  padding-bottom: 0.42em;
+  border-bottom: 1px solid #e9edf3;
+  color: #111827;
+  font-size: 1.65em;
+  font-weight: 720;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.cw-workspace-markdown-content h1:first-child {
+  margin-top: 0;
+}
+
+.cw-workspace-markdown-content h2 {
+  margin: 1.5em 0 0.65em;
+  color: #1f2937;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cw-workspace-markdown-content h3 {
+  margin: 1.35em 0 0.55em;
+  color: #374151;
+  font-size: 1.15em;
+  line-height: 1.45;
+}
+
+.cw-workspace-markdown-content p {
+  margin: 0 0 1em;
+}
+
+.cw-workspace-markdown-content blockquote {
+  margin: 1em 0;
+  padding: 0.2em 1em;
+  border-left: 3px solid #93b4f4;
+  color: #4b5563;
+  background: #f7f9fd;
+}
+
+.cw-workspace-markdown-content ul,
+.cw-workspace-markdown-content ol {
+  margin: 0 0 1em;
+  padding-left: 1.6em;
+}
+
+.cw-workspace-markdown-content ul {
+  list-style-type: disc;
+}
+
+.cw-workspace-markdown-content ol {
+  list-style-type: decimal;
+}
+
+.cw-workspace-markdown-content ul ul {
+  list-style-type: circle;
+}
+
+.cw-workspace-markdown-content ul ul ul {
+  list-style-type: square;
+}
+
+.cw-workspace-markdown-content li {
+  margin: 0.25em 0;
+  display: list-item;
+}
+
+.cw-workspace-markdown-content li::marker {
+  color: #64748b;
+}
+
+.cw-workspace-markdown-content table {
+  width: 100%;
+  margin: 0 0 1.2em;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.cw-workspace-markdown-content th,
+.cw-workspace-markdown-content td {
+  border: 1px solid #e2e8f0;
+  padding: 0.45em 0.7em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cw-workspace-markdown-content th {
+  background: #f8fafc;
+  color: #1f2937;
+  font-weight: 650;
+}
+
+.cw-workspace-markdown-content a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cw-workspace-markdown-content code {
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  font-size: 0.9em;
+}
+
+.cw-workspace-markdown-editor [class*="_codeMirrorWrapper"] {
+  margin: 0 0 1.2em;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.cw-workspace-markdown-editor [class*="_codeMirrorWrapper"] .cm-editor {
+  background: #f8fafc;
+  font-size: 0.92em;
+  line-height: 1.55;
+}
+
+.cw-workspace-markdown-editor [class*="_codeMirrorWrapper"] .cm-scroller {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+.cw-workspace-markdown-editor [class*="_codeMirrorWrapper"] .cm-gutters {
+  background: #f1f5f9;
+  border-right: 1px solid #e2e8f0;
+  color: #94a3b8;
+}
+
+.cw-workspace-markdown-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  cursor: zoom-in;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/*
+ * 图片块 + 折叠：按钮挂在块内（勿插入 Lexical 段落，否则删/插会死循环）。
+ * flex 列布局：折叠钮单独一行左对齐，图片在下方居中。
+ */
+.cw-workspace-markdown-editor [data-editor-block-type="image"] {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  position: relative;
+}
+
+/* 图右上角：删除 + 设置；宽度比例收在设置菜单里 */
+.cw-workspace-markdown-editor .cw-md-image-edit-toolbar {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.cw-workspace-markdown-editor .cw-md-image-icon-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-icon-btn:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-icon-btn.is-active {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-settings-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 9.5rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.cw-workspace-markdown-editor .cw-md-image-settings-title {
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-size-presets {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-size-btn {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 2.4rem;
+  height: 1.7rem;
+  padding: 0 0.3rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-size-btn:hover:not(:disabled) {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-size-btn.is-active {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-size-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cw-workspace-markdown-editor [data-editor-block-type="image"] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.cw-workspace-markdown-editor [data-editor-block-type="image"] img:not([width]),
+.cw-workspace-markdown-editor
+  [data-editor-block-type="image"]
+  img[width="inherit"] {
+  width: 100%;
+}
+
+.cw-workspace-markdown-editor
+  [data-editor-block-type="image"].cw-md-image-collapsed {
+  align-items: flex-start;
+}
+
+.cw-workspace-markdown-editor
+  [data-editor-block-type="image"].cw-md-image-collapsed
+  > :not(.cw-md-image-fold) {
+  display: none !important;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-fold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin: 0.15rem 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cw-workspace-markdown-editor .cw-md-image-fold:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* 选中图片：只留右下角一个缩放点，其余手柄隐藏 */
+.cw-workspace-markdown-editor
+  [class*="imageResizer"]:not([class*="imageResizerSe"]) {
+  display: none !important;
+}
+
+.cw-workspace-markdown-editor [class*="imageResizerSe"] {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1.5px solid #fff;
+  background: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.45);
+  bottom: -4px !important;
+  right: -4px !important;
+}
+
+.cw-workspace-markdown-editor [class*="imageResizerSe"]:hover {
+  background: #1d4ed8;
+}
+
+.cw-workspace-markdown-content ::selection {
+  background: #dbeafe;
+}
+
+.cw-workspace-markdown-editor[data-uploading="true"] {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+
+
+.mdxeditor-full-height {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* 需求文档：正文铺满编辑列 */
+.req-doc-markdown-editor .cw-workspace-markdown-content {
+  max-width: none !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 28px 44px 72px 32px;
+}

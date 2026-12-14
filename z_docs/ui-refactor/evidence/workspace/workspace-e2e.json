@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "defaultWs": {
+    "id": 1,
+    "slug": "openharmony",
+    "name": "OpenHarmony",
+    "description": "默认软件工厂 · OpenHarmony 产线工作空间",
+    "created_at": "2026-11-20T15:22:54.000Z",
+    "updated_at": "2026-11-20T15:22:54.000Z"
+  },
+  "factory": {
+    "id": 35,
+    "slug": "e2e-mwonmxsv",
+    "name": "E2E工厂-mwonmxsv",
+    "description": "E2E isolation factory",
+    "created_at": "2026-11-20T15:25:34.000Z",
+    "updated_at": "2026-11-20T15:25:34.000Z"
+  },
+  "uiFactoryName": "UI工厂-mwonmxsv",
+  "titlesA": [
+    "默认空间需求-mwonmxsv",
+    "默认空间需求-mwonmam1",
+    "默认空间需求-mwonkykc",
+    "思林作业箱沟通群 · 需求草稿",
+    "鸿蒙平板 - 开发沟通群 · 需求草稿"
+  ],
+  "titlesB": [
+    "隔离工厂需求-mwonmxsv"
+  ],
+  "pageA": {
+    "brand": "产品工厂\nOpenHarmony 工作空间",
+    "hasTitle": true,
+    "bodySample": "跳转到主要内容\n产品工厂\nOpenHarmony 工作空间\n工作空间\n工作台\n目标中心\nAgent 协作\nAgent 集群\n任务调度\n通信监控\n构建与运维\n服务监控\n命令执行\n常用操作\n连接配置\nOP\nOpenHarmony\n独立软件工厂 · 数据隔离\nOpenHarmony\n/\n目标中心\n搜索功能\nCtrl K\n管\n目标中心\n\n按鸿蒙功能模块汇集企微/纪要材料，生成并沉淀可追踪的需求文档。\n\n全部状态\n功能模块\n系统底座\n性能优化\n功耗与散热\n系统稳定性\n体验能力\n应用优化\n外设与输入\n显示与多媒体\n网络与连接\n工程适配\n兼容性与适配\n安全与权限\n项目交付\n项目定制\n其他\n5\n标题\n重 置\n查 询\n全部需求\n5 条\n创建需求\nID\t标题\t功能模块\t状态\tAgent\t更新时间\t操作\n\nID\n\t\n标题\n\t\n功能模块\n\t\n状态\n\t\nAgent\n\t\n更新时间\n\t\n操作\n\n7\t默认空间需求-mwo"
+  },
+  "pageB": {
+    "hasB": true,
+    "hasA": false,
+    "brand": "产品工厂 E2E工厂-mwonmxsv 工作空间"
+  },
+  "pageHomeB": {
+    "brand": "产品工厂 E2E工厂-mwonmxsv 工作空间",
+    "header": "E2E工厂-mwonmxsv",
+    "matched": true
+  },
+  "afterUiCreate": {
+    "brand": "产品工厂 UI工厂-mwonmxsv 工作空间",
+    "header": "UI工厂-mwonmxsv",
+    "matched": true
+  }
+}

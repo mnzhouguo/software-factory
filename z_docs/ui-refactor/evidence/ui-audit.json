@@ -1,0 +1,218 @@
+[
+  {
+    "route": "/home",
+    "width": 1440,
+    "scroll": 1425,
+    "violations": []
+  },
+  {
+    "route": "/home",
+    "width": 1024,
+    "scroll": 1009,
+    "violations": []
+  },
+  {
+    "route": "/home",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/home",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/requirements",
+    "width": 1440,
+    "scroll": 1440,
+    "violations": []
+  },
+  {
+    "route": "/requirements",
+    "width": 1024,
+    "scroll": 1024,
+    "violations": []
+  },
+  {
+    "route": "/requirements",
+    "width": 768,
+    "scroll": 768,
+    "violations": []
+  },
+  {
+    "route": "/requirements",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/agent/workers",
+    "width": 1440,
+    "scroll": 1425,
+    "violations": []
+  },
+  {
+    "route": "/agent/workers",
+    "width": 1024,
+    "scroll": 1009,
+    "violations": []
+  },
+  {
+    "route": "/agent/workers",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/agent/workers",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/agent/runs",
+    "width": 1440,
+    "scroll": 1425,
+    "violations": []
+  },
+  {
+    "route": "/agent/runs",
+    "width": 1024,
+    "scroll": 1009,
+    "violations": []
+  },
+  {
+    "route": "/agent/runs",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/agent/runs",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/agent/traffic",
+    "width": 1440,
+    "scroll": 1440,
+    "violations": []
+  },
+  {
+    "route": "/agent/traffic",
+    "width": 1024,
+    "scroll": 1024,
+    "violations": []
+  },
+  {
+    "route": "/agent/traffic",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/agent/traffic",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/ops/monitor",
+    "width": 1440,
+    "scroll": 1440,
+    "violations": []
+  },
+  {
+    "route": "/ops/monitor",
+    "width": 1024,
+    "scroll": 1009,
+    "violations": []
+  },
+  {
+    "route": "/ops/monitor",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/ops/monitor",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/ops/command",
+    "width": 1440,
+    "scroll": 1425,
+    "violations": []
+  },
+  {
+    "route": "/ops/command",
+    "width": 1024,
+    "scroll": 1009,
+    "violations": []
+  },
+  {
+    "route": "/ops/command",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/ops/command",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/ops/presets",
+    "width": 1440,
+    "scroll": 1425,
+    "violations": []
+  },
+  {
+    "route": "/ops/presets",
+    "width": 1024,
+    "scroll": 1009,
+    "violations": []
+  },
+  {
+    "route": "/ops/presets",
+    "width": 768,
+    "scroll": 753,
+    "violations": []
+  },
+  {
+    "route": "/ops/presets",
+    "width": 375,
+    "scroll": 360,
+    "violations": []
+  },
+  {
+    "route": "/ops/config",
+    "width": 1440,
+    "scroll": 1440,
+    "violations": []
+  },
+  {
+    "route": "/ops/config",
+    "width": 1024,
+    "scroll": 1024,
+    "violations": []
+  },
+  {
+    "route": "/ops/config",
+    "width": 768,
+    "scroll": 768,
+    "violations": []
+  },
+  {
+    "route": "/ops/config",
+    "width": 375,
+    "scroll": 375,
+    "violations": []
+  }
+]

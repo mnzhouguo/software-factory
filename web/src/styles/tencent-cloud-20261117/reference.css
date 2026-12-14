@@ -1,0 +1,104 @@
+/* 腾讯云首页视觉特征精简参考，2026-11-17。
+ * 独立命名与变量为本次整理；非官方组件库，非完整页面实现。
+ * 主按钮高度按实际子文字 22px 行高 + 上下 12px 内边距复现。
+ */
+.tc-reference {
+  --tc-blue: #0052d9;
+  --tc-hero-bg: #e0efff;
+  --tc-heading: #181818;
+  --tc-desc: #253554;
+  --tc-muted: #4b5b76;
+  --tc-gutter: 48px;
+  --tc-content-max: 1680px;
+  font-family: "pingfang SC", "Hiragina Sans GB", "Helvetica Neue", Helvetica,
+    "microsoft yahei ui", "microsoft yahei", simsun, arial, sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+  color: #000;
+}
+.tc-reference *, .tc-reference *::before, .tc-reference *::after {
+  box-sizing: border-box;
+}
+.tc-reference .tc-container {
+  width: min(calc(100% - var(--tc-gutter) * 2), var(--tc-content-max));
+  margin-inline: auto;
+}
+.tc-reference .tc-section { padding-block: 60px; }
+.tc-reference .tc-hero { height: 436px; background: var(--tc-hero-bg); }
+.tc-reference .tc-hero-title {
+  margin: 0;
+  font-size: 36px;
+  line-height: 48px;
+  font-weight: 500;
+  color: var(--tc-heading);
+}
+.tc-reference .tc-section-title {
+  margin: 0 0 32px;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 500;
+}
+.tc-reference .tc-description { color: var(--tc-desc); font-size: 14px; line-height: 22px; }
+.tc-reference .tc-primary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 300px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, #0059eb, #2677ff);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tc-reference .tc-primary .tc-arrow { transition: transform .3s ease-in-out; }
+.tc-reference .tc-card { padding: 19px 15px; border-radius: 0; }
+.tc-reference .tc-card-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; }
+.tc-reference .tc-card-description { margin-top: 8px; color: var(--tc-muted); font-size: 14px; line-height: 22px; }
+@media (hover: hover) and (min-width: 769px) {
+  .tc-reference .tc-primary:hover .tc-arrow { transform: translateX(4px); }
+  .tc-reference .tc-card:hover { background: #fff; box-shadow: 0 8px 24px rgba(149,157,165,.2); }
+  .tc-reference .tc-card:hover .tc-card-title { color: var(--tc-blue); }
+}
+@media (min-width: 1400px) {
+  .tc-reference { --tc-gutter: 64px; }
+  .tc-reference .tc-hero { height: 461px; }
+  .tc-reference .tc-hero-title { font-size: 40px; line-height: 52px; }
+  .tc-reference .tc-card { padding: 23px 19px; }
+}
+@media (min-width: 1600px) {
+  .tc-reference .tc-hero { height: 500px; }
+  .tc-reference .tc-hero-title { font-size: 42px; line-height: 56px; }
+  .tc-reference .tc-section-title { font-size: 36px; line-height: 44px; }
+  .tc-reference .tc-card { padding: 23px; }
+  .tc-reference .tc-card-title { font-size: 18px; }
+}
+@media (min-width: 1920px) {
+  .tc-reference { --tc-gutter: 120px; }
+  .tc-reference .tc-hero-title { font-size: 48px; }
+  .tc-reference .tc-primary { width: 340px; padding: 12px 16px; }
+}
+@media (max-width: 768px) {
+  .tc-reference { --tc-gutter: 24px; }
+  .tc-reference .tc-hero { height: 250px; }
+  .tc-reference .tc-section { padding-block: 32px; }
+  .tc-reference .tc-hero-title { font-size: 32px; line-height: 48px; }
+  .tc-reference .tc-section-title { font-size: 24px; line-height: 32px; text-align: center; margin-bottom: 24px; }
+  .tc-reference .tc-card { padding: 16px; }
+  .tc-reference .tc-card-title { font-size: 16px; line-height: 24px; }
+  .tc-reference .tc-card-description { font-size: 12px; line-height: 20px; }
+}
+@media (max-width: 600px) {
+  .tc-reference { --tc-gutter: 16px; }
+  .tc-reference .tc-section { padding-block: 24px; }
+  .tc-reference .tc-hero-title { font-size: 28px; line-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-reference .tc-primary .tc-arrow { transition: none; }
+}

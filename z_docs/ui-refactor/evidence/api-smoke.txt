@@ -1,0 +1,12 @@
+Smoke test -> http://127.0.0.1:3780
+OK /api/health
+OK /api/config 192.168.19.160
+OK /api/connection/test zhouguo
+OK /api/monitor ohos-zhouguo load [ 42.5, 42.36, 42.31 ]
+OK /api/ops 8
+OK /api/ops/uptime 09:51:36 up 81 days, 17:25,  0 users,  load average: 42.50, 42.36, 42.31
+OK /api/exec smoke-ok
+ohos-zhouguo
+OK /api/exec/stream
+
+All smoke tests passed.

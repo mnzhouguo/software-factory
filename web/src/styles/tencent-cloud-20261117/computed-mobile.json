@@ -1,0 +1,193 @@
+{
+  "url": "https://cloud.tencent.com/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "elements": [
+    {
+      "selector": ".pls-nav-mod",
+      "style": {
+        "display": "block",
+        "width": "100%",
+        "height": "auto",
+        "padding": "0px",
+        "margin": "0px",
+        "font-size": "14px",
+        "line-height": "normal",
+        "font-weight": "400",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-hero",
+      "style": {
+        "display": "block",
+        "width": "390px",
+        "height": "250px",
+        "padding": "0px",
+        "margin": "0px",
+        "font-size": "14px",
+        "line-height": "normal",
+        "font-weight": "400",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgb(224, 239, 255) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-hero__item-title",
+      "style": {
+        "display": "flow-root",
+        "width": "358px",
+        "height": "72px",
+        "padding": "0px",
+        "margin": "0px",
+        "font-size": "28px",
+        "line-height": "36px",
+        "font-weight": "500",
+        "color": "rgb(24, 24, 24)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(24, 24, 24)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-hero__item-desc",
+      "style": {
+        "display": "block",
+        "width": "358px",
+        "height": "22px",
+        "padding": "0px",
+        "margin": "12px 0px 0px",
+        "font-size": "14px",
+        "line-height": "22px",
+        "font-weight": "400",
+        "color": "rgb(37, 53, 84)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(37, 53, 84)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-hero__item-btn",
+      "missing": true
+    },
+    {
+      "selector": ".tpm-portal-section__hd",
+      "style": {
+        "display": "block",
+        "width": "390px",
+        "height": "40px",
+        "padding": "0px 16px",
+        "margin": "0px 0px 24px",
+        "font-size": "14px",
+        "line-height": "normal",
+        "font-weight": "400",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-section__title",
+      "style": {
+        "display": "block",
+        "width": "197.344px",
+        "height": "32px",
+        "padding": "0px",
+        "margin": "0px",
+        "font-size": "24px",
+        "line-height": "32px",
+        "font-weight": "500",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-section__tag",
+      "style": {
+        "display": "none",
+        "width": "auto",
+        "height": "auto",
+        "padding": "0px",
+        "margin": "0px",
+        "font-size": "12px",
+        "line-height": "20px",
+        "font-weight": "500",
+        "color": "rgb(167, 167, 167)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(167, 167, 167)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-section__bd",
+      "style": {
+        "display": "block",
+        "width": "390px",
+        "height": "2136px",
+        "padding": "0px 16px",
+        "margin": "0px",
+        "font-size": "14px",
+        "line-height": "normal",
+        "font-weight": "400",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-product__card",
+      "style": {
+        "display": "block",
+        "width": "358px",
+        "height": "118px",
+        "padding": "16px",
+        "margin": "0px",
+        "font-size": "14px",
+        "line-height": "normal",
+        "font-weight": "400",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgb(255, 255, 255) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    },
+    {
+      "selector": ".tpm-portal-introduce__card-title",
+      "style": {
+        "display": "block",
+        "width": "334px",
+        "height": "26px",
+        "padding": "0px",
+        "margin": "0px",
+        "font-size": "18px",
+        "line-height": "26px",
+        "font-weight": "500",
+        "color": "rgb(0, 0, 0)",
+        "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(0, 0, 0)",
+        "border-radius": "0px",
+        "box-shadow": "none"
+      }
+    }
+  ]
+}

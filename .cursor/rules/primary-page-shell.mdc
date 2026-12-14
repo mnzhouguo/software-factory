@@ -1,0 +1,18 @@
+---
+description: First-level console pages must use PrimaryPageShell
+globs: domains/**/web/pages/**/*.tsx
+alwaysApply: false
+---
+
+# 一级页外壳约束
+
+新增或改动控制台**一级页面**（侧栏直接入口）时：
+
+- 必须使用 `PrimaryPageShell`（`@/components/PrimaryPageShell`）
+- 禁止再写可见的大号 `h1` + 说明文案页头
+- **顶栏面包屑与正文之间禁止再插任何条带**：状态横幅、说明文案、独立工具条都不允许
+- 筛选 / 刷新 / 新建等操作放在正文内部（表格工具栏、卡片头、面板内）
+- 需要满高时设 `fill`
+- 详情页用 `DetailWorkspaceShell`，不要与一级页壳混用
+
+页名只出现在：顶栏面包屑、侧栏导航、`PrimaryPageShell` 的 `title`（sr-only）。

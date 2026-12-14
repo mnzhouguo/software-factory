@@ -1,0 +1,37 @@
+/* 一级页：顶栏标题后直接正文，由外壳统一收紧留白 */
+.factory-shell:has(.primary-page) .workspace-content {
+  max-width: none;
+  padding: 12px 14px 14px;
+}
+
+.factory-shell:has(.primary-page) .workspace-footer {
+  padding: 0 14px 10px;
+}
+
+.primary-page {
+  min-width: 0;
+  width: 100%;
+}
+
+.primary-page-fill {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 130px);
+}
+
+.primary-page-body {
+  min-width: 0;
+}
+
+.primary-page-fill > .primary-page-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .factory-shell:has(.primary-page) .workspace-content {
+    padding: 10px 12px;
+  }
+}

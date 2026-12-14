@@ -1,0 +1,30 @@
+[
+  {
+    "name": "select spatial member updates inspector",
+    "pass": true
+  },
+  {
+    "name": "keyboard selects member",
+    "pass": true
+  },
+  {
+    "name": "member validation blocks empty profile",
+    "pass": true
+  },
+  {
+    "name": "busy heartbeat maps to processing and task context",
+    "pass": true
+  },
+  {
+    "name": "reported work directory takes precedence",
+    "pass": true
+  },
+  {
+    "name": "idle heartbeat updates status",
+    "pass": true
+  },
+  {
+    "name": "mobile scene scroll stays inside viewport",
+    "pass": true
+  }
+]

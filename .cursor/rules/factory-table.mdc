@@ -1,0 +1,15 @@
+---
+description: Console tables must use FactoryTable / FactoryProTable
+globs: domains/**/web/**/*.{tsx,ts}
+alwaysApply: false
+---
+
+# 表格组件约束
+
+控制台列表 / 数据表：
+
+- 普通表格用 `FactoryTable`（`@/components/FactoryTable`）
+- 带 Pro 工具栏的用 `FactoryProTable`（`@/components/FactoryProTable`）
+- **禁止**直接使用 `antd` `Table`、`ProTable`、原生 `<table className="table">` 做业务列表
+- **禁止**设置 `scroll.x`；横向溢出由组件内 `table-layout: fixed` + `ellipsis` 消化
+- 仅在正文内部需要纵滚时传 `scrollY`

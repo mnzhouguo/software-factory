@@ -1,0 +1,5 @@
+host: 192.168.19.160
+port: 2209
+user: zhouguo
+uid: 1009
+description: OpenHarmony compile server

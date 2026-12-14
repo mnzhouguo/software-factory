@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@domains/goal/*": ["../domains/goal/web/*"],
+      "@domains/task/*": ["../domains/task/web/*"],
+      "@domains/agent/*": ["../domains/agent/web/*"],
+      "@domains/knowledge/*": ["../domains/knowledge/web/*"],
+      "@domains/governance/*": ["../domains/governance/web/*"],
+      "@domains/ops/*": ["../domains/ops/web/*"],
+      "@domains/portal/*": ["../domains/portal/web/*"],
+      "@domains/workspace/*": ["../domains/workspace/web/*"]
+    }
+  },
+  "include": ["src", "../domains/**/web/**/*"]
+}

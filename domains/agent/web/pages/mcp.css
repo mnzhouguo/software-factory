@@ -1,0 +1,65 @@
+.mcp-test p {
+  margin: 6px 0 0;
+  color: var(--profile-sub);
+  font-size: 13px;
+}
+.mcp-status {
+  overflow-wrap: anywhere;
+}
+.mcp-test .mcp-status {
+  margin-top: 14px;
+}
+.mcp-headers {
+  margin: 20px 0;
+}
+.profile-section .resource-fields .ant-form-item {
+  margin-bottom: 0;
+}
+.resource-editor .resource-fields + .resource-actions {
+  margin-top: 20px;
+}
+.mcp-test {
+  padding-top: 20px;
+  border-top: 1px solid #e8ecf1;
+}
+
+.mcp-test .ant-space-compact {
+  margin-top: 14px;
+}
+
+.mcp-test-button,
+.mcp-search-title {
+  margin-top: 14px !important;
+}
+
+.mcp-headers-title {
+  color: #354256;
+  font-size: 14px;
+}
+
+.mcp-headers p {
+  margin: 4px 0 10px;
+  color: #657286;
+  font-size: 12px;
+}
+
+.mcp-header-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mcp-header-row .ant-form-item,
+.mcp-header-row .ant-form-item:last-child {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+.mcp-test-result {
+  max-height: 240px;
+  margin: 10px 0 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

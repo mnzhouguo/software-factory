@@ -1,0 +1,109 @@
+/**
+ * Factory 表格约束：列宽自适应容器，禁止横向滚动条。
+ * 溢出列用 ellipsis；需要纵滚时只允许纵向。
+ */
+.factory-table.ant-table-wrapper,
+.factory-table .ant-table-wrapper,
+.factory-pro-table.ant-pro-table {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.factory-table .ant-table,
+.factory-pro-table .ant-table {
+  table-layout: fixed !important;
+  width: 100% !important;
+}
+
+.factory-table .ant-table-container,
+.factory-pro-table .ant-table-container,
+.factory-table .ant-table-content,
+.factory-pro-table .ant-table-content,
+.factory-table .ant-table-body,
+.factory-pro-table .ant-table-body,
+.factory-table .ant-table-header,
+.factory-pro-table .ant-table-header {
+  overflow-x: hidden !important;
+}
+
+.factory-table .ant-table-cell,
+.factory-pro-table .ant-table-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.factory-table .ant-table-cell.factory-table-cell-wrap,
+.factory-pro-table .ant-table-cell.factory-table-cell-wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+.factory-table .ant-table-thead > tr > th,
+.factory-pro-table .ant-table-thead > tr > th,
+.factory-table .ant-table-tbody > tr > td,
+.factory-pro-table .ant-table-tbody > tr > td {
+  padding: 8px 10px !important;
+}
+
+.factory-table .ant-pagination,
+.factory-pro-table .ant-pagination {
+  margin: 8px 0 0 !important;
+  flex-shrink: 0;
+}
+
+.factory-table .ant-empty,
+.factory-pro-table .ant-empty {
+  margin-inline: auto;
+}
+
+.factory-table .ant-empty-image,
+.factory-pro-table .ant-empty-image {
+  display: none !important;
+}
+
+.factory-table .ant-table-placeholder > .ant-table-cell,
+.factory-pro-table .ant-table-placeholder > .ant-table-cell {
+  border-bottom: 0 !important;
+  padding: 48px 12px !important;
+  white-space: normal;
+  overflow: visible;
+}
+
+.factory-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px 4px;
+  text-align: center;
+}
+
+.factory-empty-rule {
+  width: 28px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--primary, #2458d3);
+  opacity: 0.45;
+  margin-bottom: 4px;
+}
+
+.factory-empty-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted, #59677c);
+  font-weight: 500;
+}
+
+.factory-empty-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8a97ab;
+  max-width: 280px;
+}
