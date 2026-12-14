@@ -3,6 +3,7 @@ import { Component, lazy, Suspense, type ReactNode } from "react";
 import zhCN from "antd/locale/zh_CN";
 import { Navigate, Route, Routes } from "react-router-dom";
 import ConsoleLayout from "./layout/ConsoleLayout";
+const WorkPage = lazy(() => import('@domains/task/WorkPage'));
 const HomePage = lazy(() => import("@domains/portal/pages/HomePage"));
 const RequirementListPage = lazy(() => import("@domains/goal/pages/ListPage"));
 const RequirementDetailPage = lazy(
@@ -66,6 +67,7 @@ export default function App() {
                 }
               >
                 <Routes>
+                  <Route path="/work" element={<WorkPage />} />
                   <Route path="/" element={<Navigate to="/home" replace />} />
                   <Route path="/home" element={<HomePage />} />
                   <Route
@@ -111,3 +113,4 @@ export default function App() {
     </ConfigProvider>
   );
 }
+

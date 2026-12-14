@@ -32,6 +32,9 @@ const groups = [
         description: "需求进度与运行概况",
       },
       {
+        path: "/work", title: "项目与任务", icon: <AppstoreOutlined />, description: "分派客户端任务、跟踪进度和验收成果",
+      },
+      {
         path: "/requirements",
         title: "目标中心",
         icon: <FileTextOutlined />,
@@ -419,3 +422,4 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
