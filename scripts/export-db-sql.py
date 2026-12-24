@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export / import the oh_factory MySQL database using settings from .env.
+"""Export / import the oh_factory MySQL database using settings from config/database.yaml.
 
 Usage:
   python scripts/export-db-sql.py                 # dump -> server/sql/oh_factory-data.sql
@@ -14,23 +14,30 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "server" / "sql"
 DEFAULT_DUMP = SQL_DIR / "oh_factory-data.sql"
+DATABASE_CONFIG = ROOT / "config" / "database.yaml"
 
 
-def load_env():
-    env = {}
-    path = ROOT / ".env"
-    if not path.exists():
-        return env
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        env[key.strip()] = value.strip().strip('"').strip("'")
-    return env
+def load_database():
+    if not DATABASE_CONFIG.exists():
+        raise FileNotFoundError(f"missing database config: {DATABASE_CONFIG}")
+    with DATABASE_CONFIG.open(encoding="utf-8") as fh:
+        cfg = yaml.safe_load(fh) or {}
+    required = ("host", "port", "user", "database")
+    missing = [key for key in required if cfg.get(key) in (None, "")]
+    if missing:
+        raise RuntimeError(f"config/database.yaml missing keys: {', '.join(missing)}")
+    return {
+        "host": str(cfg["host"]),
+        "port": str(cfg["port"]),
+        "user": str(cfg["user"]),
+        "password": "" if cfg.get("password") is None else str(cfg["password"]),
+        "database": str(cfg["database"]),
+    }
 
 
 def find_bin(name):
@@ -49,17 +56,17 @@ def find_bin(name):
 
 def client_env(cfg):
     env = os.environ.copy()
-    if cfg.get("MYSQL_PASSWORD"):
-        env["MYSQL_PWD"] = cfg["MYSQL_PASSWORD"]
+    if cfg.get("password"):
+        env["MYSQL_PWD"] = cfg["password"]
     return env
 
 
 def base_args(cfg, exe):
     return [
         exe,
-        "-h", cfg.get("MYSQL_HOST", "127.0.0.1"),
-        "-P", cfg.get("MYSQL_PORT", "3307"),
-        "-u", cfg.get("MYSQL_USER", "root"),
+        "-h", cfg["host"],
+        "-P", cfg["port"],
+        "-u", cfg["user"],
     ]
 
 
@@ -71,8 +78,8 @@ def main():
                         help="Output path for export (default: server/sql/oh_factory-data.sql)")
     args = parser.parse_args()
 
-    cfg = load_env()
-    database = cfg.get("MYSQL_DATABASE", "oh_factory")
+    cfg = load_database()
+    database = cfg["database"]
 
     if args.import_file:
         exe = find_bin("mysql")

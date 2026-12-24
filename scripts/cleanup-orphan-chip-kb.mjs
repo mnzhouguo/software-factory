@@ -1,19 +1,7 @@
-import mysql from "mysql2/promise";
-import dotenv from "dotenv";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-dotenv.config({ path: path.join(root, ".env") });
+import { getPool } from "../server/src/db/pool.js";
 
 const orphan = "4d1b6d68-dc66-4592-bc94-1a9761f33157";
-const pool = mysql.createPool({
-  host: process.env.MYSQL_HOST || "127.0.0.1",
-  port: Number(process.env.MYSQL_PORT || 3307),
-  user: process.env.MYSQL_USER || "root",
-  password: process.env.MYSQL_PASSWORD || "root",
-  database: process.env.MYSQL_DATABASE || "oh_factory",
-});
+const pool = getPool();
 
 const [before] = await pool.query(
   "SELECT id, agent_id, name FROM agent_knowledge_bases",

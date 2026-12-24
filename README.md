@@ -18,7 +18,7 @@
 ```powershell
 cd d:\code\oh_server_ma
 npm install
-# 确保 MySQL/MariaDB 可用，并配置 .env 中 MYSQL_* / CODEX_BIN
+# 确保 MySQL 可用，并配置 config/database.yaml 与 .env 中的 CODEX_BIN
 npm run dev:server   # API http://127.0.0.1:3780
 npm run dev:web      # UI  http://127.0.0.1:5173
 ```
@@ -59,7 +59,8 @@ python scripts/run_remote.py "df -h"
 
 ## 配置
 
-- [`config/server.yaml`](config/server.yaml)：IP / 端口 / 用户名等非敏感元数据
+- [`config/server.yaml`](config/server.yaml)：编译服务器 IP / 端口 / 用户名等非敏感元数据
+- [`config/database.yaml`](config/database.yaml)：MySQL 主机、端口、账号、密码和库名。可从 [`config/database.yaml.example`](config/database.yaml.example) 复制后填写。该文件已加入 gitignore，不要提交到仓库。
 - [`.env`](.env)：`SSH_PASSWORD`、`SMB_PASSWORD`、`API_PORT`
 
 ## 目录
