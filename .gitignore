@@ -17,11 +17,7 @@ node_modules/
 server/dist/
 web/dist/
 *.tsbuildinfo
-# .data/ holds runtime state; keep data files versioned, exclude binaries/logs/secrets
-.data/mysql/
-.data/mcp-search-venv/
-.data/*.err
-.data/*.out
-.data/*.pid
+# Keep every file under .data/ versioned (including runtime binaries, logs and venv)
+!.data/**
 
 .tmp-owc/

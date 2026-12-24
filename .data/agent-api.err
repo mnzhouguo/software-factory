@@ -1,0 +1,6 @@
+[agent-tcp] frame error from 127.0.0.1:8396: invalid json frame: SyntaxError: Unexpected token 'G', "GET /api/h"... is not valid JSON
+[agent-tcp] frame error from 127.0.0.1:8396: invalid json frame: SyntaxError: Unexpected token 'A', "Accept-Enc"... is not valid JSON
+[agent-tcp] frame error from 127.0.0.1:8396: invalid json frame: SyntaxError: Unexpected token 'H', "Host: 127.0.0.1:3791" is not valid JSON
+[agent-tcp] frame error from 127.0.0.1:8396: invalid json frame: SyntaxError: Unexpected token 'U', "User-Agent"... is not valid JSON
+[agent-tcp] frame error from 127.0.0.1:8396: invalid json frame: SyntaxError: Unexpected token 'C', "Connection: close" is not valid JSON
+Error: ENOENT: no such file or directory, stat 'D:\code\oh_server_ma\web\dist\index.html'
