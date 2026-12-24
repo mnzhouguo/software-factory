@@ -11,7 +11,7 @@ export const workspacesRouter = Router();
 
 workspacesRouter.get("/", async (_req, res) => {
   try {
-    const items = await listWorkspaces();
+    const items = await listWorkspaces(res.locals.admin.platform ? undefined : _req.workspaceId);
     res.json({ items });
   } catch (err) {
     res.status(500).json({ error: String(err) });
@@ -23,6 +23,10 @@ workspacesRouter.get("/:id", async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
       res.status(400).json({ error: "无效的工作空间 ID" });
+      return;
+    }
+    if (id !== req.workspaceId) {
+      res.status(403).json({ error: "请先登录目标工作空间" });
       return;
     }
     const item = await getWorkspace(id);
@@ -68,6 +72,10 @@ workspacesRouter.patch("/:id", async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
       res.status(400).json({ error: "无效的工作空间 ID" });
+      return;
+    }
+    if (id !== req.workspaceId) {
+      res.status(403).json({ error: "请先登录目标工作空间" });
       return;
     }
     const body = PatchBody.parse(req.body || {});

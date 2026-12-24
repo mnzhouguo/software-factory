@@ -17,6 +17,7 @@ function findRoot(start: string): string {
 }
 export const ROOT = findRoot(__dirname);
 export const CONFIG_PATH = path.join(ROOT, "config", "server.yaml");
+export const DATABASE_CONFIG_PATH = path.join(ROOT, "config", "database.yaml");
 export const ENV_PATH = path.join(ROOT, ".env");
 
 dotenv.config({ path: ENV_PATH });
@@ -79,14 +80,22 @@ export function getPublicConfig(): PublicConfig {
   };
 }
 
-export function getMysqlConfig() {
-  return {
-    host: process.env.MYSQL_HOST || "127.0.0.1",
-    port: Number(process.env.MYSQL_PORT || 3307),
-    user: process.env.MYSQL_USER || "root",
-    password: process.env.MYSQL_PASSWORD || "root",
-    database: process.env.MYSQL_DATABASE || "oh_factory",
-  };
+const MysqlConfigSchema = z.object({
+  host: z.string().min(1),
+  port: z.coerce.number().int().positive(),
+  user: z.string().min(1),
+  password: z.string(),
+  database: z.string().min(1),
+});
+
+export type MysqlConfig = z.infer<typeof MysqlConfigSchema>;
+
+export function getMysqlConfig(): MysqlConfig {
+  if (!fs.existsSync(DATABASE_CONFIG_PATH)) {
+    throw new Error(`Missing database config: ${DATABASE_CONFIG_PATH}`);
+  }
+  const raw = yaml.load(fs.readFileSync(DATABASE_CONFIG_PATH, "utf8"));
+  return MysqlConfigSchema.parse(raw);
 }
 
 export function getCodexConfig() {

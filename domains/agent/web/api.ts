@@ -155,6 +155,8 @@ export type DigitalEmployee = {
   nickname: string;
   role: string;
   responsibility: string;
+  /** 专家人设 / 系统提示词；客户端注入 developerInstructions。 */
+  systemPrompt?: string;
   skills: string[];
   avatar: "blue" | "teal" | "amber" | "violet" | "rose" | "slate";
   workDirectory: string;

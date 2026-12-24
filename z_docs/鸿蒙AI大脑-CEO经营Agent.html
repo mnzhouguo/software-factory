@@ -1,0 +1,4053 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEO 经营 Agent · 鸿蒙 AI 大脑</title>
+<style>
+:root {
+  --ink: #132743;
+  --soft: #5a6d86;
+  --dim: #6b7c93;
+  --line: #e2e8f0;
+  --paper: #f3f6fa;
+  --blue: #215edd;
+  --ice: #edf4ff;
+  --green: #068277;
+  --red: #c44332;
+  --amber: #af630c;
+  --g: clamp(14px, 1.15vw, 23px);
+  --pad: clamp(18px, 1.9vw, 40px);
+  --rail: clamp(324px, 25.4vw, 426px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    14px/1.65 "Segoe UI",
+    "Microsoft YaHei UI",
+    "PingFang SC",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+button:hover {
+  color: var(--blue);
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #8fb4ff;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(23px, 1.85vw, 32px);
+  letter-spacing: -0.5px;
+  line-height: 1.45;
+}
+h2 {
+  font-size: 17px;
+}
+h3 {
+  font-size: 15px;
+}
+small,
+.small {
+  font-size: 12.5px;
+  color: var(--soft);
+}
+b,
+strong {
+  font-weight: 650;
+}
+svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.i {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.row,
+.spread,
+.brand,
+header,
+nav,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.spread {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stack {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+.ib {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.ib:hover,
+.ib.on {
+  background: var(--ice);
+  color: var(--blue);
+}
+.ib.on .i {
+  fill: #bbd6ff;
+}
+.ib .i {
+  width: 17px;
+}
+.text {
+  font-size: 13px;
+  color: var(--blue);
+}
+.text:hover {
+  text-decoration: underline;
+}
+.plain,
+.primary,
+.light {
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 9px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.plain {
+  background: white;
+  border: 1px solid #dbe2ee;
+}
+.plain:hover {
+  border-color: #99bbfb;
+}
+.primary {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 3px 9px #225edf20;
+}
+.primary:hover {
+  background: #134cbf;
+  color: white;
+}
+.light {
+  background: var(--ice);
+  color: var(--blue);
+}
+.light:hover {
+  background: #dce9ff;
+}
+.pill {
+  border-radius: 6px;
+  padding: 2px 8px;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: var(--ice);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 550;
+}
+.green {
+  color: var(--green);
+}
+.red {
+  color: var(--red);
+}
+.amber {
+  color: var(--amber);
+}
+.blue {
+  color: var(--blue);
+}
+.soft {
+  color: var(--soft);
+}
+.pill.red,
+.square.red {
+  background: #fff0ec;
+}
+.pill.amber,
+.square.amber {
+  background: #fff5df;
+}
+.pill.green,
+.square.green {
+  background: #e5f6f0;
+}
+.pill.soft {
+  background: #f0f3f8;
+}
+.full {
+  width: 100%;
+}
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.actions > * {
+  flex: 1;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  background: var(--c, #12a389);
+  border-radius: 50%;
+  flex: none;
+}
+.square {
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+  background: var(--ice);
+  color: var(--blue);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.square.red {
+  color: var(--red);
+}
+.square.amber {
+  color: var(--amber);
+}
+.square.green {
+  color: var(--green);
+}
+header {
+  height: 68px;
+  padding: 0 var(--pad);
+  gap: clamp(30px, 5vw, 100px);
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+}
+.brand svg {
+  width: 35px;
+}
+.brand .sep {
+  background: var(--line);
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+}
+.brand span:last-child {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+  letter-spacing: 0;
+}
+nav {
+  gap: 30px;
+  height: 100%;
+}
+nav button {
+  color: var(--soft);
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+  white-space: nowrap;
+  font-weight: 550;
+}
+nav .on {
+  color: var(--blue);
+  border-color: currentColor;
+}
+.tools {
+  margin-left: auto;
+  gap: 17px;
+  font-size: 13px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #192e54;
+  color: white;
+  width: 36px;
+  height: 36px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.shell {
+  display: grid;
+  height: calc(100dvh - 68px);
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  overflow: hidden;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(162deg, #eff6ff, #fff 28%);
+}
+.agent {
+  padding: 20px 20px 13px;
+}
+.agent .row {
+  gap: 5px;
+}
+.agent h2 {
+  margin-left: 7px;
+}
+.orb {
+  width: 39px;
+  height: 39px;
+  filter: drop-shadow(0 3px 6px #1c65ee36);
+}
+#log {
+  overflow: auto;
+  flex: 1;
+  padding: 6px clamp(17px, 1.65vw, 30px);
+  scrollbar-width: thin;
+  scrollbar-color: #d1ddec transparent;
+  overflow-wrap: anywhere;
+}
+.brief {
+  line-height: 1.82;
+  margin-bottom: 10px;
+}
+.brief > small {
+  display: block;
+  margin: 0 0 10px;
+}
+.brief h3 {
+  font-size: 18px;
+  margin: 6px 0 3px;
+}
+.brief .point {
+  width: 100%;
+  display: block;
+  text-align: left;
+  margin-top: 15px;
+  line-height: 1.75;
+}
+.point .row {
+  gap: 8px;
+  font-weight: 650;
+}
+.point .desc {
+  display: block;
+  padding: 4px 0 0 15px;
+  color: #4e617a;
+}
+.point .i {
+  width: 14px;
+  color: #97a8bf;
+}
+.point:hover .desc {
+  color: var(--blue);
+}
+.question {
+  background: #e9f1ff;
+  color: #163b83;
+  padding: 10px 14px;
+  margin: 16px 0 16px auto;
+  border-radius: 14px 14px 3px 14px;
+  max-width: 94%;
+  width: fit-content;
+}
+.answer {
+  line-height: 1.85;
+  white-space: pre-line;
+}
+.by {
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+.mini {
+  font-size: 12px;
+  color: var(--dim);
+  gap: 5px;
+}
+.mini .i {
+  width: 15px;
+}
+.refs {
+  margin: 10px 0;
+}
+.suggestions {
+  padding: 12px 19px;
+}
+.suggestion {
+  display: flex;
+  font-size: 13px;
+  color: #37517a;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #dce6f5;
+  text-align: left;
+  background: #fff;
+  margin-top: 7px;
+  gap: 7px;
+  line-height: 1.55;
+}
+.suggestion:hover {
+  background: #f4f8ff;
+  border-color: #a8c3f6;
+}
+.suggestion .i {
+  width: 14px;
+  color: var(--blue);
+}
+.composer {
+  margin: 0 16px 8px;
+  box-shadow: 0 3px 14px #163fc00b;
+  border: 1px solid #a5c2ff;
+  background: white;
+  border-radius: 16px;
+  padding: 13px;
+}
+.composer:focus-within {
+  box-shadow: 0 0 0 3px #3774ff17;
+  border-color: #5484ee;
+}
+.composer textarea {
+  background: transparent;
+  width: 100%;
+  border: 0;
+  outline: none;
+  height: 60px;
+  resize: none;
+  padding: 0;
+}
+.composer textarea::placeholder {
+  color: #7c8ca3;
+}
+.send {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border-radius: 11px;
+}
+.fine {
+  font-size: 11px;
+  text-align: center;
+  color: #73849a;
+  margin-bottom: 11px;
+}
+.mobile {
+  display: none;
+}
+main {
+  overflow: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd6e5 transparent;
+}
+.desk {
+  padding: 22px var(--pad) 44px;
+  max-width: 1660px;
+  margin: auto;
+}
+.title {
+  margin: 0 0 18px;
+  gap: 14px;
+}
+.title h1 {
+  max-width: 100%;
+}
+.title .sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--soft);
+  gap: 7px;
+}
+.title .sub .i {
+  color: var(--blue);
+  width: 15px;
+}
+.bar {
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bar .plain .i {
+  width: 16px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--g);
+}
+.card {
+  min-width: 0;
+  grid-column: span 12;
+  background: white;
+  border-radius: 17px;
+  padding: 17px 21px 20px;
+  border: 1px solid #e0e7f1;
+  box-shadow: 0 3px 9px #132c5204;
+  display: flex;
+  flex-direction: column;
+}
+.card.major {
+  grid-column: span 7;
+}
+.card.minor {
+  grid-column: span 5;
+}
+.card.half {
+  grid-column: span 6;
+}
+.card.fixed {
+  border-color: #90b6fc;
+}
+.head {
+  margin-bottom: 12px;
+  gap: 6px;
+}
+.head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.head .row {
+  gap: 1px;
+}
+.head .ib {
+  width: 27px;
+  height: 27px;
+}
+.head .i {
+  width: 15px;
+}
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.insight {
+  font-size: 14px;
+  background: #eaf2ff;
+  color: #21477e;
+  padding: 13px 17px;
+  border-radius: 12px;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  grid-column: 1/-1;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.insight .i {
+  color: var(--blue);
+  margin-top: 3px;
+}
+.insight .grow {
+  white-space: pre-line;
+}
+.note {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 13px;
+  color: #3f5879;
+  background: #f2f6fb;
+  border-radius: 10px;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-top: 12px;
+  line-height: 1.65;
+}
+.note .i {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: #3468d6;
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 89% 76%, #174d84, transparent 70%), linear-gradient(110deg, #101f3d, #112f61);
+  box-shadow: 0 6px 15px #102c5310;
+  color: white;
+  border-color: transparent;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 19px 23px;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#92c6ff44 0.85px, transparent 1px) center/15px 15px;
+  mask-image: linear-gradient(110deg, transparent 5%, black);
+  z-index: -1;
+}
+.hero .head {
+  margin-bottom: 4px;
+}
+.hero .head h2 {
+  font-size: 15px;
+  font-weight: 500;
+  color: #d6e6ff;
+}
+.hero small,
+.hero .ib {
+  color: #b8ccec;
+}
+.hero .ib:hover,
+.hero .ib.on {
+  color: white;
+  background: #ffffff27;
+}
+.hero .number {
+  font-size: clamp(31px, 2.75vw, 46px);
+  letter-spacing: -1px;
+  font-weight: 600;
+  line-height: 1.22;
+}
+.hero .figure {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 3px 0;
+}
+.hero .figure small {
+  font-size: 14px;
+  color: #dfeaff;
+}
+.hero .delta {
+  padding: 4px 9px;
+  align-self: center;
+  font-size: 12px;
+  border-radius: 7px;
+  background: #ffc27b20;
+  color: #ffd298;
+  margin-left: 6px;
+}
+.hero .delta.ok {
+  background: #3bdbbd20;
+  color: #7df6da;
+}
+.curve {
+  position: relative;
+  margin: 6px -4px 3px;
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
+.curve svg {
+  width: 100%;
+  height: clamp(116px, 15vh, 185px);
+  overflow: visible;
+}
+.axis {
+  color: #adc5e7;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin: 0 2px;
+}
+.herofoot {
+  border-top: 1px solid #ffffff2b;
+  margin-top: 14px;
+  padding-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.herofoot button {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  gap: 0;
+  border-right: 1px solid #ffffff2b;
+  padding-left: 17%;
+  font-size: 19px;
+}
+.herofoot button:first-child {
+  padding-left: 0;
+}
+.herofoot button:last-child {
+  border: 0;
+}
+.herofoot button:hover {
+  color: #a7ddff;
+}
+.tip {
+  position: absolute;
+  top: 4px;
+  display: none;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 2px 6px #18243e26;
+  padding: 6px 10px;
+  font-size: 12px;
+  pointer-events: none;
+  border-radius: 7px;
+}
+.entries {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.entry {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid #e8edf5;
+  gap: 12px;
+  padding: 13px 0;
+}
+.entries .entry {
+  flex: 1;
+}
+.entry:first-child {
+  padding-top: 3px;
+}
+.entry:last-child {
+  border: 0;
+  padding-bottom: 3px;
+}
+.entry b {
+  display: block;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.entry small {
+  display: block;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+.entry > .i {
+  width: 15px;
+  color: #90a0b7;
+}
+.entry .pill {
+  align-self: center;
+}
+.entries .choice {
+  padding: 15px 0;
+  align-items: flex-start;
+}
+.entries .choice:first-child {
+  padding-top: 5px;
+}
+.entries .choice:last-child {
+  padding-bottom: 0;
+}
+.choice .square {
+  margin-top: 2px;
+}
+.choice small {
+  font-size: 13px;
+}
+.choice .time {
+  font-size: 12px;
+  color: #6e7e96;
+  display: block;
+  margin-top: 6px;
+}
+.card .foot {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tbl {
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+  line-height: 1.65;
+}
+td,
+th {
+  padding: 11px 8px;
+  border-bottom: 1px solid #e9eef6;
+  text-align: right;
+}
+th {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--soft);
+  padding-top: 1px;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+td:last-child,
+th:last-child {
+  padding-right: 0;
+}
+tbody tr:last-child td {
+  border: 0;
+}
+td button {
+  font-weight: 600;
+  text-align: left;
+  justify-content: flex-start;
+}
+.tdcolor {
+  display: inline-block;
+  vertical-align: middle;
+  height: 9px;
+  width: 9px;
+  border-radius: 3px;
+  flex: none;
+  background: var(--c);
+}
+.meter {
+  display: block;
+  background: #ecf0f8;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 7px;
+  flex: 1;
+  min-width: 30px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  border-radius: 6px;
+}
+.dots {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 6px 5px;
+  margin: 12px 0 16px;
+}
+.person {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 15px;
+  border-radius: 4px;
+  background: var(--c);
+  transition:
+    transform 0.15s,
+    opacity 0.15s;
+}
+.person:hover {
+  transform: scale(1.45);
+}
+.dots:has(.person:hover) .person:not(:hover) {
+  opacity: 0.5;
+}
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+}
+.legend button {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 7px;
+  justify-content: flex-start;
+}
+.legend b {
+  margin-left: auto;
+}
+.legend .tdcolor {
+  border-radius: 50%;
+}
+.big {
+  font-size: 26px;
+  line-height: 1.4;
+  letter-spacing: -0.5px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 12px;
+}
+.stat {
+  padding: 14px;
+  text-align: left;
+  background: #f3f7fd;
+  display: grid;
+  gap: 6px;
+  border-radius: 12px;
+}
+.stat b {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.stat small {
+  white-space: normal;
+}
+.block {
+  color: #405570;
+  line-height: 1.8;
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.block h3 {
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.info {
+  background: var(--ice);
+  color: #244782;
+  font-size: 14px;
+  line-height: 1.8;
+  border-radius: 11px;
+  padding: 13px 15px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.bars {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+.bars button {
+  display: grid;
+  grid-template-columns: 108px 1fr 72px;
+  text-align: left;
+  gap: 12px;
+}
+.bars b {
+  text-align: right;
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.strip button {
+  background: #f2f5fa;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.strip button.on {
+  background: var(--blue);
+  color: white;
+}
+.flow {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.flow .stat {
+  flex: 1;
+  min-width: 120px;
+}
+.flow .i {
+  align-self: center;
+  color: var(--dim);
+}
+.flow h3 {
+  font-size: 15px;
+}
+.scenario {
+  padding: 18px;
+  background: #f2f6fd;
+  border-radius: 14px;
+  display: grid;
+  gap: 14px;
+}
+.scenario input {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.panel {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  display: grid;
+  gap: 9px;
+}
+.details {
+  display: grid;
+  gap: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 9px;
+  align-items: baseline;
+}
+.pair span {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+dialog {
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 22px 90px #13294a30;
+  color: var(--ink);
+  width: min(550px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #0e234958;
+  backdrop-filter: blur(3px);
+}
+.dhead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 17px 22px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.dhead h2 {
+  font-size: 18px;
+}
+.inside {
+  padding: 20px 22px 24px;
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.inside .row {
+  flex-wrap: wrap;
+}
+.inside .primary {
+  padding: 11px 15px;
+}
+.inside label {
+  display: grid;
+  gap: 6px;
+  color: #465971;
+  font-size: 13px;
+}
+.field {
+  border: 1px solid #cdd9e9;
+  color: var(--ink);
+  border-radius: 9px;
+  background: white;
+  padding: 9px 12px;
+  width: 100%;
+  font-size: 14px;
+  min-width: 0;
+}
+.inside textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+.pop {
+  position: fixed;
+  z-index: 20;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 95vw;
+  width: max-content;
+  padding: 10px 17px;
+  border-radius: 11px;
+  background: #142b53;
+  color: #fff;
+  box-shadow: 0 4px 18px #0d284833;
+}
+.hint {
+  padding: 20px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--soft);
+}
+.enter {
+  animation: reveal 0.22s ease both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}
+@media (min-width: 1630px) {
+  body {
+    font-size: 15px;
+  }
+  .card {
+    padding: 21px 25px;
+  }
+  .entry b {
+    font-size: 16px;
+  }
+  .entry small,
+  .small,
+  small {
+    font-size: 14px;
+  }
+  table {
+    font-size: 14px;
+  }
+  .hero {
+    padding: 24px 28px;
+  }
+  .dots {
+    gap: 8px;
+  }
+  .entry .square {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 1340px) {
+  :root {
+    --rail: 305px;
+    --pad: 17px;
+  }
+  .card {
+    padding: 15px 16px;
+  }
+  .hero {
+    padding: 17px 19px;
+  }
+  .choice .square {
+    width: 31px;
+    height: 31px;
+  }
+  .entry {
+    gap: 9px;
+  }
+  .entry b {
+    font-size: 14px;
+  }
+  .choice small {
+    font-size: 12px;
+  }
+  .dots {
+    gap: 5px 4px;
+  }
+  .legend {
+    gap: 7px 12px;
+  }
+  .legend button {
+    font-size: 12px;
+  }
+  .head {
+    margin-bottom: 9px;
+  }
+  .head h2 {
+    font-size: 16px;
+  }
+  .entry .i {
+    width: 15px;
+  }
+  .tools {
+    gap: 12px;
+  }
+  .herofoot button {
+    font-size: 18px;
+  }
+  .card .tdcolor {
+    width: 8px;
+    height: 8px;
+  }
+  .suggestions {
+    padding: 9px 16px;
+  }
+  .suggestion {
+    padding: 6px 8px;
+  }
+  .point .desc {
+    font-size: 13px;
+  }
+  nav {
+    gap: 19px;
+  }
+}
+@media (max-height: 820px) {
+  header {
+    height: 58px;
+  }
+  .shell {
+    height: calc(100dvh - 58px);
+  }
+  .desk {
+    padding-top: 16px;
+  }
+  .title {
+    margin-bottom: 13px;
+  }
+  .curve svg {
+    height: 105px;
+  }
+  .herofoot {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+  .agent {
+    padding: 13px 18px 8px;
+  }
+  .brief {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .brief .point {
+    margin-top: 10px;
+  }
+  .point .desc {
+    padding-top: 2px;
+  }
+  .suggestions {
+    padding: 8px 16px;
+  }
+  .suggestion {
+    padding: 5px 8px;
+    margin-top: 6px;
+  }
+  .composer textarea {
+    height: 44px;
+  }
+  .composer {
+    padding: 10px;
+  }
+  .send {
+    height: 31px;
+    width: 31px;
+  }
+  .fine {
+    margin-bottom: 8px;
+  }
+  .entries .choice {
+    padding: 10px 0;
+  }
+  .choice .time {
+    margin-top: 3px;
+  }
+  .choice small {
+    margin-top: 2px;
+  }
+  .hero .number {
+    font-size: 31px;
+  }
+  .entry {
+    padding: 10px 0;
+  }
+  .orb {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 1160px) {
+  :root {
+    --rail: 286px;
+    --pad: 14px;
+  }
+  .brand span {
+    display: none;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  header {
+    gap: 3vw;
+  }
+  .entry .square {
+    display: none;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .bar {
+    gap: 4px;
+  }
+  .plain {
+    padding: 7px 10px;
+  }
+  .herofoot button {
+    padding-left: 10%;
+    font-size: 16px;
+  }
+  .herofoot small {
+    font-size: 12px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .head h2 {
+    font-size: 15px;
+  }
+  .entry > .i {
+    display: none;
+  }
+  .legend {
+    grid-template-columns: 1fr 1fr;
+  }
+  .legend button {
+    gap: 4px;
+  }
+  .dots {
+    gap: 4px 3px;
+  }
+  .person {
+    border-radius: 3px;
+  }
+  td,
+  th {
+    padding: 9px 5px;
+  }
+  .bar .plain .optional {
+    display: none;
+  }
+  .suggestion {
+    font-size: 12px;
+  }
+  .stat {
+    padding: 11px;
+  }
+  #log {
+    padding: 6px 16px;
+  }
+  .head .ib {
+    width: 24px;
+  }
+  .card .foot small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1010px) {
+  .card.major,
+  .card.minor,
+  .card.half {
+    grid-column: 1/-1;
+  }
+  .entry .square {
+    display: grid;
+  }
+  .curve svg {
+    height: 140px;
+  }
+  .entry > .i {
+    display: block;
+  }
+  .dots {
+    gap: 6px;
+  }
+  .person {
+    width: 14px;
+  }
+  .legend {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .tools .optional,
+  nav .i {
+    display: none;
+  }
+  .bar .plain span {
+    display: none;
+  }
+  .herofoot button {
+    font-size: 19px;
+  }
+}
+@media (max-width: 800px) {
+  header {
+    height: 94px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    padding-top: 9px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  .tools {
+    font-size: 12px;
+    margin: 0;
+  }
+  .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+  nav {
+    order: 3;
+    height: 44px;
+    width: 100%;
+    justify-content: space-around;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .shell {
+    height: calc(100dvh - 94px);
+    display: block;
+  }
+  .mobile {
+    display: inline-flex;
+  }
+  aside {
+    display: none;
+    position: fixed;
+    inset: 94px 0 0;
+    z-index: 10;
+  }
+  .chat aside {
+    display: flex;
+  }
+  .float {
+    position: fixed;
+    bottom: 12px;
+    left: 5%;
+    width: 90%;
+    color: white;
+    background: #184fc8;
+    padding: 12px;
+    border-radius: 16px;
+    box-shadow: 0 7px 24px #1d50ca40;
+    z-index: 5;
+  }
+  .float:hover {
+    color: white;
+  }
+  main {
+    height: 100%;
+    padding-bottom: 55px;
+  }
+  .desk {
+    padding-top: 15px;
+  }
+  .title {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .title h1 {
+    font-size: 21px;
+  }
+  .bar {
+    gap: 2px;
+  }
+  .bar .ib {
+    width: 24px;
+  }
+  .bar .plain {
+    padding: 6px;
+  }
+  .bar .plain .i {
+    width: 15px;
+  }
+  .composer textarea {
+    font-size: 16px;
+  }
+  .hero .number {
+    font-size: 31px;
+  }
+  .hero .delta {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .title .sub {
+    font-size: 11px;
+  }
+  .fine {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pop {
+    bottom: 74px;
+  }
+  .agent {
+    padding: 12px 16px;
+  }
+  .inside,
+  .dhead {
+    padding: 16px;
+  }
+  .legend {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bar .accent {
+    padding: 5px;
+  }
+  .curve svg {
+    height: 112px;
+  }
+  .dots {
+    gap: 5px 4px;
+  }
+  .person {
+    width: 100%;
+    max-width: 14px;
+  }
+  .bar .light {
+    padding: 6px;
+  }
+  .bar .light .i {
+    display: none;
+  }
+  .herofoot button {
+    font-size: 17px;
+  }
+  td,
+  th {
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+  .card {
+    border-radius: 14px;
+  }
+  .curve svg text {
+    font-size: 16px;
+  }
+  .entry b {
+    font-size: 14px;
+  }
+  .card .foot small {
+    font-size: 12px;
+  }
+  .title .sub .i {
+    display: none;
+  }
+  .bars button {
+    grid-template-columns: 85px 1fr 57px;
+  }
+  .bars button,
+  .entry b {
+    font-size: 13px;
+  }
+  .insight {
+    font-size: 13px;
+  }
+}
+@media (max-width: 420px) {
+  :root {
+    --pad: 11px;
+    --g: 12px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 16px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .tools .i {
+    width: 15px;
+  }
+  .herofoot button {
+    font-size: 16px;
+  }
+  .title h1 {
+    font-size: 19px;
+  }
+  .title .sub {
+    font-size: 10px;
+  }
+  .head .ib {
+    width: 22px;
+  }
+  .head .i {
+    width: 14px;
+  }
+  .bar .ib .i {
+    width: 15px;
+  }
+  .head h2 {
+    gap: 5px;
+  }
+  .title .bar .light {
+    font-size: 11px;
+  }
+  .tbl table {
+    font-size: 12px;
+  }
+  .inside .panel {
+    padding: 10px;
+  }
+  .legend {
+    gap: 6px 18px;
+  }
+  .hero .delta {
+    margin-left: 2px;
+  }
+  .entry .square {
+    width: 28px;
+    height: 28px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  .tools .ib {
+    width: 24px;
+  }
+  .axis {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.hero .mini {
+  color: #cee4ff;
+}
+.hero .mini:hover {
+  color: #fff;
+}
+.hero .figure .delta {
+  white-space: nowrap;
+}
+.hero .axis {
+  color: #c2d7f6;
+}
+.head h2 small {
+  font-weight: 400;
+}
+.head .i {
+  width: 16px;
+}
+.batches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.batch {
+  padding: 11px 10px 10px 11px;
+  border-left: 3px solid var(--c);
+  background: #f6f8fb;
+  border-radius: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: start;
+  text-align: left;
+  justify-content: flex-start;
+}
+.batch small {
+  font-size: 12px;
+}
+.batch .row {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.batch i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.inside .choicewrap {
+  position: sticky;
+  bottom: -20px;
+  padding: 10px 0;
+  background: #fff;
+}
+.hero .head h2 {
+  font-size: 16px;
+}
+@media (max-width: 620px) {
+  .scenario {
+    padding: 13px;
+  }
+  .batches {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .stats .stat:only-child,
+  .stats .stat:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .stats .stat {
+    padding: 10px;
+    gap: 3px;
+  }
+  .inside .choicewrap {
+    bottom: -16px;
+  }
+  .hero .head h2 {
+    font-size: 15px;
+  }
+  .hero .figure .delta {
+    font-size: 11px;
+  }
+}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><defs><linearGradient id="l" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#15bbea"/><stop offset=".56" stop-color="#3f5df4"/><stop offset="1" stop-color="#8154f3"/></linearGradient></defs><g fill="none" stroke="url(#l)" stroke-width="4.5"><ellipse cx="21" cy="21" rx="10" ry="18" transform="rotate(45 21 21)"/><ellipse cx="21" cy="21" rx="10" ry="18" transform="rotate(-45 21 21)"/></g><circle cx="21" cy="21" r="3.4" fill="#495aef"/></svg>鸿蒙 AI 大脑<span class="sep"></span><span>CEO 工作空间</span></div><nav id="nav"></nav><div class="tools" id="tools"></div></header>
+
+<div class="shell"><aside>
+<div class="spread agent"><div class="row"><span id="orb"></span><h2>CEO 经营 Agent</h2></div><div class="row" id="chatactions"></div></div>
+<div id="log" role="log" aria-label="经营对话"></div>
+<div class="suggestions" id="suggest"></div>
+<form id="ask" class="composer"><textarea name="q" maxlength="500" required aria-label="提问" placeholder="提出经营问题，或调整右侧看板…"></textarea><div class="spread" id="sendbar"></div></form><div class="fine">模拟企业数据 · 请核对决策依据</div>
+</aside>
+<main><div class="desk"><div class="spread title" id="title"></div><div id="board" class="board"></div><div id="hint" class="hint"></div></div></main></div>
+<button class="mobile float" data-act="mobile">对话 CEO 经营 Agent</button><dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+const $ = (s) => document.querySelector(s),
+  dlg = $("#dlg"),
+  main = $("main");
+const paths = {
+  pin: "M8 3h8l-1 7 4 4v1H5v-1l4-4-1-7M12 15v7",
+  db: "M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0",
+  undo: "M9 5l-6 6 6 6M3 11h11c4 0 6 2 6 6v2",
+  expand: "M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5",
+  more: "M5 12h.1M12 12h.1M19 12h.1",
+  menu: "M4 6h16M4 12h16M4 18h16M9 3v6M15 9v6M8 15v6",
+  list: "M9 6h12M9 12h12M9 18h12M3 6h.2M3 12h.2M3 18h.2",
+  diagonal: "M5 19 19 5M7 5h12v12",
+  alert: "M12 3 2 21h20L12 3ZM12 10v4M12 17v.2",
+  cmd: "M8 4 4 8l4 4M4 8h11a5 5 0 0 1 0 10H9",
+  save: "M4 4h16v17l-8-5-8 5z",
+  grid: "M3 4h7v7H3z M14 4h7v5h-7z M3 15h7v5H3z M14 13h7v7h-7z",
+  tasks: "M9 5h11v16H4V5h3 M9 3h6v4H9z M8 14l3 3 5-6",
+  history: "M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2",
+  reset: "M4 4v6h6 M4 10a8.5 8.5 0 1 1 1 7",
+  down: "M6 9l6 6 6-6",
+  right: "M9 6l6 6-6 6",
+  add: "M12 5v14M5 12h14",
+  x: "M6 6l12 12M6 18L18 6",
+  ai: "M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3Z M19 2v6 M16 5h6",
+  laptop: "M4 17V5h16v12M2 17h20l-2 3H4z",
+  people:
+    "M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4q6 3 0 6M18 15q4 1 4 6",
+  box: "M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5",
+  chart: "M4 3v17h17M8 15l4-5 3 3 6-8M16 5h5v5",
+  coin: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 7l4 5 4-5M8 12h8M8 15h8M12 12v6",
+  file: "M5 3h9l5 5v13H5z M14 3v6h5M9 13h6M9 17h5",
+  arrow: "M4 12h16M14 6l6 6-6 6",
+  up: "M12 20V4M5 11l7-7 7 7",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2",
+  flag: "M5 22V4c5-5 9 4 15 0v10c-6 4-10-5-15 0",
+  compare: "M9 4H4v16h5zM15 4h5v16h-5z",
+  check: "M4 12l5 5L20 6",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5 M12 7v.5",
+  target: "M22 12a10 10 0 1 1-10-10 M17 12a5 5 0 1 1-5-5 M12 12l9-9 M17 3v4h4",
+};
+const I = (k) => '<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>';
+const E = (v) =>
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x],
+  );
+const btn = (act, label, cls = "text") =>
+  '<button type="button" class="' + cls + '" data-act="' + act + '">' + label + "</button>";
+const pill = (t, c = "") => '<span class="pill ' + c + '">' + t + "</span>";
+const pair = (a, b) => '<div class="pair"><small>' + a + "</small><span>" + E(b) + "</span></div>";
+
+const icons = (k, i, t, on = false) =>
+  '<button type="button" class="ib ' +
+  (on ? "on" : "") +
+  '" title="' +
+  E(t) +
+  '" aria-label="' +
+  E(t) +
+  '" data-act="' +
+  k +
+  '">' +
+  I(i) +
+  "</button>";
+const row = (a, b) => '<div class="spread">' + a + b + "</div>",
+  block = (t, b) => '<div class="block"><h3>' + E(t) + "</h3>" + E(b) + "</div>",
+  info = (v) => '<div class="info">' + E(v) + "</div>";
+const line = (k, a, b, c = "") =>
+  btn(
+    k,
+    '<span class="grow"><b>' + E(a) + "</b><small>" + E(b) + "</small></span>" + c + I("right"),
+    "entry",
+  );
+
+const key = "oh-ceo-agent-120-v3",
+  clone = structuredClone,
+  uniq = (a) => [...new Set(a)],
+  sum = (a, f) => a.reduce((v, x, i) => v + f(x, i), 0),
+  num = (n) => n.toLocaleString("zh-CN"),
+  pct = (a, b) => ((a / b) * 100).toFixed(1) + "%",
+  when = () => new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+const stack = (x) => '<div class="stack">' + x + "</div>",
+  panel = (x) => '<div class="panel">' + x + "</div>",
+  actions = (...x) => '<div class="actions">' + x.join("") + "</div>",
+  strip = (x) => '<div class="strip">' + x + "</div>";
+const note = (q, x) => btn(q, I("ai") + "<span>" + E(x) + "</span>", "note");
+const dot = (c) => '<i class="tdcolor" style="--c:' + c + '"></i>',
+  meter = (v, c = "#316ee8") =>
+    '<span class="meter"><i style="width:' + Math.min(100, v) + "%;--c:" + c + '"></i></span>';
+const tbl = (cols, arr) =>
+  '<div class="tbl"><table><thead><tr>' +
+  cols.map((c) => "<th>" + c + "</th>").join("") +
+  "</tr></thead><tbody>" +
+  arr.map((r) => "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("") +
+  "</tbody></table></div>";
+const stat = (k, a, b, c = "") =>
+  btn(
+    k,
+    "<small>" + E(a) + "</small><b>" + E(b) + "</b>" + (c ? "<small>" + E(c) + "</small>" : ""),
+    "stat",
+  );
+const field = (l, n, v = "", type = "text") =>
+  "<label>" +
+  l +
+  (type === "area"
+    ? '<textarea class="field" required maxlength="500" name="' + n + '">' + E(v) + "</textarea>"
+    : '<input class="field" name="' +
+      n +
+      '" required maxlength="100" type="' +
+      type +
+      '" value="' +
+      E(v) +
+      '">') +
+  "</label>";
+const select = (l, n, opts, v) =>
+  "<label>" +
+  l +
+  '<select class="field" name="' +
+  n +
+  '">' +
+  opts.map((o) => "<option " + (v === o ? "selected" : "") + ">" + E(o) + "</option>").join("") +
+  "</select></label>";
+const palette = ["#2469e5", "#14a69e", "#795bd5", "#f0a13b", "#7190be", "#df6a83", "#3e9dc0", "#a4b2c6"];
+// All monetary figures are fictional, in ten thousand CNY. Each employee has a single primary assignment.
+const teams = [
+  [
+    "鸿蒙 PC",
+    18,
+    590,
+    548,
+    "陈悦",
+    "企业 AI 工作空间",
+    "8 家客户有使用兴趣，软件付费意愿尚未验证。",
+    "产品策略",
+    "桌面适配",
+    "渠道验证",
+  ],
+  [
+    "南向设备",
+    24,
+    720,
+    490,
+    "周航",
+    "pd34 设备交付",
+    "缺少一台样机，影响兼容性回归。",
+    "BSP 驱动",
+    "XTS 认证",
+    "硬件联调",
+  ],
+  [
+    "行业终端",
+    18,
+    430,
+    305,
+    "陆宁",
+    "园区终端升级",
+    "两种规格进入批量交付。",
+    "终端集成",
+    "设备测试",
+    "现场交付",
+  ],
+  [
+    "教育实训",
+    16,
+    360,
+    214,
+    "沈青",
+    "实训基地一期",
+    "课程和设备已交付，验收附件待补齐。",
+    "课程研发",
+    "应用适配",
+    "方案交付",
+  ],
+  [
+    "系统发行版",
+    14,
+    260,
+    200,
+    "韩川",
+    "系统版本维护",
+    "两项共用组件可复用，内核升级依赖一名专家。",
+    "内核研发",
+    "系统工程",
+    "工具链",
+  ],
+  [
+    "AI 预研",
+    6,
+    0,
+    126,
+    "林遥",
+    "内部知识助手",
+    "尚在内部验证，评估跨项目检索效果。",
+    "模型评测",
+    "数据工程",
+    "Agent 研发",
+  ],
+  [
+    "市场与生态",
+    14,
+    0,
+    0,
+    "江宁",
+    "渠道与生态合作",
+    "两家伙伴有联合试点意向。",
+    "客户拓展",
+    "伙伴运营",
+    "市场分析",
+  ],
+  [
+    "管理支撑",
+    10,
+    0,
+    0,
+    "方雨",
+    "经营支持",
+    "负责财务、人力与项目支持。",
+    "财务核算",
+    "人力资源",
+    "项目管理",
+  ],
+].map(([name, n, rev, cost, owner, project, note, ...skills], i) => ({
+  name,
+  n,
+  rev,
+  cost,
+  owner,
+  project,
+  note,
+  skills,
+  i,
+  color: palette[i],
+}));
+const ps = [
+  [
+    0,
+    "AI 工作空间试点",
+    "陈悦",
+    "12/21",
+    65,
+    "有风险",
+    "试点环境需 15 人日，本轮仅余 6 人日。",
+    "缩小试点范围，先验证采购角色和预算。",
+    "试用授权、报价反馈与付费意向",
+  ],
+  [
+    0,
+    "鸿蒙 PC 渠道拓展",
+    "顾阳",
+    "12/24",
+    72,
+    "正常",
+    "12 家可触达客户中，8 家有使用兴趣。",
+    "对 5 家客户开展采购访谈。",
+    "渠道访谈纪要和预算记录",
+  ],
+  [
+    1,
+    "pd34 设备交付",
+    "周航",
+    "12/17",
+    82,
+    "阻塞",
+    "缺少一台样机，CAM-R01 真机录像待补齐。",
+    "协调样机，复测并取得质量签字。",
+    "真机记录及客户验收单",
+  ],
+  [1, "芯片适配二期", "季扬", "12/28", 69, "正常", "两类外设完成联调。", "复核驱动兼容性。", "联调报告"],
+  [2, "园区终端升级", "陆宁", "12/23", 90, "正常", "两种规格进入交付。", "核对现场清单。", "签收清单"],
+  [
+    3,
+    "实训基地一期",
+    "沈青",
+    "12/19",
+    91,
+    "待验收",
+    "课程签到和设备签收单待合并。",
+    "补齐材料，预约联合验收。",
+    "验收附件与客户签字",
+  ],
+  [
+    4,
+    "系统版本维护",
+    "韩川",
+    "12/26",
+    74,
+    "正常",
+    "内核变更需关键专家复核。",
+    "完成回归，留出交接时间。",
+    "回归报告与变更说明",
+  ],
+  [
+    5,
+    "内部知识助手",
+    "林遥",
+    "12/30",
+    56,
+    "正常",
+    "样本仍限于一个项目。",
+    "在第二个项目复测。",
+    "跨项目评测报告",
+  ],
+  [
+    6,
+    "渠道与生态合作",
+    "江宁",
+    "12/25",
+    45,
+    "待确认",
+    "合作方尚未承诺投入。",
+    "核实资源和采购时间表。",
+    "合作确认函",
+  ],
+  [7, "经营支持", "方雨", "12/31", 70, "正常", "季度结账准备中。", "核对已验收项目。", "财务确认清单"],
+].map(([team, name, owner, date, progress, status, why, next, evidence], i) => ({
+  team,
+  name,
+  owner,
+  date,
+  progress,
+  status,
+  why,
+  next,
+  evidence,
+  i,
+}));
+// Eligible internal mobility pool. Primary-project deliverables remain protected until handover.
+const pool = [
+  [0, 15, "产品经理", "场景定义", "即时", "访谈可由渠道组接手"],
+  [4, 11, "工具链工程师", "平台开发", "即时", "工具维护有备份"],
+  [2, 15, "应用开发", "前端开发", "即时", "首批交付已完成"],
+  [6, 11, "市场分析", "行业评测", "即时", "周报由运营组代管"],
+  [3, 13, "课程研发", "知识工程", "即时", "可复用存量课程"],
+  [7, 8, "项目管理", "运营协调", "即时", "内部流程可轮值"],
+  [0, 16, "桌面适配", "终端接入", "12/21", "提前调离可能使试点推迟 3 天"],
+  [1, 21, "XTS 认证", "质量评测", "12/17", "提前调离将影响 pd34 复测，关联 200 万元"],
+  [3, 14, "应用适配", "场景接入", "12/19", "提前调离影响实训验收，关联 120 万元"],
+  [4, 12, "系统工程", "部署集成", "12/26", "提前调离影响系统回归"],
+  [2, 16, "现场交付", "客户实施", "12/23", "需先核对设备清单"],
+  [6, 12, "客户拓展", "商业验证", "12/25", "需完成伙伴评审"],
+];
+const roster = teams.flatMap((t) =>
+  Array.from({ length: t.n }, (_, idx) => {
+    let i = t.i,
+      c = pool.find((a) => a[0] === i && a[1] === idx),
+      project =
+        i === 0 ? (idx < 12 || idx === 16 ? 0 : 1) : i === 1 ? (idx < 16 || idx === 21 ? 2 : 3) : i + 2;
+    const role = i === 0 ? (idx < 4 ? "产品策略" : idx < 12 ? "桌面适配" : "渠道验证") : t.skills[idx % 3];
+    return {
+      team: i,
+      idx,
+      name:
+        idx === 0
+          ? t.owner
+          : idx === 12 && i === 0
+            ? "顾阳"
+            : idx === 16 && i === 1
+              ? "季扬"
+              : t.name + " · " + String(idx + 1).padStart(2, "0") + " 号",
+      project,
+      skill: c?.[2] || role,
+      eligible: c,
+      critical: idx === 0 || (i === 4 && idx === 3),
+    };
+  }),
+);
+const projectTeam = (i) => roster.filter((r) => r.project === i);
+const candidates = pool.map(([t, j]) => roster.find((r) => r.team === t && r.idx === j));
+const deals = [
+  [
+    "区域鸿蒙实训基地",
+    "教育联盟",
+    360,
+    55,
+    "教育实训",
+    "已有开发板、课程和交付案例。预算与采购方式待核实。",
+    "沈青",
+  ],
+  ["企业桌面试用", "渠道伙伴 A", 180, 30, "鸿蒙 PC", "试用兴趣尚未形成预算承诺。", "陈悦"],
+  ["工业终端扩容", "园区客户 B", 240, 70, "行业终端", "需实地确认部署数量。", "陆宁"],
+  ["芯片联合适配", "芯片伙伴 C", 120, 40, "南向设备", "联合验证范围仍待确认。", "周航"],
+];
+const assets = [
+  ["XTS 失败归因清单", "南向设备", 4, "两次跨项目复用，专家已审核。", "周航"],
+  ["ArkUI 多端适配模板", "行业终端", 3, "已有两类终端验收记录。", "陆宁"],
+  ["鸿蒙课程与实验包", "教育实训", 5, "可用于实训基地验证，外发前复核授权。", "沈青"],
+  ["交付报告核验 Skill", "AI 预研", 1, "仍在评测，不计入已审核资产。", "林遥"],
+];
+const sources = [
+  [
+    "财务与经营",
+    "截至 12/15 的季度收入与直接成本、可用资金和滚动预测。产品贡献额不等于净利润。",
+    "财务负责人",
+  ],
+  ["产品与项目", "六条产品及预研线，八个重点项目。里程碑由项目负责人填报。", "项目管理办公室"],
+  ["组织与排期", "120 名虚构人员各有一个主归属。可调配名单只包含已评估的 12 人。", "组织发展组"],
+  ["市场与生态", "4 个模拟商机，阶段概率仅供推演，未计入收入。未接入外部实时政策或招投标。", "市场团队"],
+  ["知识与能力", "3 项已审核能力与 1 项评测样例。调用次数来自模拟复用记录。", "技术委员会"],
+  ["决策记录", "当前浏览器保存的模拟决策、执行反馈和复盘意见。", "CEO 工作空间"],
+];
+const names = {
+  forecast: "季度收入预测",
+  urgent: "待您决策",
+  products: "产品投入与产出",
+  people: "120 人投入分布",
+  projects: "重点项目",
+  track: "重点跟踪",
+  opps: "客户与商机",
+  assets: "企业能力资产",
+  growth: "增长机会研判",
+  money: "利润与资金",
+  gap: "收入缺口拆解",
+  detail: "产品经营透视",
+  work: "团队正在做什么",
+  sim: "AI 大脑专项组推演",
+  skills: "关键能力与备份",
+  actions: "决策跟踪",
+  evidence: "经营数据来源",
+  analysis: "Agent 分析",
+};
+const mapping = {
+  forecast: 0,
+  money: 0,
+  gap: 0,
+  urgent: 1,
+  products: 0,
+  projects: 1,
+  people: 2,
+  track: 1,
+  opps: 3,
+  assets: 4,
+  growth: 3,
+  detail: 1,
+  work: 2,
+  sim: 2,
+  skills: 2,
+  actions: 5,
+};
+const base = () => ({
+  title: "企业经营全景",
+  list: ["forecast", "urgent", "products", "people", "projects", "track", "growth", "opps", "assets"],
+  focus: null,
+  topic: "home",
+  format: "",
+  question: "",
+});
+const seed = () => ({
+  view: base(),
+  pins: [],
+  saved: [],
+  undo: [],
+  chat: [],
+  watch: [2, 5, 0],
+  moves: 10,
+  fast: false,
+  selected: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  stages: [0, 0],
+  orders: [],
+  last: "08:30",
+});
+let s = seed(),
+  model = "",
+  busy = false,
+  controller,
+  warning = false;
+try {
+  s = JSON.parse(localStorage.getItem(key)) || s;
+} catch {}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(s));
+  } catch {
+    warning = true;
+  }
+}
+function project(i) {
+  let p = clone(ps[i]),
+    j = [2, 5].indexOf(i);
+  if (j >= 0 && s.stages[j]) {
+    let signed = s.stages[j] === 2;
+    Object.assign(p, {
+      status: signed ? "已确认" : "待财务确认",
+      progress: 100,
+      why: signed ? "模拟验收单及财务入账已确认。" : "客户已签字，财务尚未确认收入。",
+      next: signed ? "跟踪合同回款。" : "提交财务复核。",
+    });
+  }
+  return p;
+}
+const rev = (t) =>
+  t.rev + (t.i === 1 && s.stages[0] === 2 ? 200 : t.i === 3 && s.stages[1] === 2 ? 120 : 0);
+function fin() {
+  let actual = sum(teams, rev),
+    extra = sum(s.stages, (x, i) => (x === 1 ? [200, 120][i] : 0)),
+    forecast = actual + 320 + extra;
+  return {
+    actual,
+    forecast,
+    gap: 3000 - forecast,
+    contribution: actual - sum(teams, (t) => t.cost),
+    cash: 860,
+  };
+}
+const flags = (p) =>
+  p.status === "阻塞" ? "red" : p.status === "正常" || p.status === "已确认" ? "green" : "amber";
+function decisions() {
+  return [
+    [
+      "交付",
+      "协调 pd34 回归样机",
+      "12/17 前完成复测，关联 200 万元。",
+      "周航",
+      "12/16",
+      "调配一台备用样机，完成相机回归并附客户验收单。",
+      "alert",
+      "red",
+      2,
+    ],
+    [
+      "投入",
+      "鸿蒙 PC 试用是否扩围",
+      "18 人在岗，付费条件仍未核实。",
+      "陈悦",
+      "12/18",
+      "先访谈 5 家企业，记录采购角色、预算及付费意愿。暂缓扩大试用。",
+      "laptop",
+      "amber",
+      0,
+    ],
+    [
+      "机会",
+      "跟进区域实训基地商机",
+      "意向金额 360 万元，采购方式待核实。",
+      "沈青",
+      "12/20",
+      "核验采购方式、预算来源、课程授权和样板交付成本。",
+      "chart",
+      "green",
+      5,
+    ],
+    [
+      "验收",
+      "补齐实训验收材料",
+      "关联 120 万元收入。",
+      "沈青",
+      "12/19",
+      "核对设备清单及签到记录，取得客户签字。",
+      "tasks",
+      "amber",
+      5,
+    ],
+    [
+      "专项",
+      "筹备 AI 大脑专项团队",
+      "在保护交付的前提下评估人选。",
+      "林遥",
+      "12/26",
+      simText() + "\n逐人确认技能、交接窗口和原团队反馈。",
+      "people",
+      "",
+      7,
+    ],
+    [
+      "战略",
+      "验证新业务方向",
+      "形成可核验的经营结论。",
+      "江宁",
+      "12/25",
+      "明确目标、负责人和下一步验证证据。",
+      "flag",
+      "",
+      8,
+    ],
+  ];
+}
+const closed = (k) => s.orders.some((o) => o.k === k && o.state !== "已撤回");
+const pending = () => [0, 1, 2].filter((i) => !closed(i) && (i !== 0 || !s.stages[0]));
+function sim() {
+  let pick = s.selected.map((i) => candidates[i]),
+    now = pick.filter((r) => r.eligible[4] === "即时"),
+    later = pick.filter((r) => r.eligible[4] !== "即时"),
+    sensitive = later.filter((r) => [2, 5].includes(r.project) && !s.stages[[2, 5].indexOf(r.project)]);
+  let at = sum(sensitive, (r) => (r.project === 2 ? 200 : 120));
+  return { pick, now, later, at, dates: uniq(later.map((r) => r.eligible[4])).sort() };
+}
+function simText() {
+  const { now, later, at, pick, dates } = sim();
+  return (
+    "拟抽调 " +
+    s.moves +
+    " 人，已选 " +
+    pick.length +
+    " 人。" +
+    (s.fast
+      ? "立即抽调将打断 " + later.length + " 项交接，涉及 " + at + " 万元待验收收入。"
+      : "可先安排 " +
+        now.length +
+        " 人，" +
+        later.length +
+        " 人在交接后加入。" +
+        (dates.length ? "最晚窗口 " + dates.at(-1) + "，以实际交接为准。" : "")) +
+    " 不含现有 6 人 AI 预研组。"
+  );
+}
+function detailText(i) {
+  const t = teams[i];
+  return (
+    t.name +
+    "投入 " +
+    t.n +
+    " 人，本季收入 " +
+    rev(t) +
+    " 万元，直接成本 " +
+    t.cost +
+    " 万元，贡献 " +
+    (rev(t) - t.cost) +
+    " 万元。" +
+    (i === 1 ? project(2).why : i === 3 ? project(5).why : t.note)
+  );
+}
+function explain(v = s.view) {
+  let f = fin(),
+    i = v.focus ?? 0;
+  switch (v.topic) {
+    case "finance":
+      return (
+        "预计收入 " +
+        num(f.forecast) +
+        " 万元，" +
+        (f.gap
+          ? "距离季度目标还差 " +
+            f.gap +
+            " 万元。" +
+            ["pd34 交付 200 万元", "实训验收 120 万元"].filter((_, i) => !s.stages[i]).join("、") +
+            " 尚未进入预测。"
+          : "预测已覆盖目标，仍有 " + (3000 - f.actual) + " 万元未确认。") +
+        " 项目签字后先调整预测，财务入账后才计入实际收入。"
+      );
+    case "products":
+      return (
+        "南向设备贡献 " +
+        (rev(teams[1]) - 490) +
+        " 万元。鸿蒙 PC 占用 18 人，贡献 42 万元，硬件收入尚不能证明软件付费意愿。建议先核对两条线的订单质量。"
+      );
+    case "detail":
+      return detailText(i);
+    case "work":
+      return (
+        teams[i].name +
+        "的 " +
+        teams[i].n +
+        " 人中，" +
+        ps
+          .filter((p) => p.team === i)
+          .map((p) => projectTeam(p.i).length + " 人负责" + p.name)
+          .join("，") +
+        "。点开项目或人员可查到交付要求。"
+      );
+    case "projects":
+      return (
+        "八个重点项目中，" +
+        [2, 5, 0]
+          .filter((j) => project(j).status !== "已确认")
+          .map((j) => project(j).name + "为" + project(j).status)
+          .join("，") +
+        "。优先处理临近验收的项目。"
+      );
+    case "sim":
+      return simText();
+    case "people":
+      return "120 人中，96 人投入产品、交付与预研，14 人负责市场生态，10 人负责管理支撑。12 人已评估可调配，其中 6 人可先启动，另 6 人有交接条件。";
+    case "growth":
+      return "实训基地与现有课程、设备及适配模板匹配。360 万元仍是线索金额，采购预算与交付成本需要先核实。";
+    case "assets":
+      return "3 项已审核能力共有 12 次复用。优先把 XTS 专家判断和内核升级复核过程沉淀为可验证的清单。";
+    case "actions":
+      return s.orders.length
+        ? "已记录 " + s.orders.length + " 项决定。负责人提交材料后，请单独判断经营目标是否达成。"
+        : "当前还没有已下达的行动。可以先处理待决事项或新建经营要求。";
+    case "urgent":
+      return "当前有 " + pending().length + " 项待决事项。展开可查看选项、影响与证据，确认后写入决策跟踪。";
+    case "data":
+      return "本演示使用虚构快照，时间为 2026 年 12 月 15 日。各业务视图共享下列来源。";
+    case "model":
+      return (v.stale ? "快照已变更，请重新核实模型判断。\n" : "") + v.answer;
+    default:
+      return (
+        "季度目标 3,000 万元，预计完成 " +
+        num(f.forecast) +
+        " 万元。当前有 " +
+        pending().length +
+        " 项待决事项。"
+      );
+  }
+}
+
+function curve() {
+  let f = fin(),
+    data = [
+      0,
+      160,
+      285,
+      515,
+      616,
+      784,
+      910,
+      1106,
+      1190,
+      1380,
+      1489,
+      1580,
+      1810,
+      1930,
+      2050,
+      2210,
+      f.actual,
+    ];
+  let x = (i) => 8 + i * 25,
+    y = (v) => 128 - (117 * v) / 3000,
+    pts = data.map((v, i) => [x(i), y(v)]);
+  let path = pts
+    .map(([xx, yy], i) => (i ? "C" + [xx - 14, pts[i - 1][1], xx - 12, yy, xx, yy] : "M" + xx + "," + yy))
+    .join(" ");
+  return `<div class="curve"><svg viewBox="0 0 540 136" preserveAspectRatio="none" aria-label="四季度累计收入和期末预测">
+ <defs><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#42c6ff" stop-opacity=".43"/><stop offset="1" stop-color="#188dff" stop-opacity=".015"/></linearGradient></defs>
+ ${[11, 48, 86, 128].map((v) => '<path d="M8 ' + v + 'H530" stroke="#99bceb" opacity=".18"/>').join("")}
+ <path d="M8 128L530 11" stroke="#9aabca" stroke-dasharray="4 5" fill="none"/>
+ <path d="${path}L408 128H8Z" fill="url(#ocean)"/><path d="${path}" stroke="#64d7ff" stroke-width="3.4" fill="none"/>
+ <path d="M408 ${y(f.actual)}V128" stroke="#81cbfa" stroke-dasharray="3 4" opacity=".6"/>
+ <path d="M408 ${y(f.actual)}L530 ${y(f.forecast)}" stroke="#98e7ff" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+ <circle cx="408" cy="${y(f.actual)}" r="10" fill="#96dcff" opacity=".28"/><circle cx="408" cy="${y(f.actual)}" r="5" fill="white" stroke="#27b4ff" stroke-width="2"/>
+ <circle cx="530" cy="${y(f.forecast)}" r="4.5" fill="#9debff"/><text x="531" y="${y(f.forecast) + 21}" fill="#b9ecff" font-size="13" text-anchor="end">预测</text>
+ ${data.map((v, i) => '<rect x="' + (x(i) - 10) + '" width="23" height="132" fill="transparent" data-tip="' + (i === 16 ? "今日" : new Date(2026, 9, 1 + Math.round((i * 75) / 16)).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" })) + " · " + num(v) + ' 万元"/>').join("")}</svg><div class="tip"></div></div><div class="axis"><span>10 月初</span><span>11 月初</span><span>12 月初</span><span>12/15</span><span>季末</span></div>`;
+}
+function forecast() {
+  let f = fin();
+  return (
+    row(
+      '<div class="figure"><span class="number">' +
+        num(f.forecast) +
+        '</span><small>万元</small><span class="delta ' +
+        (f.gap ? "" : "ok") +
+        '">' +
+        (f.gap ? "缺口 " + f.gap + " 万" : "预计达标") +
+        "</span></div>",
+      btn("ask:拆解收入缺口", "查原因" + I("right"), "mini"),
+    ) +
+    curve() +
+    '<div class="herofoot">' +
+    [
+      ["季度目标", 3000],
+      ["已确认收入", f.actual],
+      ["预计达成率", pct(f.forecast, 3000)],
+    ]
+      .map(([n, v]) => btn("source:0", "<small>" + n + "</small><b>" + num(v) + "</b>", ""))
+      .join("") +
+    "</div>"
+  );
+}
+function points() {
+  return (
+    '<div class="dots">' +
+    roster
+      .map(
+        (p, i) =>
+          '<button class="person" title="' +
+          E(p.name + " · " + p.skill) +
+          '" aria-label="' +
+          E(p.name + " · " + p.skill) +
+          '" data-act="person:' +
+          i +
+          '" style="--c:' +
+          teams[p.team].color +
+          '"></button>',
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function people() {
+  return (
+    row("<small>每个色块代表 1 人</small>", btn("ask:推演抽调10人", "抽调推演" + I("arrow"))) +
+    points() +
+    '<div class="legend">' +
+    teams.map((t) => btn("team:" + t.i, dot(t.color) + t.name + "<b>" + t.n + "</b>", "")).join("") +
+    "</div>"
+  );
+}
+function productTable(full) {
+  return (
+    tbl(
+      ["产品线", "投入人数", "收入", "直接成本", "贡献额", ...(full ? ["贡献率"] : [])],
+      teams.slice(0, 6).map((t) => {
+        let diff = rev(t) - t.cost;
+        return [
+          btn("focus:" + t.i, dot(t.color) + t.name, ""),
+          t.n,
+          rev(t),
+          t.cost,
+          '<b class="' + (diff < 0 ? "red" : "green") + '">' + (diff > 0 ? "+" : "") + diff + "</b>",
+          ...(full ? [rev(t) ? pct(diff, rev(t)) : "—"] : []),
+        ];
+      }),
+    ) +
+    '<div class="foot"><small>单位：万元 · 本季度累计</small>' +
+    btn("source:0", "查看口径") +
+    "</div>"
+  );
+}
+function urgent() {
+  return (
+    '<div class="entries">' +
+    (pending()
+      .map((k) => {
+        let [kind, title, why, owner, date, , icon, c] = decisions()[k];
+        return btn(
+          "decide:" + k,
+          '<span class="square ' +
+            c +
+            '">' +
+            I(icon) +
+            '</span><span class="grow"><b>' +
+            title +
+            "</b><small>" +
+            why +
+            '</small><span class="time">' +
+            owner +
+            "　·　" +
+            date +
+            " 前</span></span>" +
+            I("right"),
+          "entry choice",
+        );
+      })
+      .join("") || info("本轮待决事项已处理。") + btn("track", "查看决策跟踪", "light")) +
+    "</div>"
+  );
+}
+function projects(list) {
+  return (
+    '<div class="entries">' +
+    (list
+      .map((p) =>
+        line(
+          "project:" + p.i,
+          p.name,
+          p.owner + " · " + p.date + " 交付 · " + p.progress + "%",
+          pill(p.status, flags(p)),
+        ),
+      )
+      .join("") || "<small>暂无项目，打开项目详情即可加入跟踪。</small>") +
+    "</div>"
+  );
+}
+function batches(pick) {
+  let dates = uniq(pick.map((r) => (s.fast ? "立即" : r.eligible[4]))).sort((a, b) =>
+    a === "即时" ? -1 : b === "即时" ? 1 : a.localeCompare(b),
+  );
+  return (
+    '<div class="batches">' +
+    dates
+      .map((d) => {
+        let batch = pick.filter((r) => s.fast || r.eligible[4] === d),
+          late = batch.some((r) => r.eligible[4] !== "即时");
+        let color = late ? (s.fast ? "#cf4b34" : "#3565ce") : "#0b9781";
+        return (
+          '<button class="batch" data-act="candidates" style="--c:' +
+          color +
+          '"><b>' +
+          d +
+          " · " +
+          batch.length +
+          ' 人</b><span class="row">' +
+          batch.map((r) => '<i style="--c:' + teams[r.team].color + '"></i>').join("") +
+          "</span><small>" +
+          E(
+            late && s.fast
+              ? "须协调 " + batch.filter((r) => r.eligible[4] !== "即时").length + " 个交接窗口"
+              : uniq(batch.map((r) => teams[r.team].name)).join("、"),
+          ) +
+          "</small></button>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function candidatesUI() {
+  let { pick, now, later, at } = sim();
+  return stack(
+    '<div class="scenario">' +
+      row("<b>计划从现有团队抽调</b>", '<b class="big blue">' + s.moves + " 人</b>") +
+      '<input aria-label="抽调人数" id="slider" type="range" min="1" max="12" value="' +
+      s.moves +
+      '">' +
+      row("<small>1 人</small>", "<small>已评估 12 人</small>") +
+      strip(
+        ["保护交付，分批到岗", "全部立即抽调"]
+          .map((x, i) => btn("speed:" + i, x, i === +s.fast ? "on" : ""))
+          .join(""),
+      ) +
+      "</div>" +
+      '<div class="stats">' +
+      stat(
+        "candidates",
+        "首批拟到岗",
+        (s.fast ? pick.length : now.length) + " 人",
+        "已选 " + pick.length + " / " + s.moves,
+      ) +
+      stat("candidates", s.fast ? "未完成交接" : "等待交接", later.length + " 人", "逐人查看约束") +
+      stat("ask:收入缺口", "提前抽调涉及收入", (s.fast ? at : 0) + " 万元", "风险敞口，非实际损失") +
+      "</div>" +
+      batches(pick) +
+      actions(btn("candidates", "调整人选", "plain"), btn("decide:4", "生成专项筹备提案", "primary")) +
+      tbl(
+        ["拟调人员", "原团队", "专项目标岗位", "交接窗口", "原工作影响"],
+        pick.map((r) => [
+          btn("person:" + roster.indexOf(r), r.name, ""),
+          teams[r.team].name,
+          r.eligible[3],
+          '<b class="' +
+            (r.eligible[4] === "即时" ? "green" : s.fast ? "red" : "amber") +
+            '">' +
+            r.eligible[4] +
+            "</b>",
+          r.eligible[5],
+        ]),
+      ) +
+      info(
+        "测算按模拟岗位适配与交接时间选人，排除主责人和已标注的单点专家。尚未验证员工意愿、实际技能与交接承诺。" +
+          (s.moves !== pick.length ? "请先调整至 " + s.moves + " 人。" : ""),
+      ),
+  );
+}
+function riskGap() {
+  let f = fin();
+  return stack(
+    '<div class="stats">' +
+      stat("source:0", "已确认收入", num(f.actual) + " 万") +
+      stat("source:0", "常规待确认", "320 万") +
+      stat("source:0", "已验收待入账", f.forecast - f.actual - 320 + " 万") +
+      stat("source:0", "剩余缺口", f.gap + " 万") +
+      "</div>" +
+      [2, 5]
+        .map((j, i) =>
+          panel(
+            row(
+              btn("project:" + j, "<b>" + ps[j].name + "</b>" + I("right"), ""),
+              pill([200, 120][i] + " 万元", "amber"),
+            ) +
+              row(
+                "<span>" + E(project(j).why) + "</span>",
+                s.stages[i] < 2
+                  ? btn("advance:" + i, ["模拟客户验收", "模拟财务确认"][s.stages[i]], "light")
+                  : pill("已确认", "green"),
+              ),
+          ),
+        )
+        .join("") +
+      "<small>仅影响演示数据。客户验收后的金额进入预测，财务确认后转入实际收入，回款需另行确认。</small>",
+  );
+}
+function body(k, v) {
+  let id = v.focus ?? 0,
+    t = teams[id],
+    f = fin(),
+    a = ps.filter((p) => p.team === id).map((p) => project(p.i));
+  switch (k) {
+    case "forecast":
+      return forecast();
+    case "gap":
+      return riskGap();
+    case "urgent":
+      return urgent();
+    case "products":
+      return v.format === "bar"
+        ? '<div class="bars">' +
+            teams
+              .slice(0, 6)
+              .map((t) =>
+                btn(
+                  "focus:" + t.i,
+                  "<span>" + t.name + "</span>" + meter(rev(t) / 10, t.color) + "<b>" + rev(t) + " 万</b>",
+                  "",
+                ),
+              )
+              .join("") +
+            "</div>" +
+            note("ask:产品换成表格", "查看人数、成本和贡献额对比")
+        : productTable(v.topic === "products");
+    case "people":
+      return people();
+    case "projects":
+      return (
+        projects(
+          ps
+            .slice(0, 8)
+            .map((p) => project(p.i))
+            .filter((p) => !v.risk || (p.status !== "正常" && p.status !== "已确认"))
+            .slice(0, v.topic === "home" ? 4 : 8),
+        ) + (v.topic === "home" ? btn("ask:所有项目", "查看全部 8 个项目", "text") : "")
+      );
+    case "track":
+      return (
+        projects(s.watch.map(project)) +
+        '<div class="foot">' +
+        btn("follow", I("add") + "调整跟踪范围") +
+        btn("track", "决策进度" + I("right")) +
+        "</div>"
+      );
+    case "detail":
+      return stack(
+        '<div class="stats">' +
+          stat("team:" + id, "主责人数", t.n + " 人") +
+          stat("source:0", "本季收入", rev(t) + " 万") +
+          stat("source:0", "直接成本", t.cost + " 万") +
+          stat("source:0", "产品贡献", rev(t) - t.cost + " 万") +
+          "</div>" +
+          projects(a) +
+          actions(
+            btn("team:" + id, "逐人查看", "plain"),
+            btn("decide:" + (id === 0 ? 1 : id === 1 ? 0 : id === 3 ? 3 : 5), "拟定行动", "primary"),
+          ),
+      );
+    case "work":
+      return stack(
+        a
+          .map((p) =>
+            panel(
+              row(
+                btn("project:" + p.i, "<b>" + p.name + "</b>" + I("right"), ""),
+                pill(projectTeam(p.i).length + " 人"),
+              ) +
+                pair("当前成果", p.why) +
+                pair("交付标准", p.evidence) +
+                '<div class="flow">' +
+                uniq(projectTeam(p.i).map((x) => x.skill))
+                  .map((sk) =>
+                    stat("team:" + id, sk, projectTeam(p.i).filter((r) => r.skill === sk).length + " 人"),
+                  )
+                  .join("") +
+                "</div>",
+            ),
+          )
+          .join("") + btn("team:" + id, "人员与具体任务", "light"),
+      );
+    case "sim":
+      return candidatesUI();
+    case "skills":
+      return stack(
+        ["内核升级仅 1 名复核人", "设备测试受样机和专业人员双重约束", "AI 预研现有 6 人"]
+          .map((x, i) =>
+            line(
+              "team:" + [4, 1, 5][i],
+              x,
+              [
+                "培养第二复核人，建立交接清单。",
+                "抽调前保护 XTS 验收节点。",
+                "新专项建议优先补充场景与产品能力。",
+              ][i],
+            ),
+          )
+          .join("") + btn("ask:抽调10人", "推演抽调 10 人", "light"),
+      );
+    case "money":
+      return stack(
+        '<div class="stats">' +
+          stat("source:0", "产品贡献", num(f.contribution) + " 万") +
+          stat("source:0", "期间费用", "296 万") +
+          stat("source:0", "模拟经营利润", num(f.contribution - 296) + " 万") +
+          stat("source:0", "可用资金", "860 万") +
+          "</div>" +
+          block(
+            "未来 30 天",
+            "已知刚性支出 410 万元。若无新增回款，支出后余额 450 万元。135 万元逾期应收尚未计入资金。",
+          ) +
+          btn("decide:5", "安排回款核查", "light"),
+      );
+    case "opps":
+      return stack(
+        deals
+          .map((d, i) => line("deal:" + i, d[0], d[1] + " · " + d[3] + "% 阶段概率", pill(d[2] + " 万")))
+          .join("") + note("source:3", "4 个商机合计 900 万元，尚未计入季度收入。"),
+      );
+    case "growth":
+      return stack(
+        block(
+          "区域实训基地 · 先验证采购条件",
+          "可组合教育实训课程、南向开发板和行业终端适配模板。当前约束是采购方式未确认，教育团队仍在推进一期验收。",
+        ) +
+          row(btn("deal:0", "查客户与能力匹配"), btn("decide:2", "拟定验证计划", "light")) +
+          block(
+            "鸿蒙 PC · 软件服务机会",
+            "先核实已有客户的预算与付费主体。把软件服务收入与硬件销售分开核算。",
+          ) +
+          btn("focus:0", "查看鸿蒙 PC 投入", "plain"),
+      );
+    case "assets":
+      return stack(
+        assets
+          .map((d, i) =>
+            line(
+              "asset:" + i,
+              d[0],
+              d[1] + " · " + d[4],
+              pill(i === 3 ? "评测中" : d[2] + " 次复用", i === 3 ? "amber" : "green"),
+            ),
+          )
+          .join(""),
+      );
+    case "actions":
+      return stack(
+        (s.orders
+          .map((o, i) =>
+            line(
+              "order:" + i,
+              o.title,
+              o.owner + " · " + o.date + " 前 · " + o.logs.at(-1).text,
+              pill(o.state, o.state === "已复盘" ? "green" : "amber"),
+            ),
+          )
+          .join("") || info("还没有模拟行动。可先从待决事项中选择。")) +
+          btn("decide:5", I("add") + "新建经营要求", "light"),
+      );
+    case "evidence":
+      return stack(
+        sources.map((x, i) => line("source:" + i, x[0], x[1])).join("") +
+          actions(btn("ask:收入缺口", "模拟验收入账", "light"), btn("reset", "重置演示", "plain")),
+      );
+    case "analysis":
+      return block("本机模型分析", v.answer);
+  }
+}
+
+function plan(topic, focus = null) {
+  const views = {
+    home: ["企业经营全景", ...base().list],
+    finance: ["经营与资金", "forecast", "money", "gap", "projects"],
+    products: ["产品组合分析", "products", "growth", "money"],
+    detail: [teams[focus ?? 0].name + " · 产品分析", "detail", "work", "opps", "track"],
+    work: [teams[focus ?? 0].name + " · 团队投入", "work", "detail", "skills", "track"],
+    projects: ["项目交付与风险", "projects", "track", "gap"],
+    people: ["组织与人员", "people", "skills", "projects", "track"],
+    sim: ["AI 大脑专项组推演", "sim", "people", "skills"],
+    growth: ["市场与增长机会", "opps", "growth", "assets", "projects"],
+    assets: ["企业能力与复用", "assets", "skills", "people", "growth"],
+    actions: ["决策跟踪", "actions", "urgent", "track"],
+    urgent: ["重大事项与跟踪", "urgent", "track", "projects", "actions"],
+    data: ["企业数据与口径", "evidence", "money", "people"],
+  };
+  let [title, ...list] = views[topic];
+  return { title, list, focus, topic, format: "" };
+}
+const same = (a, b) => a.k === b.k && (!["work", "detail"].includes(a.k) || a.v.focus === b.v.focus);
+function cards() {
+  let out = s.pins.map((p) => ({ ...p, pinned: true }));
+  for (let k of s.view.list) {
+    let c = { k, v: s.view };
+    if (!out.some((p) => same(p, c))) out.push(c);
+  }
+  return out;
+}
+function remember() {
+  s.undo.push(clone({ view: s.view, pins: s.pins, moves: s.moves, selected: s.selected, fast: s.fast }));
+  s.undo = s.undo.slice(-20);
+}
+function say(q, text) {
+  s.chat.push({ q, text, view: clone(s.view), sim: clone([s.moves, s.selected, s.fast]), time: when() });
+  s.chat = s.chat.slice(-30);
+}
+function render(scroll = true) {
+  let v = s.view;
+  $("#nav").innerHTML = [
+    ["home", "grid", "经营工作台"],
+    ["actions", "tasks", "决策跟踪"],
+    ["data", "db", "企业数据"],
+  ]
+    .map(([k, ic, t]) =>
+      btn(
+        "nav:" + k,
+        I(ic) + t,
+        k === v.topic || (k === "home" && !["data", "actions"].includes(v.topic)) ? "on" : "",
+      ),
+    )
+    .join("");
+  $("#tools").innerHTML =
+    '<span class="small optional">2026 年 12 月 15 日　周二</span>' +
+    btn("about", '<i class="dot"></i>模拟企业', "small") +
+    icons("help", "info", "使用帮助") +
+    '<span class="avatar">CEO</span>';
+  $("#title").innerHTML =
+    '<div class="grow"><h1>' +
+    E(v.title) +
+    '</h1><div class="row sub">' +
+    I("ai") +
+    "<span>鸿蒙生态企业 · 120 人　" +
+    s.last +
+    ' 更新</span></div></div><div class="row bar">' +
+    (v.topic !== "home" ? btn("nav:home", I("grid") + "全局", "light") : "") +
+    (s.undo.length ? icons("undo", "undo", "撤销视图") : "") +
+    '<button class="plain" data-act="views" title="我的看板">' +
+    I("save") +
+    '<span>我的看板</span></button><button class="plain" data-act="layout" title="调整看板">' +
+    I("menu") +
+    "<span>调整看板" +
+    (s.pins.length ? " · " + s.pins.length : "") +
+    "</span></button></div>";
+  let items = cards(),
+    cols = [];
+  const flex = (c) =>
+    c &&
+    !["gap", "sim", "work", "detail", "analysis"].includes(c.k) &&
+    !(c.k === "products" && c.v.topic === "products");
+  for (let i = 0; i < items.length; i++) {
+    let a = items[i],
+      b = items[i + 1];
+    if (flex(a) && flex(b)) {
+      let major = ["products", "forecast", "projects", "actions", "evidence", "growth"].includes(a.k);
+      cols[i] = major ? "major" : "half";
+      cols[i + 1] = major ? "minor" : "half";
+      i++;
+    }
+  }
+  $("#board").innerHTML =
+    (v.topic === "home"
+      ? ""
+      : '<div class="insight">' +
+        I("ai") +
+        '<span class="grow">' +
+        E(explain(v)) +
+        "</span>" +
+        btn("basis", "依据") +
+        "</div>") +
+    items
+      .map(({ k, v: spec, pinned }, i) => {
+        const label =
+          (["detail", "work"].includes(k) ? teams[spec.focus ?? 0].name + " · " : "") + names[k];
+        return (
+          '<section class="card ' +
+          (cols[i] || "") +
+          (pinned ? " fixed" : "") +
+          (k === "forecast" ? " hero" : "") +
+          '" data-key="' +
+          k +
+          '">' +
+          row(
+            "<h2>" + E(label) + (k === "urgent" ? pill(pending().length, "amber") : "") + "</h2>",
+            '<div class="row">' +
+              icons("pin:" + i, "pin", pinned ? "取消固定" : "固定到看板", pinned) +
+              icons("opt:" + i, "menu", "视图与依据") +
+              "</div>",
+          ).replace("spread", "spread head") +
+          '<div class="content">' +
+          body(k, spec) +
+          "</div></section>"
+        );
+      })
+      .join("") +
+    (items.length ? "" : btn("layout", "添加看板内容", "plain"));
+  $("#hint").innerHTML =
+    (warning ? "浏览器存储不可用，刷新后将重置。" : "仅使用虚构数据，所有操作保存在本机。") +
+    "　" +
+    btn("help", "演示指引") +
+    "　" +
+    btn("reset", "重置演示", "mini");
+  renderChat();
+  if (scroll) {
+    main.scrollTop = 0;
+    $("#board").animate?.([{ opacity: 0.6 }, { opacity: 1 }], { duration: 170 });
+  }
+}
+function renderChat() {
+  let v = s.view,
+    f = fin();
+  let pts = [
+    [
+      "收入预测",
+      f.gap
+        ? "还有 " +
+          f.gap +
+          " 万元缺口，优先跟进" +
+          ["pd34 交付", "实训验收"].filter((_, i) => !s.stages[i]).join("和") +
+          "。"
+        : "预测已覆盖目标，仍有 " + (3000 - f.actual) + " 万元待财务确认。",
+      "拆解收入缺口",
+      "#ea6c47",
+    ],
+    [
+      "产品投入",
+      "鸿蒙 PC 投入 18 人，本季贡献 42 万元，软件付费意愿待验证。",
+      "鸿蒙 PC 18 人在做什么？",
+      "#3973ed",
+    ],
+    ["增长机会", "发现一个 360 万元实训商机，可复用现有课程和设备。", "评估实训基地商机", "#0b9d87"],
+  ];
+  $("#log").innerHTML =
+    '<div class="brief"><small>12 月 15 日 · 经营早报</small><h3>早上好。</h3>今天有三件事值得关注。' +
+    pts
+      .map(([n, d, q, c]) =>
+        btn(
+          "ask:" + q,
+          '<span class="row"><i class="dot" style="--c:' +
+            c +
+            '"></i>' +
+            n +
+            I("diagonal") +
+            '</span><span class="desc">' +
+            d +
+            "</span>",
+          "point",
+        ),
+      )
+      .join("") +
+    "</div>" +
+    btn("basis", I("db") + "查看分析依据", "mini") +
+    s.chat
+      .map(
+        (m, i) =>
+          (m.q ? '<div class="question">' + E(m.q) + "</div>" : "") +
+          '<div class="row by">' +
+          I("ai") +
+          "经营 Agent · " +
+          E(m.time) +
+          '</div><div class="answer">' +
+          E(m.text) +
+          '</div><div class="row refs">' +
+          btn("restore:" + i, I("history") + "回看视图", "mini") +
+          btn("basis", I("db") + "依据", "mini") +
+          "</div>",
+      )
+      .join("") +
+    (busy ? '<div class="by">正在分析经营数据… ' + btn("stop", "停止") + "</div>" : "");
+  if (s.chat.length || busy) $("#log").scrollTop = $("#log").scrollHeight;
+  const qs = {
+    home: ["所有产品的投入产出怎么样？", "鸿蒙 PC 的 18 人在做什么？", "抽调 10 人组建 AI 专项组"],
+    finance: ["优先处理哪些重大事项？", "看所有产品投入产出", "哪些项目有风险？"],
+    products: ["鸿蒙 PC 的 18 人在做什么？", "产品换成柱状图", "看看增长机会"],
+    sim: ["如果全部立即抽调？", "改成分批到岗", "哪些项目受影响？"],
+    growth: ["看看可复用的能力", "看重点项目", "回到全局"],
+    actions: ["看重大事项", "回到全局"],
+  }[v.topic] || ["抽调 10 人做 AI 大脑会怎样？", "加上重点跟踪", "回到全局"];
+  $("#suggest").innerHTML =
+    "<small>继续探索</small>" + qs.map((q) => btn("ask:" + q, I("diagonal") + q, "suggestion")).join("");
+  $("#chatactions").innerHTML =
+    icons("history", "history", "对话历史") +
+    icons("new", "add", "新对话") +
+    '<button class="ib mobile" data-act="mobile" aria-label="收起">' +
+    I("x") +
+    "</button>";
+  $("#sendbar").innerHTML =
+    btn("model", I("ai") + (model ? "本机模型" : "本地推演") + I("down"), "mini") +
+    '<button class="primary send" aria-label="发送" ' +
+    (busy ? "disabled" : "") +
+    ">" +
+    I("up") +
+    "</button>";
+}
+function finish(scroll = true) {
+  dlg.close();
+  document.body.classList.remove("chat");
+  save();
+  render(scroll);
+}
+function jump(v, q, text) {
+  remember();
+  s.view = v;
+  if (q) say(q, text || explain(v));
+  finish();
+}
+const words = [
+  /鸿蒙\s*PC|\bPC\b|桌面|试用|陈悦/i,
+  /南向|芯片|pd34|周航/i,
+  /行业终端|园区|陆宁/,
+  /教育|实训|沈青/,
+  /发行版|韩川|内核/,
+  /AI\s*预研|林遥/i,
+  /市场团队|江宁/,
+  /管理支撑|方雨/,
+];
+const cardNames = {
+  forecast: /预测|走势|趋势/,
+  urgent: /重大|待决/,
+  products: /产品|投入产出/,
+  people: /人员|人力|组织/,
+  projects: /项目|交付/,
+  track: /跟踪|跟进/,
+  opps: /商机|客户/,
+  assets: /资产|复用/,
+  growth: /增长/,
+  money: /利润|资金|回款/,
+  sim: /抽调|调配/,
+};
+function resize(n) {
+  s.moves = n;
+  s.selected = Array.from({ length: n }, (_, i) => i);
+}
+function parse(q) {
+  let v = clone(s.view),
+    id = words.findIndex((r) => r.test(q)),
+    focus = id < 0 ? v.focus : id,
+    change = /隐藏|移除|去掉|取消固定|固定|置顶|加上|添加|增加|补充|放到前/.test(q);
+  let hit = Object.keys(cardNames).filter((k) => cardNames[k].test(q));
+  if (/上次|进展|变化/.test(q) && s.orders.length && /决策|决定|指示|安排/.test(q))
+    return jump(
+      plan("actions"),
+      q,
+      s.orders
+        .slice(0, 3)
+        .map((o) => o.title + " · " + o.owner + " · " + o.state + "\\n" + o.logs.at(-1).text)
+        .join("\\n"),
+    );
+  if (/怎么演示|怎么操作|帮助/.test(q)) return handle("help");
+  if (/撤销|上一步/.test(q)) return undo();
+  if (/全局|全景|公司整体|经营状况|回到首页|全部情况/.test(q)) return jump(base(), q);
+  if (change && hit.length) {
+    remember();
+    for (let k of hit) {
+      let c = { k, v: clone(v) };
+      if (/隐藏|移除|去掉/.test(q)) {
+        s.pins = s.pins.filter((x) => x.k !== k);
+        s.view.list = s.view.list.filter((x) => x !== k);
+      } else if (/取消固定/.test(q)) {
+        s.pins = s.pins.filter((x) => x.k !== k);
+        s.view.list = uniq([...s.view.list, k]);
+      } else if (/固定|置顶/.test(q)) {
+        if (!s.pins.some((x) => x.k === k)) s.pins.push(c);
+      } else s.view.list = uniq([k, ...s.view.list]);
+    }
+    say(q, "已调整" + hit.map((k) => names[k]).join("、") + "。固定内容会跨问题保留并随数据更新。");
+    return finish();
+  }
+  if (/柱状图|条形图|表格/.test(q)) {
+    remember();
+    v.format = /表格/.test(q) ? "table" : "bar";
+    v.list = uniq(["products", ...v.list]);
+    s.view = v;
+    for (let p of s.pins) if (p.k === "products") p.v.format = v.format;
+    say(q, "已切换产品视图。柱状图比较收入，表格同时列出成本和贡献额。");
+    return finish();
+  }
+  if (
+    /抽调|调拨|调走|调出|专项组|专项团队|调配|立即抽|分批|组建|借调|支援|调.{0,3}\d+人/.test(q) ||
+    (v.topic === "sim" && /\d+\s*人|改变人数|影响/.test(q))
+  ) {
+    let count = Number(q.match(/(\d+)\s*(?:个|名)?人/)?.[1] || s.moves);
+    if (count < 1 || count > 12) {
+      say(q, "已评估的候选人为 12 名。超出范围需先补齐其他岗位的交接资料。");
+      return finish(false);
+    }
+    remember();
+    if (count !== s.moves) resize(count);
+    if (/立即|一次性|全调/.test(q)) s.fast = true;
+    if (/分批|稳妥|保护/.test(q)) s.fast = false;
+    s.view = plan("sim");
+    say(
+      q,
+      simText() +
+        (q.includes("影响")
+          ? "\n" +
+            sim()
+              .later.map((r) => r.eligible[5])
+              .join("。")
+          : ""),
+    );
+    return finish();
+  }
+  let topic = null;
+  if (/担心|风险|延期/.test(q) && id < 0 && /项目|交付/.test(q)) topic = "projects";
+  else if (/哪些人|做什么|分工|干什么|人员|团队|人力|员工|负荷|多少人|在做|谁在|120\s*人/.test(q))
+    topic = focus != null && !/整个公司|全公司|120\s*人/.test(q) ? "work" : "people";
+  else if (
+    /缺口|财务|利润|回款|现金|营收|收入|资金|亏损|应收|成本|经营目标/.test(q) &&
+    id < 0 &&
+    !/产品/.test(q)
+  )
+    topic = "finance";
+  else if (/商机|增长|客户|市场|政策|生态机会|销售|竞争|机会|合作|战略|方向/.test(q)) topic = "growth";
+  else if (/能力|资产|复用|技术|专家|知识|skill|沉淀/i.test(q)) topic = "assets";
+  else if (/重大|拍板|决策事项|待决|介入/.test(q)) topic = "urgent";
+  else if (/上次|反馈|上周|决策记录|执行情况|决策跟踪|我的决定/.test(q)) topic = "actions";
+  else if (id >= 0) topic = id < 6 ? "detail" : "work";
+  else if (/项目|交付|延期|风险|阻塞|进度|验收|跟踪/.test(q)) topic = "projects";
+  else if (/产品|投入产出|资源投入|哪.+赚钱/.test(q)) topic = "products";
+  else if (focus != null && /为什么|多少|他们|具体|下面/.test(q)) topic = "work";
+  if (/政策|招投标|竞争对手|华为战略/.test(q)) {
+    say(q, "快照中没有实时政策、招投标和竞品资料，不能据此判断外部动态。可以先核对已有商机和内部能力。");
+    return finish(false);
+  }
+  if (!topic) {
+    say(
+      q,
+      "现有演示数据还不能直接回答。可以追问产品投入、项目风险、客户商机或人员调配，也可以连接本机模型。",
+    );
+    return finish(false);
+  }
+  let next = plan(topic, ["detail", "work"].includes(topic) ? focus : null);
+  if (topic === "projects" && /风险|阻塞|延期/.test(q)) next.risk = true;
+  if (topic === "projects" && /跟踪/.test(q)) next.list = ["track", "projects", "urgent"];
+  if (/只看|仅看/.test(q)) next.list = next.list.slice(0, topic === "finance" ? 3 : 1);
+  jump(next, q);
+}
+async function ask(q) {
+  q = q.trim();
+  if (!q || busy) return;
+  dlg.close();
+  $("#ask textarea").value = "";
+  if (!model || /固定|撤销|隐藏|全局|抽调|分批|换成|立即抽/.test(q)) return parse(q);
+  busy = true;
+  controller = new AbortController();
+  let timer = setTimeout(() => controller.abort(), 55000);
+  renderChat();
+  try {
+    const context = {
+      q,
+      previous: s.chat.slice(-4).map((m) => [m.q, m.text]),
+      finance: fin(),
+      products: teams.map((t) => ({ ...t, rev: rev(t) })),
+      projects: ps.map((p) => project(p.i)),
+      deals,
+      assets,
+      views: names,
+      staffing: simText(),
+      pending: pending().map((k) => decisions()[k].slice(0, 6)),
+      orders: s.orders.map((o) => [o.title, o.state]),
+    };
+    const r = await fetch("http://127.0.0.1:11434/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        stream: false,
+        temperature: 0.2,
+        messages: [
+          {
+            role: "system",
+            content:
+              '你是120人鸿蒙企业的一号位经营助手。仅依据传入的模拟数据（金额万元、季度目标3000）生成简体中文判断，说明依据和不确定性，不推测缺失事实，不执行操作。只返回JSON {"title":"标题","answer":"经营建议","focus":0,"list":["products","projects"]}，focus为0至7的团队i，list为views键组成的1到6项列表，detail和work限定为focus团队，其他展示全公司。',
+          },
+          { role: "user", content: JSON.stringify(context) },
+        ],
+      }),
+      signal: controller.signal,
+    });
+    let raw = (await r.json()).choices[0].message.content,
+      obj = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)),
+      list = uniq(
+        obj.list.filter((k) => typeof k === "string" && Object.hasOwn(names, k) && k !== "analysis"),
+      ).slice(0, 6);
+    if (!list.length || typeof obj.answer !== "string" || !obj.answer.trim()) throw Error();
+    jump(
+      {
+        title: String(obj.title || "专题分析").slice(0, 36),
+        topic: "model",
+        focus: Number.isInteger(obj.focus) && teams[obj.focus] ? obj.focus : 0,
+        list,
+        answer: obj.answer.slice(0, 900),
+      },
+      q,
+    );
+  } catch {
+    say(q, "本机模型未返回有效视图。已保留原看板，可切回本地推演。");
+    save();
+  } finally {
+    clearTimeout(timer);
+    busy = false;
+    renderChat();
+  }
+}
+
+function box(title, content) {
+  dlg.innerHTML =
+    '<div class="dhead spread"><h2 id="dt">' +
+    E(title) +
+    "</h2>" +
+    icons("close", "x", "关闭") +
+    '</div><div class="inside">' +
+    content +
+    "</div>";
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+function form(title, op, body, ok) {
+  box(
+    title,
+    '<form class="stack" data-form="' +
+      op +
+      '">' +
+      body +
+      '<button class="primary">' +
+      ok +
+      "</button></form>",
+  );
+}
+let timer;
+function toast(v) {
+  clearTimeout(timer);
+  let t = $("#toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    document.body.append(t);
+  }
+  t.className = "pop";
+  t.textContent = v;
+  timer = setTimeout(() => {
+    t.textContent = "";
+    t.className = "";
+  }, 2600);
+}
+function undo() {
+  const last = s.undo.pop();
+  if (!last) return toast("没有更早的视图");
+  Object.assign(s, last);
+  finish();
+}
+function refreshData() {
+  s.last = when();
+  for (let v of [
+    s.view,
+    ...s.saved.map((x) => x.view),
+    ...s.chat.map((x) => x.view),
+    ...s.undo.map((x) => x.view),
+  ])
+    if (v.topic === "model") v.stale = true;
+  finish(false);
+}
+function details(i) {
+  let p = project(i),
+    team = teams[p.team],
+    j = [2, 5].indexOf(i);
+  box(
+    p.name,
+    row(
+      pill(p.status, flags(p)),
+      btn("team:" + p.team, team.name + " · " + projectTeam(i).length + " 人" + I("right")),
+    ) +
+      pair("交付安排", p.owner + " · " + p.date + " 前 · 进度 " + p.progress + "%") +
+      block("当前依据", p.why) +
+      block("下一步", p.next) +
+      pair("交付证据", p.evidence) +
+      (j >= 0
+        ? info(
+            "关联收入 " +
+              [200, 120][j] +
+              " 万元。" +
+              ["未计入季度预测。", "计入预测，未转为收入。", "已模拟入账，回款另行确认。"][s.stages[j]],
+          ) +
+          (s.stages[j] === 2
+            ? ""
+            : btn("advance:" + j, s.stages[j] ? "模拟财务确认" : "模拟客户验收", "light"))
+        : "") +
+      actions(
+        btn("watch:" + i, s.watch.includes(i) ? "取消跟踪" : "加入跟踪", "plain"),
+        btn("decide:" + (i === 0 ? 1 : i === 2 ? 0 : i === 5 ? 3 : 5), "拟定行动", "primary"),
+      ),
+  );
+}
+function teamView(i) {
+  let t = teams[i];
+  box(
+    t.name + " · " + t.n + " 人",
+    block("主责范围", t.owner + "负责。" + detailText(i)) +
+      btn("work:" + i, "展开人员与项目关系", "light") +
+      group(
+        roster
+          .map((p, j) =>
+            p.team === i
+              ? line(
+                  "person:" + j,
+                  p.name,
+                  p.skill + " · " + ps[p.project].name,
+                  pill(
+                    p.critical ? "关键岗" : p.eligible ? "可评估" : "在岗",
+                    p.critical ? "amber" : p.eligible ? "green" : "soft",
+                  ),
+                )
+              : "",
+          )
+          .join(""),
+      ),
+  );
+}
+const group = (x) => "<div>" + x + "</div>";
+function person(i) {
+  let r = roster[i],
+    p = project(r.project);
+  box(
+    r.name,
+    pair("主归属", teams[r.team].name) +
+      pair("角色", r.skill) +
+      pair("主责项目", p.name) +
+      pair("工作要求", r.idx === 0 ? "组织验收和交付复核" : r.skill + " · " + p.next) +
+      pair("目标成果", p.evidence) +
+      pair(
+        "调配约束",
+        r.critical
+          ? "关键岗位，暂不参与调配"
+          : r.eligible
+            ? r.eligible[4] + " · " + r.eligible[5]
+            : "未评估交接窗口",
+      ) +
+      actions(
+        btn("team:" + r.team, "查看同组人员", "plain"),
+        btn("project:" + r.project, "查看项目依据", "light"),
+      ) +
+      "<small>模拟主责分工，未记录个人工时或绩效。</small>",
+  );
+}
+function source(i) {
+  const [title, body, owner] = sources[i],
+    f = fin();
+  let detail = [
+    info(
+      "季度收入 = 六条产品线已确认金额之和，共 " +
+        f.actual +
+        " 万元。预计收入 = 已确认 + 常规待确认 320 万元 + 已验收待入账 " +
+        (f.forecast - f.actual - 320) +
+        " 万元。",
+    ) +
+      productTable(false) +
+      pair("直接成本", sum(teams, (t) => t.cost) + " 万元") +
+      pair(
+        "经营利润",
+        f.contribution + " 万贡献额 − 296 万期间费用 = " + (f.contribution - 296) + " 万元",
+      ) +
+      btn("ask:拆解收入缺口", "查看验收与预测", "light"),
+    projects(ps.slice(0, 8).map((p) => project(p.i))),
+    group(teams.map((t) => line("team:" + t.i, t.name, t.owner, t.n + " 人")).join("")) +
+      btn("ask:抽调10人", "推演专项组", "light"),
+    stack(deals.map((d, j) => line("deal:" + j, d[0], d[1], d[2] + " 万")).join("")),
+    stack(assets.map((d, j) => line("asset:" + j, d[0], d[1], d[4])).join("")),
+    btn("track", "查看决策记录", "primary"),
+  ][i];
+  box(title, block("模拟数据 · " + owner, body) + detail + btn("basis", "所有数据源"));
+}
+function boardSettings() {
+  box(
+    "调整看板",
+    info("固定内容随追问保留。默认视图可通过“回到全局”恢复。") +
+      stack(
+        cards()
+          .map((c, i) =>
+            row(
+              btn("opt:" + i, names[c.k], ""),
+              '<div class="row">' +
+                icons("pin:" + i, "pin", "固定", c.pinned) +
+                icons("hide:" + i, "x", "隐藏") +
+                "</div>",
+            ),
+          )
+          .join(""),
+      ) +
+      "<b>补充到当前视图</b>" +
+      strip(
+        Object.keys(names)
+          .filter((k) => !["analysis", "work", "detail"].includes(k) && !cards().some((c) => c.k === k))
+          .map((k) => btn("append:" + k, names[k], ""))
+          .join(""),
+      ) +
+      btn("nav:home", "回到全局", "light"),
+  );
+}
+function views() {
+  box(
+    "我的看板",
+    '<form data-form="save" class="stack">' +
+      field("保存当前视图和固定位置", "name", s.view.title) +
+      '<button class="primary">保存看板</button></form>' +
+      group(
+        s.saved
+          .map((item, i) =>
+            row(btn("load:" + i, E(item.name), ""), icons("delete:" + i, "x", "移除保存的视图")),
+          )
+          .join("") || "<small>暂无已保存的视图。</small>",
+      ) +
+      btn("history", "对话历史", "light"),
+  );
+}
+function choose() {
+  let { pick } = sim();
+  box(
+    "调整人选 · " + pick.length + " / " + s.moves,
+    info("点击人选加入或移除。更改推演人数会重新推荐名单。") +
+      group(
+        candidates
+          .map((r, i) =>
+            line(
+              "pick:" + i,
+              r.name + " · " + r.eligible[3],
+              r.eligible[4] + " · " + r.eligible[5],
+              s.selected.includes(i) ? pill("已选", "green") : pill("候选", "soft"),
+            ),
+          )
+          .join(""),
+      ) +
+      '<div class="choicewrap">' +
+      btn("close", "返回推演", "primary full") +
+      "</div>",
+  );
+}
+function decision(k) {
+  if (k !== 5 && k !== 4 && closed(k))
+    return order(s.orders.findIndex((o) => o.k === k && o.state !== "已撤回"));
+  if (k === 4 && s.selected.length !== s.moves) return choose();
+  let [kind, title, why, owner, date, criteria] = decisions()[k];
+  if (k === 4 && s.fast && sim().at > 0)
+    why = "该排期涉及 " + sim().at + " 万元待验收收入。提交仅发起调配可行性评估。";
+  form(
+    "决策预览 · " + kind,
+    "order:" + k,
+    info(why) +
+      field("经营要求", "title", title) +
+      field("负责人", "owner", owner) +
+      field("截止日期", "date", "2026-" + date.replace("/", "-"), "date") +
+      field("行动与验收依据", "criteria", criteria, "area") +
+      (k === 4
+        ? panel(
+            block(
+              "拟调人员 · 仅供核实",
+              sim()
+                .pick.map((p) => p.name + " → " + p.eligible[3])
+                .join("、"),
+            ),
+          )
+        : "") +
+      select("我的决定", "action", ["批准并跟踪", "暂缓，等待条件"]) +
+      "<small>仅创建本地模拟行动，不会改变组织编制、对外承诺或发送消息。</small>",
+    "确认决定",
+  );
+}
+function order(i) {
+  let o = s.orders[i],
+    done = ["已复盘", "已撤回"].includes(o.state);
+  box(
+    o.title,
+    row(pill(o.state), "<small>" + E(o.owner) + " · " + E(o.date) + "</small>") +
+      block("行动与验收依据", o.criteria) +
+      (o.snapshot ? panel(block("决策时的人员与交接约束", o.snapshot)) : "") +
+      stack(o.logs.map((l) => block(l.when + " · " + l.who, l.text)).join("")) +
+      (done
+        ? ""
+        : o.state === "暂缓"
+          ? btn("resume:" + i, "恢复行动", "primary")
+          : o.state === "待复盘"
+            ? actions(btn("return:" + i, "退回补证", "plain"), btn("review:" + i, "经营复盘", "primary"))
+            : btn("report:" + i, "模拟负责人反馈", "primary")) +
+      (!done ? btn("cancel:" + i, "撤回行动", "text") : "") +
+      btn("track", "全部决策记录"),
+  );
+}
+function handle(code) {
+  let [k, id] = code.split(":"),
+    i = Number(id),
+    c = cards()[i],
+    o = s.orders[i];
+  if (busy && !["mobile", "stop", "close"].includes(k)) return toast("请先停止本轮分析");
+  switch (k) {
+    case "close":
+      dlg.close();
+      break;
+    case "mobile":
+      document.body.classList.toggle("chat");
+      break;
+    case "stop":
+      controller?.abort();
+      break;
+    case "ask":
+      ask(code.slice(4));
+      break;
+    case "nav":
+      jump(plan(id));
+      break;
+    case "track":
+      jump(plan("actions"));
+      break;
+    case "undo":
+      undo();
+      break;
+    case "focus":
+      jump(plan("detail", i), "分析" + teams[i].name + "投入产出");
+      break;
+    case "work":
+      jump(plan("work", i), teams[i].name + "的人在做什么？");
+      break;
+    case "team":
+      teamView(i);
+      break;
+    case "person":
+      person(i);
+      break;
+    case "project":
+      details(i);
+      break;
+    case "source":
+      source(i);
+      break;
+    case "basis":
+      box("判断依据", group(sources.map((a, j) => line("source:" + j, a[0], a[1])).join("")));
+      break;
+    case "deal": {
+      let d = deals[i];
+      box(
+        d[0],
+        pair("客户", d[1]) +
+          pair("意向金额", d[2] + " 万元 · 尚未签约") +
+          pair("阶段概率", d[3] + "%（演示估计）") +
+          pair("产品与负责人", d[4] + " · " + d[6]) +
+          block("待验证条件", d[5]) +
+          (i === 0 ? btn("asset:2", "查看实验课程资产", "light") : "") +
+          btn("decide:" + (i === 0 ? 2 : i === 1 ? 1 : 5), "拟定跟进行动", "primary"),
+      );
+      break;
+    }
+    case "asset": {
+      let a = assets[i];
+      box(
+        a[0],
+        pair("业务线", a[1]) +
+          pair("审核负责人", a[4]) +
+          pair("复用记录", a[2] + " 次") +
+          block("状态与权限", a[3]) +
+          btn("team:" + teams.findIndex((t) => t.name === a[1]), "查看维护团队", "primary"),
+      );
+      break;
+    }
+    case "follow":
+      box(
+        "重点跟踪清单",
+        group(
+          ps
+            .slice(0, 8)
+            .map((p) =>
+              line(
+                "followPick:" + p.i,
+                p.name,
+                p.owner,
+                pill(s.watch.includes(p.i) ? "跟踪中" : "加入", s.watch.includes(p.i) ? "green" : "soft"),
+              ),
+            )
+            .join(""),
+        ) + btn("close", "完成", "primary"),
+      );
+      break;
+    case "followPick":
+    case "watch":
+      s.watch = s.watch.includes(i) ? s.watch.filter((x) => x !== i) : [i, ...s.watch];
+      save();
+      render(false);
+      if (k === "followPick") handle("follow");
+      else details(i);
+      break;
+    case "advance":
+      if (s.stages[i] < 2)
+        box(
+          "更新模拟验收状态",
+          info(
+            ps[[2, 5][i]].name +
+              " · " +
+              (s.stages[i]
+                ? "模拟财务入账。预测总额保持不变。"
+                : "模拟客户签字，预测收入增加 " + [200, 120][i] + " 万元，实际收入不变。"),
+          ) + btn("confirmStage:" + i, "确认模拟更新", "primary"),
+        );
+      break;
+    case "confirmStage":
+      if (s.stages[i] < 2) {
+        s.stages[i]++;
+        say("更新" + ps[[2, 5][i]].name + "进度", explain(plan("finance")));
+        refreshData();
+        toast("已重算预测和各产品收入");
+      }
+      break;
+    case "candidates":
+      choose();
+      break;
+    case "pick": {
+      let pos = dlg.scrollTop;
+      if (s.selected.includes(i)) s.selected = s.selected.filter((x) => x !== i);
+      else if (s.selected.length < s.moves) s.selected.push(i);
+      else {
+        box(
+          "已达到推演人数",
+          info("请先移除一名人选，再加入其他候选人。") + btn("candidates", "返回人选", "primary"),
+        );
+        break;
+      }
+      save();
+      render(false);
+      choose();
+      dlg.scrollTop = pos;
+      break;
+    }
+    case "speed":
+      remember();
+      s.fast = Boolean(i);
+      finish(false);
+      break;
+    case "decide":
+      decision(i);
+      break;
+    case "order":
+      order(i);
+      break;
+    case "resume":
+      o.state = "执行中";
+      o.logs.push({ who: "CEO", when: when(), text: "恢复执行" });
+      refreshData();
+      order(i);
+      break;
+    case "report":
+      form(
+        "负责人反馈 · " + o.owner,
+        "report:" + i,
+        block("原始要求", o.criteria) +
+          field(
+            "进展、证据和待确认项",
+            "text",
+            [
+              "样机已调配，等待真机复测和正式验收。",
+              "已访谈 5 家客户，3 家愿意试用，预算尚未确认。",
+              "对方认可实训方案，采购主体与预算仍待确认。",
+              "设备清单已汇总，客户尚未签字。",
+              "已提交候选清单，交接和员工意愿待核实。",
+              "已整理初步方案，待复核。",
+            ][o.k],
+            "area",
+          ) +
+          field("成果名称", "file", "阶段反馈记录"),
+        "提交模拟反馈",
+      );
+      break;
+    case "review":
+    case "return":
+    case "cancel":
+      form(
+        k === "return" ? "退回补证" : k === "cancel" ? "撤回行动" : "经营复盘",
+        k + ":" + i,
+        block("最新记录", o.logs.at(-1).text) +
+          (k === "review"
+            ? select("经营目标", "verdict", ["成果接受，目标仍待验证", "已有证据确认达成", "停止投入"])
+            : "") +
+          field("理由与证据", "text", "", "area") +
+          "<small>复盘不会自动改变财务或人员数据。</small>",
+        "确认",
+      );
+      break;
+    case "layout":
+      boardSettings();
+      break;
+    case "opt":
+      box(
+        names[c.k],
+        stack(
+          btn("pin:" + i, c.pinned ? "取消固定" : "固定到看板", "plain") +
+            btn("first:" + i, "移到前面", "plain") +
+            (c.k === "products"
+              ? btn("ask:产品换成" + (c.v.format === "bar" ? "表格" : "柱状图"), "切换图表 / 表格", "plain")
+              : "") +
+            btn("source:" + (mapping[c.k] ?? 0), "查看依据", "plain") +
+            btn("hide:" + i, "隐藏此内容", "plain"),
+        ),
+      );
+      break;
+    case "hide":
+    case "pin":
+    case "first": {
+      remember();
+      let v = clone(s.view),
+        item = { k: c.k, v: clone(c.v) };
+      s.pins = s.pins.filter((p) => !same(c, p));
+      v.list = v.list.filter((x) => x !== c.k || !same(c, { k: x, v }));
+      if ((k === "pin" && !c.pinned) || (k === "first" && c.pinned)) s.pins.unshift(item);
+      else if (k !== "hide") {
+        if (["detail", "work"].includes(c.k)) v.focus = c.v.focus;
+        v.list.unshift(c.k);
+      }
+      s.view = v;
+      finish(false);
+      toast(
+        k === "hide"
+          ? "已隐藏"
+          : k === "pin"
+            ? c.pinned
+              ? "已取消固定"
+              : "已固定，后续提问会保留"
+            : "已调整位置",
+      );
+      break;
+    }
+    case "append":
+      remember();
+      s.view.list.unshift(id);
+      finish();
+      break;
+    case "views":
+      views();
+      break;
+    case "load":
+      remember();
+      Object.assign(s, clone(s.saved[i].data));
+      finish();
+      break;
+    case "delete":
+      s.saved.splice(i, 1);
+      save();
+      views();
+      break;
+    case "history":
+      box(
+        "对话与视图",
+        group(
+          s.chat
+            .map((x, j) => line("restore:" + j, x.q || x.view.title, x.time + " · " + x.view.title))
+            .reverse()
+            .join("") || "<small>提出第一个经营问题后，可从这里恢复视图。</small>",
+        ),
+      );
+      break;
+    case "restore":
+      remember();
+      s.view = clone(s.chat[i].view);
+      [s.moves, s.selected, s.fast] = clone(s.chat[i].sim);
+      finish();
+      break;
+    case "new":
+      box(
+        "开始新对话",
+        info("清空对话记录，保留已保存的视图、固定内容和经营数据。") + btn("clearChat", "开始", "primary"),
+      );
+      break;
+    case "clearChat":
+      s.chat = [];
+      s.undo = [];
+      s.view = base();
+      finish();
+      break;
+    case "help":
+    case "about":
+      box(
+        "CEO 经营 Agent",
+        block(
+          "120 人鸿蒙生态企业 · 交互演示",
+          "模拟快照日期为 2026 年 12 月 15 日。所有团队、项目、人员及经营数值均为虚构。点击任一经营问题即可开始。",
+        ) +
+          stack(
+            [
+              "所有产品投入产出怎么样？",
+              "鸿蒙 PC 18 人在做什么？",
+              "抽调10人做AI大脑会怎样？",
+              "拆解收入缺口",
+              "评估实训基地商机",
+              "固定重点项目",
+            ]
+              .map((q) => btn("ask:" + q, q, "plain"))
+              .join(""),
+          ) +
+          info("默认按本地规则解析问题和计算结果。可选接入本机模型；不会真实派单或操作企业系统。") +
+          actions(btn("model", "模型设置", "light"), btn("reset", "重置演示", "plain")),
+      );
+      break;
+    case "model":
+      form(
+        "可选本机模型",
+        "model",
+        info(
+          "默认离线运行。启用后，问题、最近四轮对话和模拟经营摘要将发给本机 127.0.0.1:11434 的兼容服务。仅连接可信服务，刷新后恢复离线。",
+        ) +
+          field("模型名称", "name", model) +
+          btn("offline", "切回本地推演", "plain"),
+        "启用本机模型",
+      );
+      break;
+    case "offline":
+      model = "";
+      finish(false);
+      break;
+    case "reset":
+      box(
+        "重置演示",
+        info("清除本版本在当前浏览器的全部模拟状态，恢复原始季度数据。") +
+          btn("resetOK", "确认重置", "primary"),
+      );
+      break;
+    case "resetOK":
+      s = seed();
+      model = "";
+      finish();
+      break;
+  }
+}
+document.addEventListener("click", (e) => {
+  let b = e.target.closest("[data-act]");
+  if (b) handle(b.dataset.act);
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  let f = e.target,
+    d = Object.fromEntries(new FormData(f));
+  for (let k in d) {
+    d[k] = d[k].trim();
+    if (!d[k]) {
+      let a = f.elements.namedItem(k);
+      a.value = "";
+      a.reportValidity();
+      return;
+    }
+  }
+  if (f.id === "ask") return ask(d.q);
+  let [op, n] = f.dataset.form.split(":"),
+    i = Number(n);
+  if (op === "save") {
+    s.saved.unshift({
+      name: d.name,
+      data: clone({ view: s.view, pins: s.pins, moves: s.moves, fast: s.fast, selected: s.selected }),
+    });
+    save();
+    return views();
+  }
+  if (op === "model") {
+    model = d.name;
+    finish(false);
+    return;
+  }
+  if (op === "order") {
+    let o = {
+      ...d,
+      k: i,
+      state: d.action === "批准并跟踪" ? "执行中" : "暂缓",
+      snapshot:
+        i === 4
+          ? sim()
+              .pick.map((r) => r.name + " · " + r.eligible[4] + " · " + r.eligible[5])
+              .join("\n")
+          : "",
+      logs: [{ who: "CEO", when: when(), text: d.action }],
+    };
+    s.orders.unshift(o);
+    say(
+      "确认决定 · " + d.title,
+      o.state === "暂缓"
+        ? "已暂缓，未启动行动。"
+        : "已记录本地行动。" + d.owner + " 在 " + d.date + " 前反馈。未执行真实操作。",
+    );
+    refreshData();
+    return order(0);
+  }
+  let o = s.orders[i];
+  o.state = { report: "待复盘", return: "待补证", review: "已复盘", cancel: "已撤回" }[op];
+  o.logs.push({
+    who: op === "report" ? o.owner : "CEO",
+    when: when(),
+    text: [o.state, d.verdict, d.file, d.text].filter(Boolean).join(" · "),
+  });
+  refreshData();
+  order(i);
+});
+$("#ask textarea").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    ask(e.target.value);
+  }
+});
+main.addEventListener("input", (e) => {
+  if (e.target.id === "slider")
+    e.target.closest(".scenario").querySelector(".big").textContent = e.target.value + " 人";
+});
+main.addEventListener("change", (e) => {
+  if (e.target.id === "slider") {
+    remember();
+    resize(Number(e.target.value));
+    finish(false);
+  }
+});
+main.addEventListener("pointermove", (e) => {
+  let t = e.target.closest("[data-tip]");
+  if (!t) return;
+  let area = t.closest(".curve"),
+    tip = area.querySelector(".tip");
+  tip.textContent = t.dataset.tip;
+  tip.style.display = "block";
+  tip.style.left =
+    Math.max(
+      0,
+      Math.min(area.clientWidth - tip.offsetWidth, e.clientX - area.getBoundingClientRect().left + 10),
+    ) + "px";
+});
+main.addEventListener("pointerout", (e) => {
+  if (e.target.matches("[data-tip]"))
+    e.target.closest(".curve").querySelector(".tip").style.display = "none";
+});
+$("#orb").innerHTML =
+  '<svg class="orb" viewBox="0 0 48 48"><defs><radialGradient id="sky" cx=".28" cy=".2" r=".9"><stop stop-color="#76e6fa"/><stop offset=".55" stop-color="#3165ed"/><stop offset=".88" stop-color="#6144d4"/><stop offset="1" stop-color="#a0a6fa"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#sky)"/>' +
+  Array.from(
+    { length: 9 },
+    (_, i) =>
+      '<ellipse cx="24" cy="24" rx="17" ry="' +
+      (6 + i / 2) +
+      '" transform="rotate(' +
+      i * 20 +
+      ' 24 24)" fill="none" stroke="white" opacity=".6" stroke-width=".9"/>',
+  ).join("") +
+  '<circle cx="24" cy="24" r="4" fill="white"/></svg>';
+render();
+</script></body></html>

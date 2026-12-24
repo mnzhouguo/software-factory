@@ -3,6 +3,7 @@ import { Drawer } from "antd";
 import { PrimaryPageShell } from "@/components/PrimaryPageShell";
 import EmployeeTeam from "./EmployeeTeam";
 import "./workforce.css";
+import { useWorkspace } from "@/workspace/WorkspaceContext";
 import { agentApi, type WorkerCliConfig, type WorkerInfo } from "../api";
 
 const emptyForm = (): WorkerCliConfig => ({
@@ -17,7 +18,8 @@ const emptyForm = (): WorkerCliConfig => ({
   approvalPolicy: "never",
 });
 
-export default function WorkersPage() {
+export default function WorkersPage({ nodes = false }: { nodes?: boolean }) {
+  const { platform } = useWorkspace();
   const [workers, setWorkers] = useState<WorkerInfo[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -35,12 +37,9 @@ export default function WorkersPage() {
     setLoading(true);
     setError("");
     try {
-      const [res, meta] = await Promise.all([
-        agentApi.workers(),
-        agentApi.cliConfigMeta(),
-      ]);
+      const res = await agentApi.workers();
       setWorkers(res.items);
-      setSandboxHints(meta.sandboxModes);
+      if (platform && configOpen) setSandboxHints((await agentApi.cliConfigMeta()).sandboxModes);
       setSelectedId((prev) => {
         if (prev && res.items.some((w) => w.workerId === prev)) return prev;
         return res.items[0]?.workerId || "";
@@ -50,7 +49,7 @@ export default function WorkersPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [configOpen, platform]);
 
   useEffect(() => {
     void refresh();
@@ -58,7 +57,7 @@ export default function WorkersPage() {
 
   useEffect(() => {
     if (!auto) return;
-    const id = window.setInterval(() => void refresh(), 3_000);
+    const id = window.setInterval(() => void refresh(), 15_000);
     return () => window.clearInterval(id);
   }, [auto, refresh]);
 
@@ -72,8 +71,7 @@ export default function WorkersPage() {
       setForm(emptyForm());
       return;
     }
-    const src =
-      selected.cliConfigDesired || selected.cliConfigApplied || emptyForm();
+    const src = selected.cliConfigDesired || selected.cliConfigApplied || emptyForm();
     setForm({
       sandboxMode: src.sandboxMode || "bypass",
       model: src.model || "",
@@ -93,9 +91,7 @@ export default function WorkersPage() {
 
   const currentHint =
     sandboxHints.find((h) => h.mode === form.sandboxMode)?.hint ||
-    (form.sandboxMode === "read-only"
-      ? "只读分析：默认不改代码、命令受限"
-      : "");
+    (form.sandboxMode === "read-only" ? "只读分析：默认不改代码、命令受限" : "");
 
   async function saveAndSync() {
     if (!selected) return;
@@ -149,9 +145,7 @@ export default function WorkersPage() {
         httpsProxy: form.httpsProxy?.trim() || undefined,
         sync: true,
       });
-      setNotice(
-        `已更新全局默认并推送：${res.push?.sent.join(", ") || "无在线 Worker"}`,
-      );
+      setNotice(`已更新全局默认并推送：${res.push?.sent.join(", ") || "无在线 Worker"}`);
       await refresh();
     } catch (err) {
       setError(String(err));
@@ -161,11 +155,7 @@ export default function WorkersPage() {
   }
 
   return (
-    <PrimaryPageShell
-      title="Agent 集群"
-      className="digital-twin-page"
-      fill
-    >
+    <PrimaryPageShell title={nodes ? "节点与模型" : "Agent 管理"} fill>
       {error && (
         <div className="banner error" role="alert">
           {error}
@@ -174,15 +164,20 @@ export default function WorkersPage() {
       {notice && <div className="banner">{notice}</div>}
 
       <EmployeeTeam
+        nodes={nodes}
         workers={workers}
         loading={loading}
         autoRefresh={auto}
         onAutoRefreshChange={setAuto}
         onRefresh={() => void refresh()}
-        onConfigure={(id) => {
-          setSelectedId(id);
-          setConfigOpen(true);
-        }}
+        onConfigure={
+          platform
+            ? (id) => {
+                setSelectedId(id);
+                setConfigOpen(true);
+              }
+            : undefined
+        }
       />
       <Drawer
         className="workforce-config"
@@ -194,8 +189,8 @@ export default function WorkersPage() {
         <div tabIndex={0} className="panel" style={{ marginTop: 16 }}>
           <h2 style={{ marginTop: 0 }}>Codex CLI 配置</h2>
           <p className="muted" style={{ marginBottom: 12 }}>
-            保存后经 TCP <code>configure</code> 下发；远端 Worker 应用于后续{" "}
-            <code>codex exec</code>。只读分析（read-only）默认不会改代码。
+            保存后经 TCP <code>configure</code> 下发；远端 Worker 应用于后续 <code>codex exec</code>
+            。只读分析（read-only）默认不会改代码。
           </p>
           {!selected ? (
             <p className="muted">请先选择一位已连接的Agent。</p>
@@ -203,9 +198,7 @@ export default function WorkersPage() {
             <>
               <p className="muted" style={{ marginBottom: 12 }}>
                 当前：<code>{selected.workerId}</code>
-                {selected.cliConfigSynced
-                  ? " · 已与远端一致"
-                  : " · 期望配置可能尚未被 ACK"}
+                {selected.cliConfigSynced ? " · 已与远端一致" : " · 期望配置可能尚未被 ACK"}
               </p>
               <div
                 style={{
@@ -221,8 +214,7 @@ export default function WorkersPage() {
                     onChange={(e) =>
                       setForm((f) => ({
                         ...f,
-                        sandboxMode: e.target
-                          .value as WorkerCliConfig["sandboxMode"],
+                        sandboxMode: e.target.value as WorkerCliConfig["sandboxMode"],
                       }))
                     }
                     style={{ width: "100%", marginTop: 4 }}
@@ -249,19 +241,16 @@ export default function WorkersPage() {
                     onChange={(e) =>
                       setForm((f) => ({
                         ...f,
-                        webSearch: e.target
-                          .value as WorkerCliConfig["webSearch"],
+                        webSearch: e.target.value as WorkerCliConfig["webSearch"],
                       }))
                     }
                     style={{ width: "100%", marginTop: 4 }}
                   >
-                    {(["cached", "live", "indexed", "disabled"] as const).map(
-                      (m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ),
-                    )}
+                    {(["cached", "live", "indexed", "disabled"] as const).map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label>
@@ -271,8 +260,7 @@ export default function WorkersPage() {
                     onChange={(e) =>
                       setForm((f) => ({
                         ...f,
-                        approvalPolicy: e.target.value as
-                          "on-request" | "never",
+                        approvalPolicy: e.target.value as "on-request" | "never",
                       }))
                     }
                     style={{ width: "100%", marginTop: 4 }}
@@ -285,9 +273,7 @@ export default function WorkersPage() {
                   <div className="muted">模型 model（可空）</div>
                   <input
                     value={form.model || ""}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, model: e.target.value }))
-                    }
+                    onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
                     placeholder="例如 gpt-5.6-luna"
                     style={{ width: "100%", marginTop: 4 }}
                   />
@@ -296,9 +282,7 @@ export default function WorkersPage() {
                   <div className="muted">HTTPS_PROXY（可空=远端自检）</div>
                   <input
                     value={form.httpsProxy || ""}
-                    onChange={(e) =>
-                      setForm((f) => ({ ...f, httpsProxy: e.target.value }))
-                    }
+                    onChange={(e) => setForm((f) => ({ ...f, httpsProxy: e.target.value }))}
                     placeholder="http://127.0.0.1:21691"
                     style={{ width: "100%", marginTop: 4 }}
                   />
@@ -329,9 +313,7 @@ export default function WorkersPage() {
                     <input
                       type="checkbox"
                       checked={Boolean(form[key])}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, [key]: e.target.checked }))
-                      }
+                      onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.checked }))}
                     />
                     {label}
                   </label>
@@ -346,18 +328,10 @@ export default function WorkersPage() {
                 >
                   {saving ? "同步中…" : "保存并同步到此Agent"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void syncOnly()}
-                  disabled={saving || !selected.online}
-                >
+                <button type="button" onClick={() => void syncOnly()} disabled={saving || !selected.online}>
                   仅重新推送
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void saveGlobal()}
-                  disabled={saving}
-                >
+                <button type="button" onClick={() => void saveGlobal()} disabled={saving}>
                   设为全局默认并推送全部在线
                 </button>
               </div>

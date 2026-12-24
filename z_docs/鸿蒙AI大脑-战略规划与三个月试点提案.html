@@ -1,0 +1,273 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>鸿蒙 AI 大脑｜战略规划与三个月试点提案</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#080f1b;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:#122442;overflow:hidden;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+:root{--blue:#205dd8;--teal:#007968;--grey:#52657c;--rule:#d6dfe9;--navy:#10264a}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:0}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #19bcbe;outline-offset:5px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}p,h1,h2,h3,h4{margin:0;text-wrap:pretty}
+#box{position:absolute;inset:0;display:grid;place-items:center;touch-action:pan-y}
+#deck{position:absolute;width:1600px;height:900px;transform-origin:center;flex:none}
+.slide{background:#fafbfd;position:absolute;inset:0;overflow:hidden;display:none;isolation:isolate;--text:#102443;color:var(--text)}
+.slide.on{display:block;animation:appear .32s ease both}
+@keyframes appear{from{opacity:.1;transform:translateY(5px)}to{opacity:1;transform:none}}
+.dark{background:radial-gradient(ellipse at 77% 42%,#103872 0,#0a2146 44%,#081931 85%);--text:white;--grey:#c0cee2;--rule:#ffffff30;--blue:#92c4ff;--teal:#63e6d7}
+header,footer{position:absolute;left:86px;right:86px;display:flex;align-items:center;gap:22px}
+header{top:46px;font-weight:600;font-size:21px;height:35px}
+header .mark{width:38px;height:38px;margin-right:-10px}
+header .part{display:flex;align-items:center;gap:13px;margin-left:auto;font-size:19px;color:var(--grey);letter-spacing:1px}
+.part b{color:var(--blue);letter-spacing:2px}
+header .brand{letter-spacing:.5px}
+footer{bottom:36px;border-top:1px solid var(--rule);padding-top:15px;font-size:17px;line-height:23px;color:var(--grey)}
+footer .folio{margin-left:auto;letter-spacing:2px;font-weight:600;white-space:nowrap}
+footer .folio b{color:var(--text)}
+footer .track{display:flex;gap:6px}footer i{background:var(--rule);width:27px;height:4px}footer i.here{background:var(--blue)}
+.title{position:absolute;left:86px;right:74px;top:131px}.title h2{font-size:55px;font-weight:700;letter-spacing:-1.6px;line-height:1.27}.title p{font-size:26px;line-height:1.55;color:var(--grey);margin-top:18px}
+.content{position:absolute;inset:295px 86px 110px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+em{font-style:normal;color:var(--blue)}strong{color:var(--text)}.teal{color:var(--teal)}.sm{font-size:21px;line-height:1.55;color:var(--grey)}
+.k{font-size:18px;font-weight:650;letter-spacing:2px;color:var(--blue)}.huge{font-size:100px;letter-spacing:-4px;font-weight:600;line-height:1.13}.huge small{font-size:36px;letter-spacing:0;margin-left:8px}.big{font-size:38px;line-height:1.42;font-weight:650}
+p{font-size:25px;line-height:1.62}.cols{display:grid;grid-template-columns:1fr 1fr;gap:66px;align-items:center}
+.call{font-size:25px;line-height:1.48;padding:20px 28px;border-left:5px solid var(--blue);background:#eaf1ff;color:#123c83}
+.dark .call{background:#ffffff0c;color:white;border-color:var(--teal)}
+.hero{position:absolute;left:91px;top:215px}.hero h1{font-size:108px;line-height:1.2;letter-spacing:-4px;margin:24px 0 26px;font-weight:650}.hero h3{font-size:42px;font-weight:500;line-height:1.4}.hero p{margin-top:40px;color:#cbdaef;font-size:27px}.eyebrow{font-size:20px;letter-spacing:5px;color:var(--teal);font-weight:600}
+.wave{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.half{display:grid;grid-template-columns:.87fr 1.25fr;gap:95px;align-items:center}
+.list>div{display:grid;grid-template-columns:62px 1fr;gap:15px;border-top:1px solid var(--rule);padding:25px 0 27px}.list>div:last-child{padding-bottom:4px}.list .num{font-size:23px;letter-spacing:1px;font-weight:600;color:var(--blue);padding-top:4px}.list h3{font-size:30px;line-height:1.36}.list p{margin-top:7px;color:var(--grey);font-size:23px;line-height:1.5}
+.matrix{border-collapse:collapse;width:100%;font-size:24px;line-height:1.45;table-layout:fixed}
+.matrix th{font-size:20px;font-weight:550;letter-spacing:.5px;text-align:left;color:var(--grey);border-bottom:2px solid #95aaca;padding:0 15px 16px 0}
+.matrix td{padding:19px 20px 19px 0;border-bottom:1px solid var(--rule);vertical-align:middle}.matrix td:first-child{font-weight:650}.matrix td:last-child{color:var(--blue);padding-right:0;font-weight:550}.matrix td small{font-size:18px;color:var(--grey);display:block;font-weight:400;margin-top:4px}.compact td{font-size:22px;padding:15px 16px 15px 0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:42px}.three>div{border-top:2px solid var(--rule);padding:26px 8px 15px 0}
+.three>div:first-child{border-color:var(--blue)}.three h3{font-size:33px;line-height:1.4;margin:19px 0 15px}.three p{font-size:24px;color:var(--grey);line-height:1.65}.three .result{font-size:23px;font-weight:600;color:var(--blue);margin-top:25px}
+.numbers{display:flex;align-items:center;justify-content:space-between}.numbers>div{flex:1;border-left:1px solid var(--rule);padding-left:48px}.numbers>div:first-child{padding-left:0;border:0}.numbers b{display:block;font-size:69px;line-height:1.2;letter-spacing:-2px;color:var(--blue);font-weight:650}.numbers span{font-size:23px;color:var(--grey);display:block;margin-top:12px}
+.flow{display:flex;align-items:stretch;gap:15px}.flow>div{padding:25px 21px;background:#eaf1fc;flex:1;position:relative}.flow>div:last-child{background:#123c7d;color:white}.flow h3{font-size:28px;margin-bottom:13px}.flow p{font-size:21px;line-height:1.5}.flow .arrow{align-self:center;color:var(--blue);font-size:31px}
+.dark .flow>div{background:#ffffff0b;border-top:2px solid #6697e1}.dark .flow>div:last-child{background:#0a706e;border-color:#69dcd6}
+.scene{background:white;border:1px solid var(--rule);border-radius:22px;padding:30px 36px;box-shadow:0 12px 42px #152d4b0c;display:flex;flex-direction:column;gap:20px}
+.question{align-self:end;background:#e9f1ff;color:#174883;font-size:24px;padding:15px 23px;border-radius:16px 16px 2px 16px}
+.answer{font-size:25px;line-height:1.6}.state{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:17px;font-size:23px;font-weight:600}.state b{color:#aa5316}.go{background:#1656ce;color:white;padding:12px 23px;border-radius:7px;align-self:flex-start;font-size:21px;line-height:1.4}.go:hover{background:#1041a0}
+.bars{display:grid;gap:24px}.bar span{font-size:24px;display:flex;justify-content:space-between;margin-bottom:11px}.bar i{display:block;background:#e2eaf5;height:24px}.bar i b{height:100%;display:block;background:var(--blue)}.bar:nth-child(2) b{background:var(--teal)}
+.ledger{background:#102b54;color:white;border-radius:15px;padding:32px 40px;display:grid;gap:20px}.ledger .huge{font-size:72px}.ledger p{color:#ccdefd;font-size:22px}.ledger .rows{border-top:1px solid #ffffff30;padding-top:19px;display:grid;gap:15px}
+.ledger .rows>div,.line{display:flex;justify-content:space-between;align-items:center;font-size:23px}
+.slider{margin:0 0 25px}.slider label{display:flex;justify-content:space-between;font-size:24px;margin-bottom:9px}.slider output{color:var(--blue);font-weight:650}input[type=range]{width:100%;accent-color:#205dd8;cursor:pointer}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#c5d4ea}.plan>div{background:#f0f5fc;padding:30px 32px}.plan>div:last-child{background:#113d80;color:#fff;--blue:#89e9e1;--grey:#dae8ff}.plan h3{font-size:32px;margin:24px 0 17px}.plan p{font-size:23px;line-height:1.6;color:var(--grey);min-height:120px}.plan b{font-size:22px;border-top:1px solid #8cadd685;display:block;padding-top:18px;margin-top:13px;line-height:1.45}
+.refs{display:grid;grid-template-columns:1fr 1fr;gap:13px 62px}.refs>a,.refs .local{display:block;border-top:1px solid var(--rule);padding-top:18px;font-size:22px;line-height:1.5}.refs small{display:block;margin-top:6px;font-size:19px;color:var(--grey)}.refs em{margin-right:14px;font-weight:600}
+#tools{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));border-radius:13px;background:#081a35f5;color:white;border:1px solid #ffffff30;display:flex;align-items:center;gap:2px;padding:6px;box-shadow:0 4px 25px #07163133;transition:opacity .3s;z-index:10;white-space:nowrap}
+#tools button,#tools select{font-size:14px;color:white;background:transparent;padding:7px 11px;border-radius:7px;border:0;cursor:pointer}#tools button:hover,#tools select:hover{background:#ffffff23}#tools option{color:#142238}#tools button:disabled{opacity:.3;cursor:default}#tools .pos{font-size:13px;color:#c4d9ff;padding:0 7px}.hide #tools:not(:hover):not(:focus-within){opacity:0;pointer-events:none}
+#progress{position:fixed;left:0;bottom:0;height:3px;background:#298cf6;transition:width .3s}
+dialog{width:min(870px,92vw);border:0;border-radius:16px;padding:27px;color:#122442;max-height:88vh}dialog::backdrop{background:#06162dad;backdrop-filter:blur(6px)}dialog h2{font-size:23px;margin:0 0 18px}dialog p{font-size:18px;margin:12px 0;line-height:1.82}dialog .close{float:right;font-size:24px;padding:0 8px}dialog .menu{display:grid;grid-template-columns:1fr 1fr;gap:7px}dialog .menu button{text-align:left;border-radius:7px;padding:10px 12px;background:#f0f5fb;font-size:15px}dialog .menu button:hover,dialog .menu .cur{background:#d5e6ff;color:#164597}dialog a{color:var(--blue)}#tip{font-size:14px;color:#58718d;margin-top:20px;line-height:1.7}
+@media(max-width:650px){#tools{gap:0;padding:3px;max-width:99vw;overflow-x:auto}#tools button,#tools select{font-size:12px;padding:7px}#tools .extra{display:none}dialog .menu{grid-template-columns:1fr}dialog{padding:20px}}
+@media(prefers-reduced-motion:reduce){.slide.on{animation:none}}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}#tools,#progress,dialog,.noPrint{display:none!important}#box,#deck{position:static;display:block;transform:none!important;height:auto;width:auto}.slide,.slide.on{position:relative;display:block;animation:none;page-break-after:always;width:1600px;height:900px}.slide:last-child{page-break-after:auto}}
+</style></head>
+<body><div id="box"><main id="deck"></main></div><nav id="tools" aria-label="演示控制">
+<button data-act="back" title="上一页 ←">◀</button><span class="pos"></span><button data-act="next" title="下一页 →">▶</button><button data-act="menu">目录</button><button data-act="notes">讲稿</button><button data-act="play">播放</button><select aria-label="每页停留时间"><option value="10">10 秒</option><option value="20" selected>20 秒</option><option value="40">40 秒</option><option value="60">60 秒</option></select><button data-act="full">全屏</button><button class="extra" data-act="print">打印</button><button data-act="help">?</button></nav><div id="progress"></div>
+<dialog id="modal"></dialog>
+<script>
+const urls=["https://www.huawei.com/cn/news/2026/11/harmonyos-system","https://www.huawei.com/cn/news/2026/9/hc-agentic-era-harmonyos","https://help.aliyun.com/zh/model-studio/new-single-agent-application","https://www.microsoft.com/zh-cn/copilot/pricing/copilot-studio","https://www.feishu.cn/hc/zh-CN/articles/493631677073-v7.46-%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E9%97%AE%E7%AD%94%E5%85%A8%E6%96%B0%E6%9D%A5%E8%A2%AD-%E6%9C%80%E6%87%82%E4%BC%81%E4%B8%9A%E7%9F%A5%E8%AF%86-ai-%E6%9C%89%E9%97%AE%E5%BF%85%E7%AD%94","https://developer.huawei.com/consumer/cn/blog/topic/03186484958389101"]
+const parts=["决策摘要","市场与机会","产品定义与定位","客户与应用场景","核心能力与竞争壁垒","商业模式与市场策略","产品建设与实施路径","资源需求与决策事项","查证资料"]
+const $=q=>document.querySelector(q),slides=[],pad=i=>String(i).padStart(2,"0")
+const mark=`<svg viewBox="0 0 44 44" class="mark" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"><path d="M4 32Q9 6 24 8Q38 9 40 27"/><path d="M11 34Q15 16 25 16Q34 16 39 32" opacity=".7"/><path d="M19 35Q25 13 35 35" stroke="var(--teal)"/></g></svg>`
+function wave(n){
+ const paths=Array.from({length:100},(_,i)=>{
+ let t=i/99,w=t*Math.PI*2,y=475+Math.cos(w)*200
+ return `<path d="M${500+t*440} 995 C${1150+t*230} ${780-110*t},${760-210*t} ${y},${1080+140*Math.sin(w)} ${350+60*Math.cos(w)} S${1370+160*t} ${-180+700*t},1760 ${200+395*t}" stroke="url(#g${n})" stroke-width="${i%8===0?2:1.1}" opacity="${.38+.33*Math.sin(t*3)}"/>`
+ }).join("")
+ return `<svg viewBox="0 0 1600 900" class="wave" aria-hidden="true"><defs><linearGradient id="g${n}" x1=".2" y1="1" x2=".78" y2=".1"><stop stop-color="#173e8f"/><stop offset=".32" stop-color="#287dfa"/><stop offset=".64" stop-color="#45e8e0"/><stop offset=".82" stop-color="#76abff"/><stop offset="1" stop-color="#3053db"/></linearGradient></defs><g fill="none">${paths}</g></svg>`
+}
+const add=(part,title,sub,body,note,source="内部规划  ·  建议方案",dark=false)=>slides.push({part,title,sub,body,note,source,dark})
+const list=rows=>'<div class="list">'+rows.map(([h,b],i)=>`<div><span class="num">${pad(i+1)}</span><div><h3>${h}</h3><p>${b}</p></div></div>`).join("")+'</div>'
+const table=(cols,rows,widths,cl="")=>`<table class="matrix ${cl}"><colgroup>${widths.map(n=>`<col style="width:${n}%">`).join("")}</colgroup><thead><tr>${cols.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>"<tr>"+r.map(t=>`<td>${t}</td>`).join("")+"</tr>").join("")}</tbody></table>`
+const call=t=>`<div class="call">${t}</div>`
+const nums=rows=>'<div class="numbers">'+rows.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join("")+'</div>'
+const three=rows=>'<div class="three">'+rows.map(([k,h,b,r])=>`<div><div class="k">${k}</div><h3>${h}</h3><p>${b}</p><div class="result">${r}</div></div>`).join("")+'</div>'
+const flow=rows=>'<div class="flow">'+rows.map(([h,b])=>`<div><h3>${h}</h3><p>${b}</p></div>`).join('<span class="arrow">→</span>')+'</div>'
+const half=(x,y)=>`<div class="half"><div>${x}</div><div>${y}</div></div>`
+const cite=(n,text)=>`<a href="${urls[n-1]}" target="_blank" rel="noopener">${text} ↗</a>`
+add(0,"鸿蒙 AI 大脑","",wave(1)+`<div class="hero"><div class="eyebrow">集团战略专题　 /　 立项讨论稿</div><h1>鸿蒙 AI 大脑</h1><h3>从项目交付到可持续的软件服务</h3><p>战略规划与三个月试点提案</p></div>`,
+"今天讨论一个生意问题。我们做完一次鸿蒙适配，下一家客户来时，能不能交付得更快、更稳，还能为这套方法单独收费？我建议用三个月把这个问题验证清楚。","2026 年 12 月　　内部汇报",true)
+add(0,"建议批准 90 天试点，验证两件事","把专家的交付方法留在公司，再看外部客户愿不愿意为它付费。",
+half(`<div class="k">首期投入建议</div><div class="huge"><em>3</em><small>人专职</small></div><p style="margin:18px 0 8px">另安排 3 名业务骨干各投入 20%</p><p class="sm">新增现金支出上限建议为 3 万元<br>人员工时单独报工，纳入完整成本</p>`,list([["能否跨项目复用？","先从设备兼容性测试入手，比较两个项目的人工投入、返工与漏判。"],["能否独立成交？","由现有设备客户和鸿蒙 PC 渠道验证报价，争取一份独立计价的付费试点合同。"]]))+call("第 90 天凭复测记录、客户合同和完整成本，决定扩大、限于内部使用或停止。"),
+"请先判断方向是否值得用一支小队验证。三名专职均从现有团队安排。三万元仅是建议的新增现金上限，人力占用更大，后面单独算。客户访谈从第一个月开始，第九十天只依据实际证据决定下一步。","本次提请讨论　 /　 人员、费用及目标均为拟议值，尚未获批")
+add(1,"鸿蒙已有规模，第一笔生意从哪里来？","首选有明确交付节点的设备企业。版本升级重复发生、测试记录可核对、验收负责人明确。",
+nums([["超 1 亿台","搭载鸿蒙 5 / 6 / 7 的手机、平板和电脑"],["超 46 万","可获取的应用和服务"],["超 1,200 万","注册开发者"]])+`<div style="height:1px;background:var(--rule);margin:20px 0"></div>`+`<div class="cols"><div><div class="k">待核实的客户问题</div><div class="big" style="margin-top:13px">每次版本升级，是否都要<br>重新占用同一批专家？</div></div><p>从现有客户名单逐家确认版本计划、复测成本和验收责任人。只有拿到预算路径和报价反馈，才进入销售预测。</p></div>`,
+"以上是华为公开的 HarmonyOS 生态口径，不能直接当作我们的可服务市场，更不能乘上一个单价推算收入。设备项目的兼容性测试场景与消费者终端统计分开。首月要从可触达名单查清谁真有复测压力和采购权。",cite(1,"华为公开披露 · 2026 年 11 月 24 日")+"　 /　 生态规模与公司可触达客户分别统计")
+add(1,"客户已有工具，我们还要交付什么？","通用问答、应用搭建和编程辅助都有成熟选择。我们的竞争假设是为具体版本交付一份可复核的结果。",
+table(["客户已有的选择","谁在用，解决什么","获取或计费方式","我们应补足的环节"],[
+[cite(3,"阿里云百炼"),"企业开发团队搭建智能体","模型与知识库等按量计费","接入测试规则和验收样本"],
+[cite(4,"Copilot Studio"),"企业配置助手和业务流程","容量包或按量付费","明确谁对交付例外负责"],
+[cite(5,"飞书知识问答"),"员工查找授权范围内的知识","协作平台的 AI 功能","将资料与版本证据逐项核对"],
+[cite(6,"DevEco CodeGenie"),"鸿蒙开发者查询知识、生成代码","开发工具插件","补齐跨团队复测和交付记录"],
+["现有专家服务","项目经理协调专家逐项排查","内部人时或项目服务费","复用判断方法，降低重复投入"]],[23,28,22,27],"compact")+call("客户若用现有工具就能以同等成本达到验收标准，我们就复用现有方案。"),
+"这些产品是相邻替代方案。左侧介绍公开能力，最右侧是我方需要验证的交付责任，并不表示其他平台做不到。真正的对照组是客户当前的工具加人工服务。测试必须比较时间、返工、质量和完整费用。","产品公开资料 [3–6]　 /　 产品名可点击查证，右栏为方案判断")
+add(2,"定位为面向鸿蒙产业的 AI 服务平台","把鸿蒙项目中验证过的专家方法，转化成下一次交付可以直接使用的工具、规则和服务。",
+flow([["项目现场","设备版本、失败记录<br>业务目标与交付时间"],["专家判断","如何分类、何时复测<br>哪些情况必须升级"],["AI 协助执行","调用工具、整理证据<br>列出缺项并提交复核"],["企业可交付的成果","差异清单、复测建议<br>责任人与验收记录"]])+`<div class="cols" style="margin-top:28px"><div><div class="k">优先复用集团资源</div><p style="margin-top:10px">通用模型、身份权限、算力和基础工具，由集团确认可用范围。</p></div><div><div class="k">本团队承担的责任</div><p style="margin-top:10px">鸿蒙专项规则、专家验收和行业交付。客户数据隔离，版本放行由授权人决定。</p></div></div>`,
+"客户拿到的是能安排下一步工作的交付物。首期由人确认关键判断。集团已有能力先做清单核对，通用模型、统一身份和公共算力优先复用。项目只补齐行业事实、规则和验收责任。","产品定位与顶层规划　第 6、8、10 节",true)
+add(3,"先找愿意为交付结果买单的人","先服务内部交付团队，外部优先验证设备企业。其他客群按采购条件依次进入。",
+table(["市场与顺序","购买或决策人","使用者及服务对象","触发需求与进入路径"],[
+["内部首用","CEO、项目负责人","测试人员、交付经理","选一项到期交付，记录人时与缺证风险"],
+["设备企业 · 首单","研发或质量负责人","适配工程师、设备客户","版本复测临近，从存量客户直接报价"],
+["应用企业 · 后续","产品或研发负责人","开发团队、应用用户","版本升级影响多端适配，联合伙伴验证"],
+["政企与园区 · 储备","业务主管与采购部门","园区运营方、入驻企业","有预算和合规路径后，通过集成商交付"],
+["个人与开发者 · 触达","个人或团队负责人","开发者、学习者","社区体验与反馈，暂不计个人订阅收入"]],[21,22,22,35],"compact")+call("第一轮访谈要问清谁承担延期损失、谁能签预算、什么结果值得付费。"),
+"政府、园区和个人用户都有价值，但首期不把所有市场同时做一遍。先从复测成本可以核实、有交付时间表的设备企业入手。社区负责接触使用者，采购必须回到预算负责人。","客户优先级与渠道均为待验证假设　 /　 内部、企业、政企、个人")
+add(3,"一号位先看到风险，再决定是否调资源","用同一份任务记录，让经营层看交付风险，让一线团队知道下一步要补什么。",
+`<div class="cols"><div class="scene"><div class="question">这个版本能按期验收吗？</div><div class="state"><span>设备升级项目　·　模拟</span><b id="status">验收受阻</b></div><div class="answer" id="response">摄像头复测缺少真机录像。报告可供复核，当前证据不足以支持版本放行。</div><button class="go noPrint" id="scenario">模拟协调备用样机 →</button></div>${list([["CEO 工作台","确认是否协调备用样机，约定责任人和反馈时间。"],["员工工作空间","测试人员补交材料，AI 核对用例和版本，标出缺证项。"],["质量负责人","独立判断用例是否通过，授权人另行决定是否放行。"]])}</div>`,
+"这一页可以现场点按钮。批准资源、补证、质量确认分别发生，补上材料也不会自动把版本标为通过。CEO 只处理需要跨团队协调的事项。完整工作台原型可从资料页打开，所有演示数字均为模拟。","交互演示　 /　 根据工程实施路线图的设备升级案例改编，未连接生产系统")
+add(3,"鸿蒙 PC 能否带来一笔独立的软件收入？","把同一项企业服务拆开报价，确认客户为硬件、软件和持续服务各付多少钱。",
+three([["01　渠道接触","从现有企业客户切入","由 PC 销售团队带入真实办公场景，找使用部门和预算负责人共同访谈。","核对采购时间与权限要求"],["02　交付体验","让客户带一份任务来试","先用 Web 工作空间核对企业资料和任务证据。终端适配通过后再验证 PC 入口。","记录采纳结果与部署工时"],["03　独立报价","用两份报价验证付费","同一硬件配置，分别给出单机报价和软件服务选配价，单列支持与续费条款。","以软件订单或拒绝理由复盘"]])+call("只有客户接受单列价格，才把软件收入计入商业验证。预装与分发需另行核实授权。"),
+"集团渠道可以降低触达成本，仍需验证使用部门是否有预算。先展示同一份业务任务，再分别报价。首期不承诺预装、品牌授权或系统级调用。硬件渠道订单也不能自动算成软件销售。","产品定位与顶层规划　第 7 节　 /　 商业路径建议")
+
+add(4,"让第二个团队也能用好第一个专家的方法","每次项目结束，留下经过审核的规则、反例和测试样本。换一个项目，才能检验这套能力能否复制。",
+`<div class="cols">${list([["业务专家写清判断依据","把常见失败、例外和必须转人工的条件，整理成可执行的检查清单。"],["平台团队保留版本和证据","将清单与工具、样本和来源关联。规则变更后重测历史案例。"],["另一团队独立复测","由不同人员处理新项目，记录返工、漏判和专家介入时间。"]])}<div class="ledger"><div class="k" style="color:#7de1d7">首项拟建能力　 /　 兼容性测试</div><div class="big">从查日志到给出复测建议</div><p>同类失败能否稳定识别？缺少证据时，能否准确说明还差什么？</p><div class="rows"><div>可跨项目复用<b>规则与脱敏样本</b></div><div>保留在客户环境<b>原始日志与私有数据</b></div></div></div></div>`,
+"专家把经验变成可以反复使用的步骤和反例，一线员工可提交修正。业务负责人有权否决错误结论。下一项目若还要靠原专家逐项重做，就不能把这项能力当作已经可规模化的产品。","组织分工　 /　 专家制定规则，平台维护版本，业务负责人验收")
+add(4,"AI 运行了多久，不能直接回答节省了多少人力","用同类任务做配对比较，把准备、复核和返工全部算入。以下沿用 CEO 工作台的虚构样本。",
+`<div class="cols"><div class="bars"><div class="bar"><span>纯人工基线<strong>18.0 人时</strong></span><i><b style="width:100%"></b></i></div><div class="bar"><span>AI 辅助后人工投入<strong>10.5 人时</strong></span><i><b style="width:58.33%"></b></i></div><p class="sm">12 组已复核样本中，9 组获采纳，3 组未采纳。<br>未包含失败和待复核任务，样本存在选择偏差。</p></div><div style="padding-left:54px;border-left:1px solid var(--rule)"><div class="k">模拟样本　 /　 人工投入差额</div><div class="huge teal">7.5<small>人时</small></div><p style="margin-top:20px">可用于其他任务的时间，还需看实际安排。<br>暂不折算为现金节省或全公司收益。</p></div></div>`+call("正式试点纳入全部任务，并同时核对关键漏判、复核质量和单位交付成本。"),
+"工作台示例中 199.8 小时是全公司 AI 执行时长，这里的 7.5 人时是局部样本人工差额，两者不能相减。正式评估时提前锁定难度、版本、人员、口径和未通过标准，失败和返工一并保留。","模拟演算　 /　 来源为 CEO 经营 Agent 对话版的 XTS 配对样本，非公司实绩")
+add(5,"第一单按项目收费，重复需求再谈年度授权","客户先为一个版本的明确结果付费。复购频率、部署条件和服务成本决定下一步怎么卖。",
+table(["路径","购买理由","交付及验收","渠道与收费方式"],[
+["专业服务","设备版本临近验收","交付问题分类、缺证清单、复测建议，由客户签收","现有客户直销<br>按版本或项目收费"],
+["企业授权","多个团队反复使用","企业工作空间、规则更新和服务响应，按约定周期验收","直销或集成商<br>年度授权，私有化另计"],
+["PC 增值服务","有终端采购和办公需求","企业软件单独激活，核对使用和续费意愿","PC 销售与生态伙伴<br>按席位或年度服务收费"]],[19,24,31,26])+call("首轮销售目标　　访谈 5 家预算方　→　发出 2 份正式报价　→　争取 1 份付费试点合同"),
+"五、二、一是首期建议动作和挑战目标，还没有转化率数据。合同要写清交付范围、验收人、复测次数和付款节点。外部客户未签约之前，不以生态规模或合作意向承诺收入。","三类收入假设　 /　 签约、验收、收入确认和回款分别跟踪")
+const slider=(key,label,min,max,step,value)=>`<div class="slider"><label for="${key}">${label}<output id="${key}Out"></output></label><input id="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></div>`
+add(5,"客户愿意付费，单次交付还要有结余","现场测算一单设备复测服务。价格、人天和费率均为假设，可按客户反馈调整。",
+`<div class="cols"><div>${slider("price","单次服务报价",5000,60000,1000,20000)}${slider("days","交付及复核投入",2,25,1,8)}${slider("rate","内部人天成本",600,2400,100,1500)}${slider("other","模型、差旅及其他直接费用",0,8000,500,2000)}<button class="sm noPrint" style="text-decoration:underline" id="reset">恢复示例参数</button></div><div class="ledger"><p>单次交付结余　 /　 元</p><div class="huge" id="margin"></div><div class="rows"><div>直接成本合计<b id="cost"></b></div><div>结余占报价<b id="ratio"></b></div><div>覆盖直接成本的人天上限<b id="limit"></b></div></div><p id="verdict"></p></div></div>`,
+"请现场拖动交付人天。示例报价两万元、每人天一千五百元、其他费用两千元，超过十二人天就会亏损。也请翻到下一页看订单量如何变化。若客户只接受低价，应限制范围、减少重复劳动或放弃订单。这里没有覆盖研发、获客、税费和固定开支，不能当成净利润。","情景假设　 /　 结余 = 报价 − 人天数 × 人天成本 − 其他直接费用")
+add(5,"如果只靠项目收费，需要多少单才能覆盖投入？","将上一页的单次结余，与本次试点的人员和现金投入放在一起看。此处只测算数量级。",
+half(`<div class="k">按当前参数，试点后至少还需</div><div class="huge" style="color:var(--blue);margin:14px 0 19px" id="volume"></div><p id="volumeHint"></p><div class="sm" style="margin-top:18px">试点资源占用示例 35.4 万元，见第 18 页。<br>未抵减试点收入，也未计后续获客与固定费用。</div>`,list([["先查可成交的客户数量","按可触达客户、升级频率和采购期估算年订单量。"],["再看每单需要多少专家时间","若每单都要专家重新分析，订单增长会同时推高人员需求。"],["判断能否转为年度服务","给频繁升级的客户报年价，专家只处理例外和规则变更。"]]))+call("首单验证付费意愿。决定扩大前，还要拿到复购频率、可服务客户数和真实交付成本。"),
+"这里把三个月资源占用当作需要收回的一次性投入，用试点后的新增订单结余覆盖。假设每单结余六千元，需要五十九单，对应四百七十二个交付人天。报价和投入变化，结果会跟着变。这个数字只反推业务所需的规模，不代表订单预测。若名单撑不起所需数量，就缩减固定投入，或改做可重复销售的年度服务。","情景假设　 /　 所需订单数 = 试点投入 ÷ 单次交付结余，向上取整")
+
+add(6,"先打通一个经营问题需要的数据和行动","CEO 工作台先行。用同一条项目记录把一号位、交付团队和专业工具连起来。",
+`<div class="architecture">${[
+["面向谁","CEO 经营工作台","全员开发与协作空间","企业 Web / 鸿蒙 PC"],
+["做什么","经营目标与交付节点","专业助手执行任务","人员复核与成果验收"],
+["如何执行","统一调度与授权","调用专业工具和规则","异常转人工，保留记录"],
+["依靠什么","项目、代码、测试与报工","行业知识和专家方法","集团模型、算力与身份"]].map((r,i)=>`<div style="display:grid;grid-template-columns:220px repeat(3,1fr);align-items:center;padding:23px 25px;margin-bottom:10px;background:${i===1?"#164eaf":"#ffffff0c"};font-size:24px"><b style="color:#8ce4e1">${r[0]}</b>${r.slice(1).map(x=>`<span>${x}</span>`).join("")}</div>`).join("")}</div>`+call("权限贯穿全程。先只读接入，跨系统写入、对外发送、版本放行均由授权人确认。"),
+"已有经营工作台 HTML 原型，可以演示提问、查依据、拟定行动和复盘。真实系统接入和执行能力需要单独核验。通用调度优先复用集团平台，行业侧保存可执行的方法和经过授权的项目历史。先打通项目编号、测试证据和工时。","拟建产品架构　 /　 当前交互原型采用模拟数据",true)
+add(6,"90 天内完成两轮验证，拿到一次采购答复","内部交付和客户访谈同步推进。每个月都有负责人、交付物和继续投入的条件。",
+`<div class="plan">${[
+["第 01–30 天","确定基线","项目负责人选定两个可比项目，核实数据权限。市场团队访谈 5 家预算方。","交付人工基线、验收规则和客户需求记录。"],
+["第 31–60 天","跑通首个项目","产品负责人接入必要数据。CEO 可从风险追到原件，专家逐项复核。","提交首轮质量与成本对照，向 2 家客户报价。"],
+["第 61–90 天","换团队复测","第二项目独立复用。销售取得签约或拒绝理由，财务复算直接成本。","提交复测结果、合同进展和下阶段投资建议。"]
+].map(r=>`<div><div class="k">${r[0]}</div><h3>${r[1]}</h3><p>${r[2]}</p><b>${r[3]}</b></div>`).join("")}</div>`+call("第 30 天仍无授权样本或验收负责人，暂停后续支出，先解决试点条件。"),
+"建议两个项目各至少覆盖三十组可比任务。数量用于规划，最终样本量与判定标准在首月由质量负责人确认。先锁定基线，再看结果，避免事后挑样本。未能签约也要追问价格、合规、时机或需求哪项不成立。","建议里程碑　 /　 自批准并明确负责人之日起计算")
+add(6,"第 90 天，按证据决定扩大、保留或停止","在第一个月确认以下试点门槛。项目推进中出现关键漏判或越权，立即暂停相关自动化。",
+table(["复盘问题","建议通过条件","没有达到时"],[
+["是否值得内部继续用","两项目各至少 30 组可比任务，人工总投入下降至少 20%，关键漏判为零。","复查返工和误判，达不到质量要求则停用。"],
+["是否形成企业能力","第二团队能独立复用同一套检查规则，专家介入时间有记录。","仍依赖原专家时，保留为项目工具。"],
+["是否值得对外扩大","取得 1 份单独计价的付费试点合同，按实际或核定成本测算单次结余为正。","有内部价值但无订单时，暂缓商业扩张。"]],[23,46,31])+call("三项都通过，再申请扩大试点。若没有可验证的内部收益和外部需求，结束专项。"),
+"关键漏判须在开工前定义。零漏判只是样本观察门槛，不能推论今后没有风险。付款意向不能替代合同，合同也不能替代回款。只有内部复用和外部经济性都成立时才追加商业化投入。","目标建议　 /　 样本量与阈值待业务、质量和财务负责人共同确认")
+add(7,"用 3 名专职人员牵头，业务部门共同验收","在现有 120 人团队中安排试点。人选与交付冲突由 CEO 审核，安排好交接后再投入。",
+table(["责任方","投入建议","承担的结果"],[
+["产品与工程","3 人专职，共 9 人月","1 人牵头产品与经营场景，2 人负责数据接入、任务执行与质量评估。"],
+["业务与市场","3 人各投入 20%，共 1.8 人月","测试专家、项目经理、市场负责人各 1 人，分别对质量、交付证据、客户报价负责。"],
+["集团与渠道","按里程碑协作","确认平台边界、合规模型和算力额度，协调 PC 客户及行业伙伴。"],
+["CEO 与财务","每月审查一次","确认专项编号、跨团队报工和投入总额，按证据决定续投。"]],[21,30,49],"compact")+call("合计 10.8 人月。关键验收岗位先保交付，缺少替补时相应缩小试点范围。"),
+"项目负责人建议由现有产品负责人担任。测试专家和项目经理需要明确每周可投入时间。业务骨干按实际工时报工。如需新增编制、第三方专家或额外算力，单独提出申请。","资源建议　 /　 人员均为角色假设，任命和工时需正式确认")
+add(7,"新增现金建议封顶 3 万元，人力另算","三个月按上限管理，按月核对实际账单。集团已有资源优先复用，新增采购另按流程审批。",
+`<div class="cols"><div>${table(["新增现金用途","建议上限"],[["研发订阅与平台调用","1.2 万元"],["测试环境与按需算力","0.8 万元"],["客户试点、差旅与交付","1.0 万元"],["合计","3.0 万元"]],[68,32])}<p class="sm" style="margin-top:16px">个人订阅和平台调用分账，逐月设限。<br>首期不采购专用服务器。</p></div><div class="ledger"><p>试点资源占用示例　 /　 含现有员工人力</p><div class="huge">35.4<small>万元</small></div><div class="rows"><div>10.8 人月 × 3 万元 / 人月<b>32.4 万元</b></div><div>新增现金上限<b>3.0 万元</b></div></div><p>人月单价为测算假设，待财务核定。未估算原有项目延期的机会成本。</p></div></div>`,
+"三万元是建议新增外付上限，不能表述为整个投入。示例以每月二十个工作日、每人天一千五百元换算。试点期间同一人员同一工时只记一次，单笔交付情景用于判断后续报价，不重复累加。集团提供的额度按实际冲减现金申请。","方案测算　 /　 无采购报价或已批预算，金额均为人民币")
+add(7,"请批准一次有期限、有退出条件的试点","第 90 天向集团汇报跨项目复测结果、客户采购答复和完整成本。",
+`<div style="max-width:960px">${list([["批准立项与责任归属","建议由鸿蒙业务团队牵头，CEO 负责月度复盘，集团确认与通用 AI 平台的分工。"],["批准人员安排与支出边界","授权安排 3 名专职、3 名兼职，设立专项报工编号。新增现金上限建议 3 万元。"],["协调两个真实项目和客户资源","开放经授权的测试、项目与报工数据，协调模型额度、PC 渠道和首批客户访谈。"]])}</div><div style="position:absolute;inset:-295px -86px -110px;z-index:-1;opacity:.52;mask-image:linear-gradient(to right,transparent 55%,black 80%)">${wave(18)}</div>`,
+"请明确三件事，谁牵头、可投入多少、集团能开放哪些资源。获批后一周内提交人选、项目、客户名单和报工编号。第一个月先复核数据授权及基线，第三个月决定是否继续。到此结束正式汇报，下一页仅供查证。","决策建议　 /　 首月确认试点条件，第 90 天复审",true)
+
+const refs=[
+["华为 · 鸿蒙操作系统终端设备数突破 1 亿","2026.11.24　设备、应用与服务、注册开发者口径"],
+["华为 · 鸿蒙系统与 AI 开发平台","2026.09.19　系统能力及开发平台背景"],
+["阿里云 · 百炼智能体应用","工具、知识库、应用运行与费用构成"],
+["Microsoft · Copilot Studio 计划和定价","企业智能体的发布渠道和计费模式"],
+["飞书 · 企业知识问答","权限范围内的企业消息与文档检索"],
+["华为开发者联盟 · CodeGenie 体验文章","社区作者的工具演示，未据此判断商业定价"]]
+add(8,"资料与口径","公开信息用于界定市场与竞品。客户需求、试点目标和费用假设均需通过项目核实。",
+`<div class="refs">${refs.map(([t,d],i)=>`<a href="${urls[i]}" target="_blank" rel="noopener"><em>[${i+1}]</em>${t} ↗<small>${d}</small></a>`).join("")}
+<div class="local"><em>内部</em><a href="./鸿蒙AI大脑-产品定位与顶层规划.md" target="_blank">顶层规划</a>　/　<a target="_blank" href="./鸿蒙AI大脑-工程实施路线图.md">工程实施路线图</a><small>产品边界、组织分工、项目治理与交付案例</small></div><a href="./鸿蒙AI大脑-CEO经营Agent-对话版.html" target="_blank"><em>演示</em>CEO 经营工作台 ↗<small>模拟数据和交互，配对记录用于说明评估方法</small></a></div>`,
+"本页供问答环节使用。公开资料在线打开。内部链接需要保留工程目录中的原文件。汇报和计算器无需联网。所有模拟数值均应在正式立项后由责任人核实。","附录　 /　 公开资料查阅于 2026 年 12 月 16 日")
+const deck=$("#deck"),modal=$("#modal")
+deck.innerHTML=slides.map((s,i)=>`<section class="slide ${s.dark?"dark":""}" aria-label="${i+1} ${s.title}">
+<header>${mark}<span class="brand">鸿蒙 AI 大脑</span><span class="part"><b>${s.part>0&&s.part<8?pad(s.part)+"　/":""}</b>${i===0?"战略规划":parts[s.part]}</span></header>
+${i?`<div class="title"><h2>${s.title}</h2><p>${s.sub}</p></div><div class="content">${s.body}</div>`:s.body}
+<footer><div>${s.source}</div><span class="folio"><b>${pad(i+1)}</b>　/　${slides.length}</span><span class="track">${parts.slice(1,8).map((_,j)=>`<i class="${s.part===j+1?"here":""}"></i>`).join("")}</span></footer></section>`).join("")
+const pages=Array.from(deck.children)
+let index=0,auto=null,hideTimer=null,swipe=null,state=0
+document.querySelectorAll('input[type=range]').forEach(el=>el.addEventListener('pointerup',()=>el.blur()))
+function resize(){deck.style.transform=`scale(${Math.min(innerWidth/1600,innerHeight/900)})`}
+function wake(){document.body.classList.remove("hide");clearTimeout(hideTimer);hideTimer=setTimeout(()=>document.body.classList.add("hide"),2600)}
+function stop(){clearInterval(auto);auto=null;$('[data-act=play]').textContent="播放"}
+function show(n){
+ index=Math.min(Math.max(n,0),slides.length-1)
+ pages.forEach((p,i)=>p.classList.toggle("on",i===index))
+ $(".pos").textContent=pad(index+1)+" / "+slides.length
+ $("#progress").style.width=(index+1)/slides.length*100+"%"
+ $("[data-act=back]").disabled=index===0;$("[data-act=next]").disabled=index===slides.length-1
+ if(index>=slides.length-2)stop()
+ try{history.replaceState(null,"","#"+(index+1))}catch{}
+}
+function play(){
+ if(auto)return stop()
+ if(index>=slides.length-2)show(0)
+ $('[data-act=play]').textContent="暂停"
+ auto=setInterval(()=>show(index+1),Number($("#tools select").value)*1000)
+}
+function menu(kind){
+ stop()
+ let s=slides[index]
+ let content=kind==="menu"?`<h2>汇报目录</h2><div class="menu">${slides.map((p,i)=>`<button data-page="${i}" class="${i===index?"cur":""}"><em>${pad(i+1)}</em>　${p.title}</button>`).join("")}</div>`:kind==="notes"?`<h2>${pad(index+1)}　${s.title}</h2><p>${s.note}</p><p class="sm">${s.source}</p>`:`<h2>放映操作</h2><p>← → 或空格翻页，手机横屏左右滑动。Home 回封面，End 到决策页。</p><p>F 全屏，P 播放或暂停，G 目录，N 当前页讲稿，Esc 关闭浮层。讲稿会显示在当前屏幕。</p><p>第 7 页可模拟协调资源，第 12 页可拖动测算，第 13 页联动显示订单量。自动播放在决策页停止，第 19 页是查证附录。</p><p>打印时按 16:9 导出全部页面，保留当前演示参数。</p>`
+ modal.innerHTML='<button class="close" aria-label="关闭" data-act="close">×</button>'+content+'<div id="tip">← → 翻页　·　G 目录　·　F 全屏　·　N 讲稿　·　P 自动播放</div>'
+ if(!modal.open)modal.showModal()
+}
+async function act(k){
+ if(k==="close"){modal.close();return}
+ if(k==="full"){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{menu("help");modal.querySelector("#tip").textContent="当前环境限制全屏，可用浏览器 F11 放大。"}return}
+ if(k==="play")return play()
+ stop()
+ if(["menu","notes","help"].includes(k))return menu(k)
+ if(k==="print")return print()
+ const pos={back:index-1,next:index+1,home:0,end:slides.length-2}
+ if(k in pos)show(pos[k])
+}
+document.addEventListener("click",e=>{
+ let b=e.target.closest("button")
+ if(b?.dataset.act){act(b.dataset.act);b.blur()}
+ else if(b?.dataset.page){modal.close();show(+b.dataset.page)}
+ else if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}
+})
+document.addEventListener("keydown",e=>{
+ if(modal.open){if(["n","g","?"].includes(e.key.toLowerCase()))modal.close();return}
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches("input,select")&&!["PageDown","PageUp","Home","End"].includes(e.key)||e.target.matches("button")&&["Enter"," "].includes(e.key))return
+ let k=({arrowleft:"back",arrowup:"back",pageup:"back",arrowright:"next",arrowdown:"next",pagedown:"next"," ":"next",home:"home",end:"end",f:"full",p:"play",n:"notes",g:"menu","?":"help"})[e.key.toLowerCase()]
+ if(k){e.preventDefault();act(k);wake()}
+})
+$("#tools select").onchange=()=>{$("#tools select").blur();if(auto){stop();play()}}
+addEventListener("resize",resize)
+addEventListener("mousemove",wake)
+addEventListener("pointerdown",wake)
+addEventListener("hashchange",()=>show((parseInt(location.hash.slice(1))||1)-1))
+$("#box").addEventListener("touchstart",e=>{swipe=e.target.closest("input,button,a")?null:e.touches[0]},{passive:true})
+$("#box").addEventListener("touchend",e=>{
+ if(!swipe)return
+ let dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6)act(dx<0?"next":"back")
+ swipe=null
+},{passive:true})
+const fmt=n=>n.toLocaleString("zh-CN")
+function calc(){
+ const [price,days,rate,other]=["price","days","rate","other"].map(id=>{const n=+$("#"+id).value;$("#"+id+"Out").textContent=fmt(n)+(id==="days"?" 人天":" 元");return n})
+ const cost=days*rate+other
+ $("#margin").textContent=fmt(price-cost)
+ $("#margin").style.color=price>cost?"#74e2d1":"#ffbe91"
+ $("#cost").textContent=fmt(cost)+" 元"
+ $("#ratio").textContent=((1-cost/price)*100).toFixed(1)+"%"
+ $("#limit").textContent=price<other?"无可行值":Math.floor((price-other)/rate)+" 人天"
+ const orders=price>cost?Math.ceil(354000/(price-cost)):0
+ $("#volume").innerHTML=orders?fmt(orders)+"<small>单</small>":'<span style="font-size:52px;letter-spacing:0">无法靠增量覆盖</span>'
+ $("#volumeHint").textContent=orders?"每单结余 "+fmt(price-cost)+" 元，合计需要 "+fmt(orders*days)+" 个交付人天。":"当前单次结余为零或负数，请回上一页调整报价或复核投入。"
+ $("#verdict").textContent=price>cost?"可覆盖直接费用，仍需核算研发与获客支出。":price===cost?"刚好覆盖直接费用，尚无余量。":"当前报价无法覆盖直接费用，需调整范围或价格。"
+}
+deck.querySelectorAll("input").forEach(input=>input.oninput=()=>{stop();calc()})
+$("#reset").onclick=()=>{stop();deck.querySelectorAll("input").forEach(input=>input.value=input.defaultValue);calc()}
+const cases=[
+["验收受阻","摄像头复测缺少真机录像。报告可供复核，当前证据不足以支持版本放行。","模拟协调备用样机 →"],
+["等待复测","项目负责人已收到协调要求，等待完成备用样机复测并补交录像。","模拟提交复测证据 →"],
+["等待质量复核","录像已提交，AI 已关联对应版本和用例。质量负责人尚未确认结果。","模拟质量复核 →"],
+["用例通过 · 版本待审批","质量负责人已确认这条用例。项目经理仍需核对其他用例和客户验收条件。","重新演示"]]
+$("#scenario").onclick=()=>{stop();$("#scenario").blur();state=(state+1)%cases.length;["status","response","scenario"].forEach((key,i)=>$("#"+key).textContent=cases[state][i])}
+resize();calc();show((parseInt(location.hash.slice(1))||1)-1);wake()
+
+</script></body></html>

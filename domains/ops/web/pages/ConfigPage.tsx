@@ -1,3 +1,4 @@
+import { Button } from "antd";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PrimaryPageShell } from "@/components/PrimaryPageShell";
 import { api, type PublicConfig } from "../api";
@@ -92,10 +93,7 @@ export default function ConfigPage() {
         )}
         {error && (
           <div className="ops-alert" role="alert">
-            {error}{" "}
-            <button type="button" className="ops-btn" onClick={load}>
-              重试
-            </button>
+            {error} <Button onClick={load}>重试</Button>
           </div>
         )}
       </PrimaryPageShell>
@@ -129,9 +127,7 @@ export default function ConfigPage() {
                   min={1}
                   max={65535}
                   value={form.port}
-                  onChange={(e) =>
-                    setForm({ ...form, port: Number(e.target.value) })
-                  }
+                  onChange={(e) => setForm({ ...form, port: Number(e.target.value) })}
                   required
                 />
               </label>
@@ -165,23 +161,17 @@ export default function ConfigPage() {
                 <input
                   className="ops-field"
                   value={form.description}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
                 />
               </label>
             </div>
 
             <div className="ops-secret-row">
-              <span
-                className={`ops-pill${meta?.hasSshPassword ? " is-on" : ""}`}
-              >
+              <span className={`ops-pill${meta?.hasSshPassword ? " is-on" : ""}`}>
                 <i />
                 SSH 密码 {meta?.hasSshPassword ? "已配置" : "未配置"}
               </span>
-              <span
-                className={`ops-pill${meta?.hasSmbPassword ? " is-on" : ""}`}
-              >
+              <span className={`ops-pill${meta?.hasSmbPassword ? " is-on" : ""}`}>
                 <i />
                 SMB 密码 {meta?.hasSmbPassword ? "已配置" : "未配置"}
               </span>
@@ -192,21 +182,12 @@ export default function ConfigPage() {
             </div>
 
             <div className="ops-config-actions">
-              <button
-                type="submit"
-                className="ops-btn ops-btn-primary"
-                disabled={saving}
-              >
+              <Button htmlType="submit" type="primary" disabled={saving}>
                 {saving ? "保存中…" : "保存配置"}
-              </button>
-              <button
-                type="button"
-                className="ops-btn"
-                onClick={() => void onTest()}
-                disabled={testing}
-              >
+              </Button>
+              <Button onClick={() => void onTest()} disabled={testing}>
                 {testing ? "测试中…" : "测试 SSH"}
-              </button>
+              </Button>
             </div>
 
             {message && (

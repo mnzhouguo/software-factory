@@ -1,13 +1,9 @@
+import { Button } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnsType } from "antd/es/table";
 import { FactoryTable } from "@/components/FactoryTable";
 import { PrimaryPageShell } from "@/components/PrimaryPageShell";
-import {
-  api,
-  formatBytesFromKb,
-  type MonitorSnapshot,
-  type PublicConfig,
-} from "../api";
+import { api, formatBytesFromKb, type MonitorSnapshot, type PublicConfig } from "../api";
 import "../ops.css";
 
 function meterClass(pct: number) {
@@ -51,14 +47,9 @@ export default function MonitorPage() {
   }, [auto, refresh]);
 
   const memUsedPct =
-    data && data.memory.totalKb > 0
-      ? Math.round((data.memory.usedKb / data.memory.totalKb) * 100)
-      : 0;
+    data && data.memory.totalKb > 0 ? Math.round((data.memory.usedKb / data.memory.totalKb) * 100) : 0;
 
-  const peakDisk = data?.disks.reduce(
-    (max, d) => Math.max(max, d.usePercent),
-    0,
-  );
+  const peakDisk = data?.disks.reduce((max, d) => Math.max(max, d.usePercent), 0);
 
   const diskColumns: ColumnsType<DiskRow> = useMemo(
     () => [
@@ -86,10 +77,7 @@ export default function MonitorPage() {
         render: (pct: number) => (
           <span className="ops-disk-use">
             <span className="ops-meter" aria-hidden="true">
-              <i
-                className={meterClass(pct)}
-                style={{ width: `${Math.min(pct, 100)}%` }}
-              />
+              <i className={meterClass(pct)} style={{ width: `${Math.min(pct, 100)}%` }} />
             </span>
             <span className="ops-mono">{pct}%</span>
           </span>
@@ -132,7 +120,7 @@ export default function MonitorPage() {
 
   return (
     <PrimaryPageShell title="服务监控" className="ops-bay" fill>
-      <div className="ops-board ops-bay-fill">
+      <div className="ops-board ops-bay-fill" aria-busy={loading && !data}>
         <div className="ops-board-chrome">
           <div>
             <strong>编译主机遥测</strong>
@@ -143,40 +131,26 @@ export default function MonitorPage() {
           </div>
           <div className="ops-board-actions">
             <label className="ops-check">
-              <input
-                type="checkbox"
-                checked={auto}
-                onChange={(e) => setAuto(e.target.checked)}
-              />
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
               15s 自动刷新
             </label>
-            <button
-              type="button"
-              className="ops-btn"
-              onClick={() => void refresh()}
-              disabled={loading}
-            >
+            <Button onClick={() => void refresh()} disabled={loading}>
               {loading ? "采集中…" : "立即刷新"}
-            </button>
+            </Button>
           </div>
         </div>
 
         <div className="ops-board-body">
           {error && (
             <div className="ops-alert" role="alert">
-              无法读取服务器状态：{error}{" "}
-              <button type="button" className="ops-btn" onClick={() => void refresh()}>
-                重试
-              </button>{" "}
+              无法读取服务器状态：{error} <Button onClick={() => void refresh()}>重试</Button>{" "}
               <a href="/ops/config">检查连接配置</a>
             </div>
           )}
 
           {!data && !error && (
             <p className="ops-host" role="status">
-              {loading
-                ? "正在经 SSH 采集负载与资源…"
-                : "暂无采集数据，请刷新重试。"}
+              {loading ? "正在经 SSH 采集负载与资源…" : "暂无采集数据，请刷新重试。"}
             </p>
           )}
 
@@ -186,8 +160,7 @@ export default function MonitorPage() {
                 <article className="ops-gauge">
                   <div className="ops-gauge-label">Load Average</div>
                   <div className="ops-gauge-value ops-mono">
-                    {data.loadAverage.map((n) => n.toFixed(2)).join(" / ") ||
-                      "—"}
+                    {data.loadAverage.map((n) => n.toFixed(2)).join(" / ") || "—"}
                   </div>
                   <div className="ops-gauge-sub">{data.uptime}</div>
                 </article>
@@ -208,12 +181,8 @@ export default function MonitorPage() {
                 </article>
                 <article className="ops-gauge">
                   <div className="ops-gauge-label">磁盘峰值 / 采集</div>
-                  <div className="ops-gauge-value ops-mono">
-                    {peakDisk ?? 0}%
-                  </div>
-                  <div className="ops-gauge-sub ops-mono">
-                    {new Date(data.collectedAt).toLocaleString()}
-                  </div>
+                  <div className="ops-gauge-value ops-mono">{peakDisk ?? 0}%</div>
+                  <div className="ops-gauge-sub ops-mono">{new Date(data.collectedAt).toLocaleString()}</div>
                 </article>
               </div>
 

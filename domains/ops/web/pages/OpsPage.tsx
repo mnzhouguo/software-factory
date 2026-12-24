@@ -1,3 +1,4 @@
+import { Button } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { PrimaryPageShell } from "@/components/PrimaryPageShell";
 import { api, type ExecResult, type OpPreset } from "../api";
@@ -7,9 +8,7 @@ export default function OpsPage() {
   const [ops, setOps] = useState<OpPreset[]>([]);
   const [loadingId, setLoadingId] = useState("");
   const [error, setError] = useState("");
-  const [result, setResult] = useState<
-    (ExecResult & { title?: string }) | null
-  >(null);
+  const [result, setResult] = useState<(ExecResult & { title?: string }) | null>(null);
 
   const load = useCallback(() => {
     setError("");
@@ -37,10 +36,7 @@ export default function OpsPage() {
     <PrimaryPageShell title="常用操作" className="ops-bay" fill>
       {error && (
         <div className="ops-alert" role="alert">
-          {error}{" "}
-          <button type="button" className="ops-btn" onClick={load}>
-            重试
-          </button>
+          {error} <Button onClick={load}>重试</Button>
         </div>
       )}
 
@@ -63,14 +59,9 @@ export default function OpsPage() {
                   <p>{op.description}</p>
                   <code>{op.command}</code>
                 </div>
-                <button
-                  type="button"
-                  className="ops-btn ops-btn-primary"
-                  onClick={() => void run(op)}
-                  disabled={Boolean(loadingId)}
-                >
+                <Button type="primary" onClick={() => void run(op)} disabled={Boolean(loadingId)}>
                   {loadingId === op.id ? "执行中…" : "运行"}
-                </button>
+                </Button>
               </article>
             ))}
           </div>
@@ -81,32 +72,24 @@ export default function OpsPage() {
             <span>{result ? result.title : "执行结果"}</span>
             {result && (
               <>
-                <span className={result.code === 0 ? "ops-live" : "ops-fail"}>
-                  exit {result.code}
-                </span>
+                <span className={result.code === 0 ? "ops-live" : "ops-fail"}>exit {result.code}</span>
                 <span>{result.durationMs} ms</span>
               </>
             )}
           </div>
           {result ? (
             <pre className="ops-terminal-out" tabIndex={0}>
-              {result.stdout ? (
-                <span className="line-stdout">{result.stdout}</span>
-              ) : null}
+              {result.stdout ? <span className="line-stdout">{result.stdout}</span> : null}
               {result.stderr ? (
                 <span className="line-stderr">
                   {result.stdout ? "\n" : ""}
                   {result.stderr}
                 </span>
               ) : null}
-              {!result.stdout && !result.stderr ? (
-                <span className="muted-term">命令无标准输出。</span>
-              ) : null}
+              {!result.stdout && !result.stderr ? <span className="muted-term">命令无标准输出。</span> : null}
             </pre>
           ) : (
-            <div className="ops-result-empty">
-              选择左侧动作并运行，输出会显示在这里。
-            </div>
+            <div className="ops-result-empty">选择左侧动作并运行，输出会显示在这里。</div>
           )}
         </div>
       </div>

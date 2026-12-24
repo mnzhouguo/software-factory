@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEO 智能工作台 · 鸿蒙 AI 大脑</title>
+<style>
+:root{--ink:#112442;--soft:#566983;--line:#dfe7f3;--blue:#225de2;--aqua:#00867e;--warm:#ad600c;--pale:#edf4ff;--white:#fff;--shadow:0 8px 30px #1e4b8610}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--ink);background:linear-gradient(118deg,#f7faff,#eef4ff 58%,#f7f9fe);min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0;transition:background .17s,box-shadow .17s,color .17s,transform .17s}
+button:hover{color:var(--blue)}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #71a1ff;outline-offset:3px}
+svg{vertical-align:middle;flex-shrink:0}.i{width:19px;height:19px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.2vw,36px);line-height:1.4;letter-spacing:-.7px}h2{font-size:20px;line-height:1.4}h3{font-size:16px}small,.small{font-size:13px;color:var(--soft)}.muted{color:var(--soft)}.blue{color:var(--blue)}.row,.spread,.brand,nav,header{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1}.full{width:100%}.text{font-size:14px;color:var(--blue);font-weight:500}.text:hover{text-decoration:underline}
+header{background:white;border-bottom:1px solid var(--line);padding:0 max(3.4vw,calc((100% - 1560px)/2));height:74px;gap:4vw}
+.brand{font-size:21px;letter-spacing:-.6px;font-weight:700;white-space:nowrap}.brand svg{width:39px}.brand b{font-weight:650}
+nav{gap:clamp(18px,2.7vw,52px);height:100%}nav button{height:100%;font-size:15px;color:var(--soft);position:relative;white-space:nowrap;font-weight:500}nav .active{color:var(--blue);font-weight:650}nav .active:after{content:"";height:3px;background:currentColor;border-radius:5px;position:absolute;bottom:0;width:100%}
+.topright{gap:18px;margin-left:auto}.avatar{background:#e3edff;color:#234fbb;border-radius:50%;font-size:14px;font-weight:650;width:40px;height:40px;display:grid;place-items:center}.demo{color:#53688b;font-size:13px;display:flex;align-items:center;gap:7px}.demo:before{content:"";width:7px;height:7px;background:#7795bf;border-radius:50%}.iconbtn{height:34px;width:34px;border-radius:9px;color:var(--soft)}.iconbtn:hover,.light:hover,.outline:hover{background:#e8f0ff;color:var(--blue)}
+main{width:min(93%,1450px);margin:0 auto;padding-bottom:32px}
+.toolbar{min-height:78px}.topic{font-size:15px;font-weight:600}.divider{color:#abb7c8}.outline,.primary,.light{border-radius:10px;padding:9px 16px;font-size:14px;font-weight:550}
+.outline{border:1px solid #d2dff1;background:#ffffffb0}.primary{background:linear-gradient(108deg,#316df6,#1553da);color:white;box-shadow:0 4px 10px #215ee426;padding:12px 20px}.primary:hover{color:white;box-shadow:0 6px 16px #215ee447;transform:translateY(-1px)}.light{background:var(--pale);color:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,30vw,446px);gap:22px;align-items:stretch}
+.canvas,.decision,.paper{border:1px solid #dee7f6;background:white;border-radius:21px;box-shadow:var(--shadow);min-width:0}
+.canvas{display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#fff 13%,#f6faff 54%,#fff 92%)}
+.intro{padding:clamp(24px,2.2vw,36px) clamp(22px,2.4vw,42px) 0}.lead{display:flex;gap:10px;margin-top:15px;color:#3e536f;font-size:15px;line-height:1.85}.lead .i{color:#2865e8;margin-top:3px;width:23px;height:23px;fill:#d4e5ff}.lead strong{font-weight:650;color:#174bb8}
+.mapbox{position:relative;isolation:isolate;min-height:330px;flex:1;display:grid;align-items:center;margin:5px 0}
+.mapbox:before{content:"";position:absolute;inset:0;background:radial-gradient(#92b2dd77 .8px,transparent 1px) center/18px 18px;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);z-index:-2}
+.graph{position:relative;width:100%;height:clamp(324px,40vh,460px);max-width:990px;margin:auto}.graphbg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.core{position:absolute;top:50%;left:50%;width:clamp(126px,20%,180px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:100%;flex-direction:column;color:white;gap:0;line-height:1.5;text-shadow:0 1px 6px #0b42b0a3}.core:hover{color:white;filter:brightness(1.07)}.orb{position:absolute;inset:0;width:100%;height:100%;z-index:-1;filter:drop-shadow(0 12px 14px #377afa42)}.core b{font-size:clamp(18px,1.45vw,23px);font-weight:650}.core span{font-size:14px;letter-spacing:1px}.core .i{width:28px;height:28px;margin-bottom:5px}
+.node{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(140deg,#fff,#fcfdff);box-shadow:0 5px 18px #2d65aa12,0 1px 3px #1f54920b;border:1px solid #d7e5f9;border-radius:15px;padding:15px 13px;text-align:left;gap:11px;width:clamp(172px,25%,222px);justify-content:flex-start}
+.node:hover{transform:translate(-50%,calc(-50% - 3px));border-color:#89b3ff;box-shadow:0 8px 19px #235fa522}.node b{display:block;font-weight:620;font-size:15px}.node small{display:block;font-size:12px;white-space:nowrap;margin-top:1px}.symbol{display:grid;place-items:center;height:39px;width:39px;border-radius:12px;flex:none;background:var(--bg,#edf3ff);color:var(--fg,var(--blue))}.symbol .i{height:22px;width:22px}.node>.i{margin-left:auto;width:14px;color:#8da1c1}
+.sources{padding:0 clamp(20px,2.4vw,42px);font-size:13px;color:var(--soft)}.sources button{font-size:13px}.sources .i{width:16px}.ask{margin:19px clamp(18px,2.4vw,42px) 26px;border-top:1px solid var(--line);padding-top:18px}.quick{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap}.quick button{font-size:13px;border-radius:20px;padding:6px 13px;background:#f1f5fc;color:#435a7c}.quick button:hover{background:#e0edff;color:#174bb8}
+.askform{display:flex;align-items:center;gap:10px;border:1px solid #b7cff7;box-shadow:0 2px 9px #4272cb0e;border-radius:14px;padding:9px 10px 9px 16px;background:#fff}.askform:focus-within{border-color:#6498ff;box-shadow:0 0 0 3px #6598ff16}.askform input{outline:none;min-width:0;flex:1;border:0;background:none;font-size:14px}.askform input::placeholder{color:#7588a4}.askform>.i{color:#3a70df}.send{background:#2562e8;color:white;border-radius:10px;width:37px;height:37px}.send:hover{background:#174ab2;color:white}
+.decision{padding:clamp(21px,2vw,32px);display:flex;flex-direction:column;gap:18px}.decision h2{display:flex;align-items:center;gap:9px}.decision h2 .i{color:var(--blue);width:23px;height:23px}.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:16px;font-size:12px;color:var(--warm);background:#fff3e1;font-weight:550}.good{background:#e4f8f2;color:#057664}.info{color:var(--blue);background:var(--pale)}
+.question{font-size:19px;font-weight:650;margin-bottom:6px}.copy{font-size:14px;color:var(--soft);line-height:1.8;overflow-wrap:anywhere}.rule{height:1px;background:var(--line)}.choice{display:block;text-align:left;width:100%;padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;position:relative}.choice:hover{border-color:#689bff;color:var(--ink)}.choice.selected{border-color:#407efa;background:#f4f8ff;box-shadow:inset 0 0 0 .5px #407efa}.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #bac9dd;margin-left:auto;flex-shrink:0}.selected .radio{border:5px solid #2864ed}.choice .copy{margin:7px 0 11px;display:block}.stat{font-size:13px;color:#526682;display:flex;align-items:center;gap:7px}.stat .i{width:16px;height:16px}.stat i{width:1px;height:13px;background:#cfdbea;margin:0 4px}.choice b{font-size:16px}.decision .primary{font-size:16px}.hint{font-size:12px;text-align:center;color:#6a7c96;margin-top:9px}.footer{margin-top:auto}.decision .text{font-size:13px}.callout{background:#f1f6ff;border-radius:12px;padding:16px;color:#254f94;font-size:14px}.linebtn{border-bottom:1px solid var(--line);display:flex;width:100%;text-align:left;justify-content:space-between;gap:16px;padding:16px 0}.linebtn:last-child{border:0}.paper{padding:32px;max-width:1100px;margin:auto}.paper h1{margin-bottom:18px}
+dialog{width:min(540px,94vw);max-height:90dvh;padding:0;border:0;border-radius:20px;box-shadow:0 30px 80px #142e5a36;color:var(--ink);overflow:auto}dialog::backdrop{background:#10244955;backdrop-filter:blur(4px)}
+.dhead{padding:20px 25px;background:white;position:sticky;top:0;border-bottom:1px solid var(--line);z-index:1}.content{padding:24px;display:grid;gap:18px}.content label{display:grid;gap:6px;font-size:14px;font-weight:550}.field{width:100%;border:1px solid #cedaed;padding:10px 12px;background:#fff;border-radius:9px;font-weight:400;font-size:15px}textarea{resize:vertical;min-height:85px}.content p{overflow-wrap:anywhere}.content h3{margin-bottom:6px}.content .quick{margin:0}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:15px}.content .grow{min-width:0}.msg{padding:13px 16px;background:#edf4ff;border-radius:12px;white-space:pre-wrap;max-width:94%;justify-self:end;font-size:14px;overflow-wrap:anywhere}.answer{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.85;overflow-wrap:anywhere}.answer>.i{margin-top:5px;color:var(--blue)}.content .askform{position:sticky;bottom:0}.record{display:grid;gap:10px;padding:17px 0;border-bottom:1px solid var(--line)}.record:last-child{border-bottom:0}.pair{display:flex;gap:16px;align-items:start}.pair>small{width:80px;flex-shrink:0}.pair>span{overflow-wrap:anywhere;flex:1}
+@media(max-width:1170px){.layout{grid-template-columns:minmax(0,1fr) 345px;gap:15px}.node{padding:11px;width:165px;gap:8px}.node>.i{display:none}.symbol{width:32px;height:32px}.node b{font-size:14px}.node small{font-size:11px}.decision{gap:15px}.choice{padding:13px}.choice b{font-size:15px}.topright{gap:10px}}
+@media(max-width:990px){.layout{grid-template-columns:1fr}.decision{padding:26px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choices+.spread{margin-top:2px}.graph{height:330px}header{gap:3vw}.brand{font-size:18px}.avatar{display:none}main{max-width:820px}.node{width:185px}.node b{font-size:15px}.node small{font-size:12px}}
+@media(max-width:740px){header{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}nav{order:3;width:100%;height:49px;justify-content:space-around;gap:8px}nav button{font-size:14px}.brand svg{width:32px}.brand{gap:7px}.toolbar{min-height:64px}.toolbar .small,.toolbar .divider{display:none}.toolbar .outline{font-size:13px;padding:6px 10px}.topic{font-size:14px;max-width:65%;text-align:left}.intro{padding:20px 17px 0}h1{font-size:23px}.lead{font-size:14px;gap:6px;margin-top:10px}.lead .i{width:18px}.graph{height:353px}.mapbox{margin:0;min-height:0}.node{width:44%;padding:9px 7px;gap:6px;border-radius:12px}.node b{font-size:13px}.node small{font-size:11px}.symbol{width:26px;height:28px;border-radius:8px}.symbol .i{width:17px}.node:nth-of-type(2),.node:nth-of-type(4){left:25%!important}.node:nth-of-type(3),.node:nth-of-type(5){left:75%!important}.node:nth-of-type(2),.node:nth-of-type(3){top:15%!important}.node:nth-of-type(4),.node:nth-of-type(5){top:85%!important}.core{width:132px}.sources{padding:0 14px}.sources,.sources button{font-size:12px}.ask{margin:15px 14px 16px;padding-top:14px}.quick{gap:5px}.quick button{padding:6px 9px;font-size:12px}.askform{padding-left:10px;gap:6px}.choices{display:block}.decision,.paper{padding:20px 16px}.canvas,.decision{border-radius:16px}.twocol{grid-template-columns:1fr}.content,.dhead{padding:17px}.pair>small{width:64px}.node{justify-content:center}.topright{gap:5px}.demo{font-size:12px}nav .i{width:16px}.paper h1{font-size:21px}.quick button:last-child{flex-shrink:0}}
+@media(max-width:375px){.node .symbol,nav .i{display:none}.sources .i{display:none}.quick button{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mobile-jump{display:none}.topic,h1,.record h3{overflow-wrap:anywhere}h1{text-wrap:balance}
+@media(min-width:991px) and (max-height:830px){
+header{height:62px}.toolbar{min-height:62px}.mapbox{min-height:285px}.graph{height:clamp(285px,37vh,315px)}.intro{padding-top:22px}.lead{margin-top:10px}.ask{margin-top:12px;margin-bottom:18px;padding-top:12px}.decision{gap:14px;padding:22px}.choice{padding:12px}.quick{margin-bottom:10px}main{padding-bottom:16px}
+}
+@media(max-width:990px){.mobile-jump{display:inline-flex;margin:0 auto 16px}.toolbar>.row{flex:1;min-width:0}.toolbar .topic{max-width:100%}.decision{scroll-margin-top:12px}.sources{gap:3px}.askform input{font-size:16px}.askform input::placeholder{font-size:13px}}
+@media(max-width:740px){.graphbg{transform:scaleY(1.16)}.graph{overflow:hidden}.intro h1{font-size:22px}.graph{height:320px}.ask{margin-bottom:13px}}
+</style>
+<style>
+#nav{gap:clamp(12px,2.3vw,42px)}.dhead{z-index:4}.wide{width:min(730px,95vw)}.home{padding-top:28px}.hero{border-radius:24px;position:relative;overflow:hidden;background:linear-gradient(115deg,#fff 18%,#f2f8ff 52%,#d8e8ff);border:1px solid #dce6f6;padding:32px clamp(25px,3vw,50px);isolation:isolate}.hero h1{margin:6px 0 20px;font-size:clamp(26px,2.4vw,38px)}.hero .askform{max-width:min(70%,790px);box-shadow:var(--shadow)}.hero .quick{margin:12px 0 0}.hero .quick button{background:#ffffffa6;border:1px solid #dfe8f8}
+.sky{position:absolute;z-index:-1;right:0;top:0;width:35%;height:100%;background:radial-gradient(#8bb5f677 1px,transparent 1px) center/17px 17px;mask-image:linear-gradient(90deg,transparent,#000 32%)}.sky>svg:first-child{height:100%;width:100%}.sky .orb{width:34%;left:33%;z-index:1}.sky .i{color:white;position:absolute;width:12%;height:30%;left:44%;top:35%;z-index:2;filter:drop-shadow(0 2px 6px #1855bf)}
+.home .layout{margin-top:22px;grid-template-columns:1.68fr 1fr}.sheet{background:white;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);padding:24px 29px;min-width:0}.sheet h2{font-size:19px}.item{display:flex;gap:17px;padding:22px 0;text-align:left;align-items:flex-start;width:100%;border-bottom:1px solid #e8edf6;justify-content:flex-start}.item:last-child{border-bottom:0;padding-bottom:4px}.item .grow,.linebtn .grow{min-width:0;overflow-wrap:anywhere}.item .symbol{width:46px;height:46px;border-radius:15px}.item strong{font-size:17px;line-height:1.4}.item .i:last-child:not(.symbol .i){align-self:center}.item small{display:block;line-height:1.7}.item .copy{display:block;margin:6px 0}.item .pill{flex-shrink:0}.timeline{margin-top:18px}.timeline button{width:100%;align-items:start;justify-content:flex-start;text-align:left;position:relative;padding:0 0 21px 24px;display:block;overflow-wrap:anywhere}.timeline button:before{content:'';position:absolute;top:7px;left:2px;width:8px;height:8px;border-radius:100%;background:#5286ee;box-shadow:0 0 0 4px #edf4ff}.timeline button:after{content:'';position:absolute;top:21px;left:5px;bottom:-1px;width:1px;background:var(--line)}.timeline button:last-child:after{display:none}.timeline small{display:block}.timeline b{display:block;margin:4px 0}.timeline .copy{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rail{display:flex;align-items:center;gap:10px;padding:5px 0 18px;flex-wrap:wrap}.rail button{font-size:14px;color:var(--soft);border-radius:9px;padding:6px 12px;background:#ffffff90}.rail .now{color:#164fc9;background:#e0ebff;font-weight:600}.rail .i{width:15px;color:#7892ba}.rail b{font-size:12px;font-weight:600}
+.panel{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;min-width:0}.panel.checked{background:#f5f9ff;border-color:#8cb5ff}.stack{display:grid;gap:12px}.subhead{display:flex;gap:10px;align-items:center;color:var(--blue);font-weight:600;font-size:14px}
+.tick{display:flex!important;flex-direction:row;align-items:center;gap:10px!important;cursor:pointer}.tick input{width:18px;height:18px;accent-color:var(--blue);flex:none}.tick b{font-size:16px}.tick small{margin-left:auto}.pill{max-width:100%}.content{overflow-wrap:anywhere}.content label{min-width:0}.content select{min-width:0}.content .pair,.copy,.topic,.decision p,.paper h3,.content .msg{overflow-wrap:anywhere}.content .pair>span,.notes{white-space:pre-line}.content .callout{overflow-wrap:anywhere}.content .spread{flex-wrap:wrap}.warn{background:#fff5e5;color:#935212}.content .muted{font-size:14px}.decision .row{flex-wrap:wrap}.decision .choice .row{flex-wrap:nowrap}.decision .record{padding:10px 0}.decision .footer .text{margin-top:8px}.choice{overflow-wrap:anywhere}.copy.notes{max-height:175px;overflow:auto}.bubble{min-width:0}.askform input{width:20px}.sources{flex-wrap:wrap}.dialogbtns{display:flex;flex-wrap:wrap;gap:10px}.dialogbtns>*{flex:1}.back{font-size:13px;color:var(--soft)}.back:before{content:'‹';font-size:20px}.hovernote{margin:20px auto 0;text-align:center;color:var(--soft);font-size:13px}.tabline{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.bar{width:100%;border-radius:10px;height:6px;background:#edf2fb;overflow:hidden}.bar div{height:100%;background:#3674ed}.graph .node small{white-space:normal}.ask .quick{align-items:center}.tasktitle{display:block;overflow-wrap:anywhere}.decision .callout,.lead>div{overflow-wrap:anywhere;min-width:0}.panel .field{background:#fff}.evidence{border-left:3px solid #82a7ea;padding-left:14px}.toolbar>.row{min-width:0}.toolbar>.outline{flex-shrink:0}.toolbar .topic{overflow-wrap:anywhere}
+@media(max-width:1100px){.sheet{padding:22px}.item{gap:11px}.item strong{font-size:16px}.item .symbol{width:37px;height:37px}.hero .askform{max-width:78%}.hero .quick{max-width:72%}}
+@media(max-width:990px){.home .layout{grid-template-columns:1fr}nav .i{display:none}.topright{gap:3px}.hero .askform{max-width:100%}.sky{top:-14%;right:-4%;width:36%;opacity:.9}.item .copy{font-size:14px}.toolbar{gap:8px}.hero .quick{max-width:none}}
+@media(max-width:740px){#nav{gap:4px}.home{padding-top:16px}.sky{display:none}.hero{padding:20px 15px;border-radius:18px}.hero h1{font-size:23px;margin:6px 0 15px}.hero .primary{font-size:13px;padding:9px 12px}.hero .quick{gap:6px}.hero .quick button{font-size:12px;padding:5px 8px}.sheet{padding:18px 15px}.sheet h2{font-size:17px}.item{padding:16px 0}.item strong{font-size:15px}.item .spread{gap:7px;align-items:flex-start}.item .copy{font-size:13px}.item .symbol{display:none}.item small{font-size:12px}.rail{gap:5px;padding:2px 0 12px}.rail button{font-size:12px;padding:6px}.rail .i{width:11px}.rail b{display:none}.toolbar .topic{max-width:100%}.toolbar>.row{flex:1}.panel{padding:12px}.content{padding:16px;gap:14px}.decision .row{gap:5px}.content .dialogbtns button{min-width:105px}.timeline .copy{font-size:13px}.hero .subhead{font-size:13px}.dhead{padding:12px 16px}.dhead h2{font-size:18px}.home .layout{margin-top:14px}.dialogbtns{gap:6px}.hero .askform{gap:6px}.toolbar .divider{display:none}.decision .choice .row{gap:7px}.decision .choice .row b{font-size:14px}}
+@media(max-width:390px){.rail>.i{display:none}.hero .askform>.i{display:none}.rail{justify-content:space-between}.rail button{padding:5px}.content .pair{gap:8px}.brand{font-size:16px}#nav button{font-size:13px}}
+.content>.primary:last-child{position:sticky;bottom:0;box-shadow:0 4px 12px #1a55dc35,0 10px 0 10px white}.content summary{cursor:pointer;color:var(--blue);font-size:14px}textarea.field{line-height:1.55}
+@media(min-width:991px) and (max-height:899px){.hero{padding-top:24px;padding-bottom:24px}.home{padding-top:18px}.sheet{padding:19px 23px}.item{padding:15px 0}.item:last-child{padding-bottom:0}.timeline button{padding-bottom:13px}.toolbar{min-height:59px}.rail{padding:0 0 10px}.decision{gap:12px}.hero h1{margin-bottom:14px}.mapbox{min-height:284px}.graph{height:35vh}.intro{padding-top:20px}.ask{margin:12px 24px 18px;padding-top:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22bcfb"/><stop offset=".65" stop-color="#225af1"/><stop offset="1" stop-color="#603ff5"/></linearGradient></defs><g fill="none" stroke="url(#logo)" stroke-width="4.2"><ellipse cx="22" cy="22" rx="10.5" ry="19" transform="rotate(45 22 22)"/><ellipse cx="22" cy="22" rx="10.5" ry="19" transform="rotate(-45 22 22)"/></g><circle cx="22" cy="22" r="3.6" fill="#1f61eb"/></svg><b>鸿蒙 AI 大脑</b></div>
+<nav id="nav" aria-label="主导航"></nav>
+<div class="row topright"><span class="demo">演示数据</span><button class="iconbtn" id="reset" data-act="reset" title="重置演示" aria-label="重置演示"></button><span class="avatar">CEO</span></div>
+</header>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const paths={
+ grid:'M3 4h7v7H3z M14 4h7v5h-7z M3 15h7v5H3z M14 13h7v7h-7z',
+ tasks:'M9 5h11v16H4V5h3 M9 3h6v4H9z M8 14l3 3 5-6',
+ history:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2',
+ reset:'M4 4v6h6 M4 10a8.5 8.5 0 1 1 1 7',
+ down:'M6 9l6 6 6-6',right:'M9 6l6 6-6 6',add:'M12 5v14M5 12h14',x:'M6 6l12 12M6 18L18 6',
+ ai:'M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3Z M19 2v6 M16 5h6',
+ laptop:'M4 17V5h16v12M2 17h20l-2 3H4z',people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4q6 3 0 6M18 15q4 1 4 6',
+ box:'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+ chart:'M4 3v17h17M8 15l4-5 3 3 6-8M16 5h5v5',coin:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 7l4 5 4-5M8 12h8M8 15h8M12 12v6',
+ file:'M5 3h9l5 5v13H5z M14 3v6h5M9 13h6M9 17h5',arrow:'M4 12h16M14 6l6 6-6 6',up:'M12 20V4M5 11l7-7 7 7',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',
+ flag:'M5 22V4c5-5 9 4 15 0v10c-6 4-10-5-15 0',
+ compare:'M9 4H4v16h5zM15 4h5v16h-5z',check:'M4 12l5 5L20 6',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5 M12 7v.5',
+ target:'M22 12a10 10 0 1 1-10-10 M17 12a5 5 0 1 1-5-5 M12 12l9-9 M17 3v4h4'
+};
+const I=k=>'<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+const E=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const btn=(act,label,cls='text')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+label+'</button>';
+const pill=(t,c='')=>'<span class="pill '+c+'">'+t+'</span>';
+const pair=(a,b)=>'<div class="pair"><small>'+a+'</small><span>'+E(b)+'</span></div>';
+const icon=(k,a,b)=>'<span class="symbol" style="--fg:'+a+';--bg:'+b+'">'+I(k)+'</span>';
+const row=(a,b)=>'<div class="spread">'+a+b+'</div>';
+const block=(a,b)=>'<div><h3>'+a+'</h3><p class="copy">'+b+'</p></div>';
+const base={
+ name:'鸿蒙 PC 增长规划',title:'鸿蒙 PC 下一阶段，增长机会在哪里？',goal:'验证企业客户是否愿意为鸿蒙 PC 配套 AI 服务付费',
+ facts:[
+ ['people','渠道客户','12 家企业可触达','渠道客户跟进表','渠道团队','12 月 12 日','现有渠道可联系 12 家企业，其中 8 家表达了对 AI 办公的兴趣。尚未核实采购权限和预算。','优先访问有明确业务场景的客户，确认谁能决定采购。'],
+ ['box','AI 工作空间','3 项能力可演示','产品能力清单','产品团队','12 月 11 日','知识检索、会议摘要和任务拆解已有内部演示。客户环境部署和终端适配尚未验收。','可在访谈时演示，暂不能对外承诺上线日期。'],
+ ['chart','交付资源','可用 6 人日','本轮项目排期','交付团队','12 月 14 日','本轮可调配 6 人日。客户访谈预计 5 人日，试用准备预计 15 人日，差额需要另行协调。','先做访谈无需挤占其他项目。本轮启动试用还缺 9 人日。'],
+ ['coin','付费意愿','尚缺采购证据','商机阶段记录','销售团队','12 月 13 日','尚无客户提供经确认的预算、采购排期或付费试用意向。使用兴趣不足以支持收入预测。','建议记录预算范围、采购角色、采购流程和下一步承诺。']],
+ ask:'下一步，先把资源投在哪里？',why:'当前只有 6 人日可用。建议先验证付费意愿，再决定是否投入产品试用。',
+ plans:[
+ ['开展客户访谈','访谈 5 家企业，核实预算和采购决策人。','5 个工作日','5 人日','渠道负责人','提交 5 家客户的访谈纪要，逐家标明采购角色、预算与付费意向，未知项单列。','客户需求与购买条件','访谈结果可能与真实购买行为有偏差。'],
+ ['启动产品试用','邀请 2 家企业试用，评估 AI 办公价值。','10 个工作日','15 人日','产品负责人','提交 2 家企业的试用反馈、使用频次和采购意向，列明试用环境与授权范围。','产品可用性与使用频次','需额外协调 9 人日，并先取得试用授权。']],
+ chats:[]};
+const tones=[['#2268e7','#eaf2ff'],['#7354dc','#f1edff'],['#00877d','#e3f8f3'],['#bb6a0e','#fff3dd']];
+const when=()=>new Date().toLocaleString('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const due=n=>{let d=new Date();while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function orb(){
+ let lines='';
+ for(let j=0;j<32;j++){
+ let p=j*1.6;
+ lines+='<path d="M-10 '+(105+p)+' Q55 '+(43+p*2.1)+' 107 '+(103+p*.65)+' T212 '+(80+p*1.6)+'" fill="none" stroke="#fff" stroke-width=".8" opacity="'+(.1+j/170)+'"/>'}
+ return `<svg viewBox="0 0 200 200" class="orb" aria-hidden="true"><defs>
+ <radialGradient id="sea" cx=".4" cy=".28" r=".78"><stop stop-color="#58c9ff"/><stop offset=".44" stop-color="#207bff"/><stop offset=".76" stop-color="#2151ef"/><stop offset=".93" stop-color="#6183ff"/><stop offset="1" stop-color="#beeaff"/></radialGradient>
+ <linearGradient id="rim" x2=".5" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="#b6ebff"/><stop offset="1" stop-color="#85bbff"/></linearGradient><clipPath id="clip"><circle cx="100" cy="100" r="94"/></clipPath></defs>
+ <circle cx="100" cy="100" r="98" fill="url(#rim)" stroke="#a9d9ff"/><circle cx="100" cy="100" r="94" fill="url(#sea)"/><g clip-path="url(#clip)">${lines}</g>
+ <path d="M28 63Q82 -10 161 48Q103 16 28 63" fill="#fff" opacity=".45"/></svg>`
+}
+function graph(t){
+ let coords=[[21,25],[79,25],[21,75],[79,75]];
+ let rings=[118,145,176].map((r,i)=>'<circle cx="0" cy="0" r="'+r+'" stroke="#bed8ff" fill="none" '+(i==1?'stroke-dasharray="3 5"':'')+'/>').join('');
+ return `<div class="mapbox"><div class="graph">
+ <svg class="graphbg" aria-hidden="true" viewBox="0 0 860 360" preserveAspectRatio="none"><defs><radialGradient id="haze"><stop stop-color="#cbe5ff"/><stop offset="1" stop-color="#e9f5ff" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="430" cy="180" rx="400" ry="178" fill="url(#haze)"/>
+ <g transform="translate(430 180)" opacity=".75">${rings}<ellipse rx="266" ry="121" fill="none" stroke="#c7e0ff" transform="rotate(-15)"/><ellipse rx="266" ry="121" fill="none" stroke="#c7e0ff" transform="rotate(15)"/></g>
+ ${coords.map(([x,y],i)=>`<g transform="translate(430 180) scale(${x<50?-1:1} ${y<50?-1:1})"><path d="M52 12 C152 12 126 90 232 90" fill="none" stroke="${tones[i][0]}" opacity=".5" stroke-width="1.6" stroke-dasharray="${i==3?'5 5':'none'}"/><circle cx="139" cy="51" r="5" stroke="white" stroke-width="2" fill="${tones[i][0]}"/></g>`).join('')}</svg>
+ ${btn('goal',orb()+I('laptop')+'<b>'+(t.kind==='pc'?'鸿蒙 PC':'经营目标')+'</b><span>'+(t.kind==='pc'?'增长机会':'查看规划')+'</span>','core')}
+ ${t.facts.map((f,i)=>`<button class="node" style="left:${coords[i][0]}%;top:${coords[i][1]}%" data-act="fact:${i}">${icon(f[0],...tones[i])}<span><b>${f[1]}</b><small>${E(f[2])}</small></span>${I('right')}</button>`).join('')}
+ </div></div>`
+}
+function modal(title,body){
+ dlg.className='';dlg.innerHTML='<div class="dhead spread"><h2 id="dt">'+title+'</h2>'+btn('close',I('x')+'<span hidden>关闭</span>','iconbtn')+'</div>'+body;
+ dlg.querySelector('[data-act=close]').setAttribute('aria-label','关闭');
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+}
+const box=(title,body)=>modal(title,'<div class="content">'+body+'</div>');
+const form=(title,k,body,ok)=>modal(title,'<form class="content" data-form="'+k+'">'+body+'<button class="primary">'+ok+'</button></form>');
+const field=(label,k,v='',type='text',max=80)=>'<label>'+label+(type==='area'?'<textarea':'<input type="'+type+'"')+' name="'+k+'" class="field" required maxlength="'+max+'" '+(type==='area'?'>'+E(v)+'</textarea>':'value="'+E(v)+'">')+'</label>';
+
+const key='oh-ceo-studio-v2',now=()=>due(0),navNames=['今日经营','议题决策','行动跟踪','决策记录'];
+const labels=['目标澄清','项目与依据','方案决策','执行反馈','经营复盘'];
+const emptyFacts=()=>['目标基线','支撑项目','交付资源','结果证据'].map((n,i)=>[base.facts[i][0],n,'待补充',n+'材料','议题负责人','待更新','尚未提供材料','等待核实','missing']);
+const standard=[
+ ['核实目标与基线','核实经营指标、数据来源和当前差距。','5 个工作日','2 人日','业务负责人','提交基线、统计口径、数据来源和待确认项。','目标是否可衡量','缺少历史资料会影响比较。'],
+ ['开展小范围验证','安排小范围验证，收集可核查的结果。','10 个工作日','5 人日','项目负责人','提交试点记录、结果与目标差距及下一轮建议。','目标在现有条件下是否可行','先明确试点条件与样本范围。']
+];
+const directions={
+ '验证付费意愿':[base.goal,'至少 1 家企业提供经确认的采购预算和付费试用意向',base.plans],
+ '扩大设备出货':['扩大鸿蒙 PC 企业渠道出货','以客户签收或销售系统确认的新增出货为准',[
+ ['核实渠道订单','核对客户采购台数和交期，筛选可落地订单。','5 个工作日','4 人日','渠道负责人','提交意向单、需求台数、采购排期和签收凭证。','真实订单规模','意向台数不能计入出货。'],
+ ['跟进试点交付','核对样机试用、供货周期和签收条件。','10 个工作日','9 人日','交付负责人','提交试用验收记录和实际签收清单。','交付转化能力','需协调样机和客户资源。']]],
+ '提高软件服务收入':['提高鸿蒙 PC 配套软件服务收入','以财务确认的新增软件服务收入为准',[
+ ['核对续费机会','梳理存量客户续费节点及服务使用情况。','5 个工作日','5 人日','销售负责人','提交续费清单和对应财务记录。','续费贡献','意向续费不等于已确认收入。'],
+ ['验证增值服务报价','对比服务组合，收集客户对报价的反馈。','10 个工作日','8 人日','产品负责人','提交报价反馈和可核实的收入凭证。','增值服务接受度','演示报价不构成对外承诺。']]]
+};
+function topic(name,goal,kind='custom'){
+ return {kind,name,title:name,goal,metric:'',limit:6,priority:'正常',deadline:due(2),period:due(20),impact:'延迟验证可能影响下一轮资源安排。',facts:emptyFacts(),plans:structuredClone(standard),projects:[],chats:[],rounds:[],sel:0,step:0,round:1,objective:'待验证',tasks:[]}
+}
+function event(i,tag,title,detail){return {i,tag,title,detail,date:when()}}
+function fresh(){
+ let pc=Object.assign(topic(base.name,base.goal,'pc'),structuredClone(base),{step:2,focus:'验证付费意愿',metric:directions['验证付费意愿'][1],priority:'高',deadline:now(),impact:'错过本轮渠道访谈窗口，试用投资缺少依据。',projects:[{name:'企业渠道拓展',owner:'渠道负责人',effect:'连接 12 家渠道客户，核实需求和预算。'},{name:'AI 工作空间',owner:'产品负责人',effect:'提供 3 项能力演示，尚未完成客户环境验证。'}]});
+ pc.facts[2][8]='stale';
+ let device=Object.assign(topic('pd34 设备交付','确认候选版本能否按期交付','device'),{step:3,priority:'高',deadline:now(),metric:'最小回归集有真机证据，阻塞项清零后由负责人签字。',impact:'客户验收窗口可能顺延。',projects:[{name:'pd34 升版回归',owner:'质量负责人',effect:'验证候选固件交付条件'}]});
+ device.facts[1]=['box','回归验证','1 项阻塞','升版测试记录','质量负责人','今日','相机录像证据缺失。','暂不放行。'];
+ device.facts[3]=['coin','客户记录','无查看权限','客户验收附件','','','','','private'];
+ let eco=Object.assign(topic('生态伙伴联合试点','判断联合试点能否进入签约阶段','eco'),{step:4,deadline:due(1),metric:'至少 1 份明确范围与资源投入的双方确认函。',impact:'影响下月联合试点排期。',projects:[{name:'生态伙伴共建',owner:'生态负责人',effect:'验证合作模式'}]});
+ const tasks=[{title:'补齐相机回归证据',owner:'质量负责人',date:due(2),criteria:'提交 CAM-R01 真机录像和复测结论。',status:'阻塞',reason:'缺少测试机，需要协调一台样机。',reports:[],cost:2,project:device.projects[0].name},
+ {title:'核实合作意向',owner:'生态负责人',date:now(),criteria:'记录伙伴反馈、合作条件和缺口。',status:'待验收',reports:[{result:'两家伙伴有合作意向，尚未收到正式确认函。',source:'伙伴沟通纪要',proof:false,date:when()}],cost:2,project:eco.projects[0].name}];
+ device.tasks=[tasks[0]];eco.tasks=[tasks[1]];
+ return {topics:[pc,device,eco],cur:0,page:0,log:[event(1,'阻塞',tasks[0].title,tasks[0].reason),event(2,'待验收',tasks[1].title,tasks[1].reports[0].result),event(0,'新证据','渠道团队更新了客户清单','12 家企业中，8 家表达了对 AI 办公的兴趣。')]}
+}
+let S=fresh(),persist=true;
+try{S=JSON.parse(localStorage.getItem(key))||S}catch{}
+const T=()=>S.topics[S.cur],save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch{persist=false}};
+function log(tag,title,detail){S.log.unshift(event(S.cur,tag,title,detail))}
+const latest=a=>a.reports.at(-1),active=a=>!['已验收','已取消'].includes(a.status);
+const blocked=t=>t.tasks.find(a=>a.status==='阻塞'),waiting=t=>t.tasks.find(a=>a.status==='待验收');
+const late=t=>t.tasks.some(a=>active(a)&&a.date<now());
+const status=t=>t.end?'已归档':t.hold?'已暂缓':blocked(t)?'待协调':waiting(t)?'待验收':t.step===4?'待复盘':t.step===3?(late(t)?'已超期':'执行中'):['待澄清','待核实','待决策'][t.step];
+const note=t=>t.end?t.end:t.hold?t.hold:blocked(t)?.reason||latest(waiting(t)||{reports:[]})?.result||t.previous||t.impact;
+const amount=t=>t.plans.map(p=>parseInt(p[3])||0);
+const score=t=>t.tasks.filter(a=>a.status==='已验收').length;
+const pcMode=t=>t.kind==='pc'&&t.focus==='验证付费意愿';
+const buttons=(...args)=>'<div class="dialogbtns">'+args.join('')+'</div>';
+const panel=inner=>'<div class="panel">'+inner+'</div>';
+const call=(s,w=false)=>'<div class="callout '+(w?'warn':'')+'">'+s+'</div>';
+const group=x=>'<div class="stack">'+x+'</div>';
+const small=x=>'<small>'+x+'</small>';
+const select=(title,k,opts,current)=>'<label>'+title+'<select class="field" name="'+k+'">'+opts.map(x=>'<option '+(x===current?'selected':'')+'>'+E(x)+'</option>').join('')+'</select></label>';
+const line=(k,title,sub,tag)=>btn(k,'<span class="grow"><b class="tasktitle">'+E(title)+'</b><small>'+E(sub)+'</small></span>'+(tag?pill(E(tag),'info'):'')+I('right'),'linebtn');
+const stamp=t=>t.deadline===now()?'今日':t.deadline<now()?'已到期':t.deadline.slice(5);
+function ask(home=false){return '<form class="askform" data-form="'+(home?'intent':'ask')+'">'+I('ai')+'<input required aria-label="输入经营问题" name="q" maxlength="240" autocomplete="off" placeholder="'+(home?'提出目标，或问我上次决策的进展…':'追问依据、资源或下一步…')+'">'+(home?'<button class="primary">开始 '+I('arrow')+'</button>':'<button class="send" aria-label="发送">'+I('up')+'</button>')+'</form>'}
+function quick(t){let list=t.tasks.length?['谁在负责？','上次决策有什么进展？','下一步怎么做？']:pcMode(t)&&t.step===2?['先访谈，试用暂缓','资源够用吗？','比较方案']:['依据是什么？','资源够用吗？','比较两个方案'];return '<div class="quick">'+list.map(v=>btn('query',v,'')).join('')+btn('chat','对话记录','')+'</div>'}
+function timeline(logs){return '<div class="timeline">'+logs.map(e=>btn('event:'+S.log.indexOf(e),'<small>'+E(e.date)+' · '+E(S.topics[e.i].name)+'</small><b>'+E(e.title)+'</b><span class="copy">'+E(e.detail)+'</span>','')).join('')+'</div>'}
+function home(){
+ const list=S.topics.map((t,i)=>({t,i})).filter(({t})=>!t.end).sort((a,b)=>rank(a.t)-rank(b.t)||a.t.deadline.localeCompare(b.t.deadline));
+ function rank(t){return t.hold?5:t.step===3&&!blocked(t)&&!late(t)?4:t.priority==='高'?0:t.priority==='正常'?1:2}
+ let count=list.filter(x=>rank(x.t)<4).length;
+ return `<div class="home"><div class="hero">
+ <div class="sky"><svg viewBox="-240 -130 480 260" aria-hidden="true"><g fill="none" stroke="#6599f7" opacity=".45"><circle r="114"/><circle r="143" stroke-dasharray="4 6"/><ellipse rx="227" ry="73" transform="rotate(-22)"/><ellipse rx="227" ry="73" transform="rotate(22)"/></g><g fill="#568fff" stroke="white" stroke-width="3"><circle cx="-144" cy="0" r="9"/><circle cx="144" cy="0" r="7"/><circle cx="85" cy="-76" r="7"/><circle cx="-85" cy="76" r="6"/></g></svg>${orb()}${I('ai')}</div>
+ <div class="subhead">${I('ai')} CEO 智能工作台　${now().replaceAll('-',' / ')}</div>
+ <h1>今天需要我决定什么？</h1>${ask(true)}
+ <div class="quick">${btn('start','规划鸿蒙 PC 增长','')}${btn('risks','哪些项目受阻？','')}${btn('nav:3','上次决策有何进展？','')}</div></div>
+ <div class="layout"><section class="sheet">${row('<h2>经营议题　'+small(count+' 项待处理')+'</h2>',btn('new',I('add')+'新建议题','light'))}
+ ${list.map(({t,i})=>btn('go:'+i,icon(['laptop','box','people'][i]||'target',...tones[i%4])+'<span class="grow"><span class="spread"><strong>'+E(t.name)+'</strong>'+pill(status(t),rank(t)>2?'info':'')+'</span><span class="copy">'+E(t.goal)+'</span><small>'+E(t.hold?'恢复条件':t.step<3?stamp(t)+'决策':t.step===4?'最新反馈':status(t))+' · '+E(note(t))+'</small></span>'+I('right'),'item')).join('')||'<p class="record">暂无待处理议题，可以从新目标开始。</p>'}
+ ${S.topics.some(t=>t.end)?btn('switch','查看已归档议题'):''}</section>
+ <section class="sheet">${row('<h2>决策后的新进展</h2>',btn('nav:3','全部记录'+I('right')))}${timeline(S.log.slice(0,3))}${btn('guide',I('info')+'如何体验完整流程','light full')}</section></div></div>`
+}
+function summary(t){
+ if(t.end)return E(t.end);
+ if(t.hold)return '已暂缓。'+E(t.hold);
+ if(t.tasks.length)return '已验收 <strong>'+score(t)+' / '+t.tasks.length+' 项行动</strong>。'+E(blocked(t)?.reason||waiting(t)?.title&&'有新成果待验收。'||'')+'经营目标仍需独立复核。';
+ if(t.step===0)return '先确认本轮要解决的经营问题、衡量标准和资源约束。';
+ if(t.previous)return '上轮复盘 · '+E(t.previous);
+ return pcMode(t)&&!t.facts[0][9]&&!t.facts[3][9]?'<strong>8 家企业</strong>对 AI 办公感兴趣，采购预算尚未确认。建议先验证客户的<strong>付费意愿</strong>。':'已关联 '+t.projects.length+' 个项目。'+E(t.metric||'需补充判断标准')+'，未核实资料不作为已知事实。'
+}
+function suggest(t){
+ let gap=amount(t)[t.sel]-t.limit;
+ return '本轮可用 '+t.limit+' 人日。'+(gap>0?'当前方案还缺 '+gap+' 人日，需要协调资源或调整范围。':pcMode(t)&&!t.sel?'先核实预算和采购意向，再决定是否启动试用。':'当前方案预计剩余 '+(-gap)+' 人日。')
+}
+function stage(t){
+ let body='';
+ if(t.end)body=block('本轮已结束',E(t.end))+btn('topiclog','查看历次复盘与成果','light full')+btn('restart','重新规划','primary full');
+ else if(t.hold)body=block('暂缓原因与恢复条件',E(t.hold))+btn('resume','恢复讨论','primary full');
+ else if(t.step===0)body=block('确认经营目标',E(t.goal))+btn('clarify','明确目标与资源','primary full');
+ else if(t.step===1)body=block('梳理支撑项目',E(t.goal))+projectLinks(t)+btn('projects','关联项目与查看证据','primary full')+btn('generate','形成行动方案','outline full');
+ else if(t.step===2)body=`<div><p class="question">本轮资源优先投在哪里？</p><p class="copy">${suggest(t)}</p></div>
+ <div><div class="choices">${t.plans.map((p,i)=>`<button aria-pressed="${t.sel===i}" class="choice ${t.sel===i?'selected':''}" data-act="plan:${i}"><span class="row"><b>${E(p[0])}</b>${!i&&amount(t)[0]<=t.limit?pill('推荐','info'):''}<span class="radio"></span></span><span class="copy">${E(p[1])}</span><span class="stat">${I('clock')}${E(p[2])}<i></i>${I('people')}${E(p[3])}</span></button>`).join('')}</div>
+ ${row(btn('compare',I('compare')+'对比方案'),btn('hold','暂缓决策'))}</div>
+ <div class="footer">${btn('preview','预览行动计划'+I('arrow'),'primary full')}<p class="hint">可修改任务或仅批准部分行动</p></div>`;
+ else body=block('第 '+t.round+' 轮行动',E(t.goal))+'<div class="bar"><div style="width:'+score(t)/t.tasks.length*100+'%"></div></div>'+group(taskLinks(t))+
+ (t.step===4?btn('review','复盘与下一步','primary full'):btn('work','进入负责人待办','primary full'))+btn('topiclog','回看决策与证据');
+ return '<aside class="decision">'+row('<h2>'+I('flag')+(t.end?'经营结论':t.step>2?'执行进展':'决策建议')+'</h2>',pill(status(t),t.end?'good':''))+'<div class="rule"></div>'+body+'</aside>'
+}
+function render(){
+ $('#nav').innerHTML=navNames.map((s,i)=>btn('nav:'+i,I(['grid','target','tasks','history'][i])+s,i===S.page?'active':'')).join('');
+ let t=T(),toolbar='<div class="spread toolbar"><div class="row"><span class="small">经营议题</span><span class="divider">/</span>'+btn('switch',E(t.name)+I('down'),'topic')+'</div>'+btn('new',I('add')+'新建议题','outline')+'</div>';
+ app.innerHTML=S.page===0?home():S.page!==1?records():toolbar+`<div class="rail">${labels.map((n,i)=>btn('step:'+i,'<b>0'+(i+1)+'</b>'+n,t.step===i?'now':'')).join(I('right'))}</div>
+ <div class="layout"><section class="canvas"><div class="intro"><h1>${E(t.title)}</h1><div class="lead">${I('ai')}<div>${summary(t)}</div></div></div>${graph(t)}
+ <div class="spread sources">${btn('projects',I('box')+t.projects.length+' 个项目','')}${btn('sources',I('file')+'经营依据','')}${btn('goal',I('target')+'经营目标')}</div>
+ <div class="ask">${quick(t)}${ask()}</div>${btn('jump','查看'+status(t)+'事项'+I('down'),'light mobile-jump')}</section>${stage(t)}</div>`;
+ app.innerHTML+='<div class="hovernote">'+(persist?'本地模拟 · 仅使用演示资料，不会真实派单或对外发送':'存储不可用，关闭页面后演示将重置')+'　'+btn('guide','体验指引')+'</div>';
+}
+function records(){
+ let s=S.page===2;
+ return '<div class="home"><section class="paper"><div class="spread"><h1>'+navNames[S.page]+'</h1>'+btn('switch','全部议题'+I('down'))+'</div>'+
+ (s?S.topics.map((t,i)=>t.tasks.length?'<div class="record">'+row(btn('go:'+i,E(t.name)),pill(status(t)))+taskLinks(t,i)+(t.step===4?btn('review:'+i,'进入经营复盘','light'):'')+'</div>':'').join('')||'暂无进行中的任务，已结束轮次可在决策记录中查阅。':timeline(S.log))+'</section></div>'
+}
+function projectLinks(t){return t.projects.map((p,i)=>line('project:'+i,p.name,p.owner+' · '+p.effect)).join('')||small('暂未关联项目。可以先建一个专项收集材料。')}
+function taskLinks(t,i=S.cur){return t.tasks.map((a,j)=>line('task:'+i+':'+j,a.title,a.owner+' · '+a.date+' 前',a.status+(active(a)&&a.date<now()?' · 超期':''))).join('')}
+
+function done(scroll=false){dlg.close();save();render();if(scroll)window.scrollTo(0,0)}
+function go(i){S.cur=i;S.page=1;done(true)}
+function back(k='goal'){return btn(k,'返回','back')}
+function alertBox(text,k){box('下一步',call(E(text),true)+btn(k,'继续','primary'))}
+function check(t){if(t.end||t.tasks.length){box('本轮已确认',call('请在复盘后开启新一轮规划，历史决策将保留。')+btn('topiclog','查看记录'));return false}if(t.hold){box('议题已暂缓',call(E(t.hold))+btn('resume','恢复讨论','primary'));return false}return true}
+function chooseNew(q=''){
+ form('提出经营目标','new',field('用一句话描述目标或要解决的问题','q',q,'area',240)+call('可以从目标出发，也可以先提出一个尚无项目支撑的经营问题。')+btn('start','使用鸿蒙 PC 增长场景','light'),'梳理目标与约束')
+}
+function start(q){
+ let t=topic(q.slice(0,22),q);
+ if(/鸿蒙\s*pc/i.test(q)){t=structuredClone(fresh().topics[0]);t.step=0;t.title=t.goal=q;t.name=q.slice(0,22);t.metric='';t.focus='自定义目标'}
+ S.topics.push(t);S.cur=S.topics.length-1;S.page=1;log('发起','提出经营议题',q);done(true);clarify(t)
+}
+function clarify(t){
+ if(!check(t))return;
+ form('明确本轮经营目标','clarify',call('您的经营意图 · '+E(t.title))+
+ (t.kind==='pc'?select('这一轮最想验证什么？','focus',[...Object.keys(directions),'自定义目标'],t.focus):'')+
+ field('议题名称','name',t.name,'text',35)+field('预期经营结果','goal',t.goal,'area',240)+field('怎样才算目标达成？','metric',t.metric,'text',220)+
+ '<div class="twocol">'+select('优先级','priority',['高','正常','低'],t.priority)+field('可用人日','limit',t.limit,'number')+field('最晚决策日期','deadline',t.deadline,'date')+field('复盘日期','period',t.period,'date')+'</div>'+field('延迟决策的影响','impact',t.impact,'text',160)+small('修改目标后需要重新确认项目与方案。'),'确认目标，梳理项目');
+ dlg.className='wide';let f=dlg.querySelector('form');f.elements.limit.min=0;f.elements.limit.max=100000;
+ if(f.elements.namedItem("focus")?.tagName==='SELECT')f.elements.namedItem("focus").onchange=e=>{let v=directions[e.target.value];f.elements.goal.value=v?v[0]:t.title;f.elements.metric.value=v?v[1]:''}
+}
+function projects(t){
+ box('项目与依据',block(E(t.goal),E(t.metric))+group(projectLinks(t))+(t.step<3?btn('addproject',I('add')+'关联或新建项目','outline'):'')+
+ btn('sources','检查经营依据'+I('right'),'light')+(t.step<3?btn(t.step?'generate':'clarify',t.step?'生成方案并比较':'先确认目标','primary'):btn('work','查看项目任务','primary')))
+}
+function generate(t){
+ if(!check(t))return;
+ if(!t.metric)return clarify(t);
+ if(!t.projects.length)return alertBox('请先关联项目。没有现有项目时，可建立一个专项收集证据。','addproject');
+ if(t.facts.some(f=>f[8])){
+ box('有资料尚未核实',call('以下资料不会作为已核实事实。可先补资料，或仅以已确认信息拟订探索方案。',true)+t.facts.map((f,i)=>f[8]?line('fact:'+i,f[1],f[2]):'').join('')+btn('build','保留缺口，形成草案','primary'));return}
+ act('build')
+}
+function sources(t){
+ box('经营依据',small('点击查阅来源和适用范围。无权查看的内容不参与分析。')+group(t.facts.map((f,i)=>line('fact:'+i,f[1],f[2]+' · '+f[5],({missing:'缺资料',stale:'待更新',private:'无权限'})[f[8]]||'可核对')).join(''))+btn('projects','返回项目与依据','light'))
+}
+function fact(t,n){
+ let f=t.facts[n];
+ box('证据详情',back('sources')+row('<h3>'+f[1]+'</h3>',pill(E(f[2]),'info'))+(f[8]==='private'?call('此附件仅向客户项目组开放。可以请求负责人提供脱敏摘要。',true)+btn('request:'+n,'模拟请求脱敏摘要','primary'):
+ (f[8]?call(f[8]==='missing'?'尚无资料支持，结论待验证。':'排期已过期。请更新资料，当前人日仅按规划假设处理。',true):'')+
+ block(E(f[3]),E(f[4])+' · '+E(f[5]))+block('记录摘要',E(f[6]))+block('对决策的影响',E(f[7]))+btn('editfact:'+n,'补充或更新资料','light')))
+}
+function compare(t){
+ box('方案对比',block(E(t.goal),suggest(t))+t.plans.map((p,i)=>panel(row('<h3>'+E(p[0])+'</h3>',pill(amount(t)[i]>t.limit?'超出 '+(amount(t)[i]-t.limit)+' 人日':'资源可覆盖',amount(t)[i]>t.limit?'':'good'))+pair('能验证',p[6])+pair('投入',p[2]+' · '+p[3])+pair('风险',p[7])+(t.step===2?btn('select:'+i,'优先选这个方案',t.sel===i?'primary':'light'):''))).join('')+(t.step===2?btn('preview','自定义批准范围','outline'):''));dlg.className='wide'
+}
+function draft(t){
+ if(!t.draft)t.draft=t.plans.map((p,i)=>({yes:i===t.sel,title:p[0],owner:p[4],criteria:p[5],date:due(parseInt(p[2])),cost:parseInt(p[3]),project:t.projects[Math.min(i,t.projects.length-1)].name}));
+ return t.draft
+}
+function preview(t){
+ if(!check(t))return;
+ if(t.step<2)return generate(t);
+ form('编制行动计划','preview',block(E(t.name),E(t.goal))+
+ draft(t).map((a,i)=>'<section class="panel"><label class="tick"><input name="yes'+i+'" type="checkbox" '+(a.yes?'checked':'')+'><b>'+E(a.title)+'</b><small>'+a.cost+' 人日</small></label><div class="stack editor">'+
+ field('行动名称','title'+i,a.title)+select('支撑项目','project'+i,t.projects.map(p=>p.name),a.project)+'<div class="twocol">'+field('负责人','owner'+i,a.owner)+field('截止日期','date'+i,a.date,'date')+'</div>'+field('预计投入（人日）','cost'+i,a.cost,'number')+field('验收标准','criteria'+i,a.criteria,'area',400)+'</div></section>').join('')+'<div id="cost" class="callout"></div>'+small('取消勾选即暂缓该行动。草稿自动保存在本机。'),'预览决策影响');
+ dlg.className='wide';let f=dlg.querySelector('form');
+ function sync(){
+ let sum=0,count=0;
+ t.draft.forEach((a,i)=>{
+ let y=f.elements['yes'+i],section=y.closest('section');a.yes=y.checked;section.classList.toggle('checked',a.yes);section.querySelector('.editor').style.display=a.yes?'grid':'none';
+ for(let k of ['title','project','owner','date','cost','criteria']){
+ let input=f.elements[k+i];input.disabled=!a.yes;if(k==='cost'){input.min=1;input.max=100000}a[k]=input.value}
+ section.querySelector('small').textContent=a.cost+' 人日';
+ if(a.yes){sum+=+a.cost;count++}
+ });
+ $('#cost').textContent='拟批准 '+count+' 项 · '+sum+' / '+t.limit+' 人日'+(sum>t.limit?' · 需单独协调 '+(sum-t.limit)+' 人日':'');f.querySelector('button.primary').disabled=!count;save()
+ }
+ f.oninput=sync;sync()
+}
+function confirmPlan(t){
+ let list=t.draft.filter(a=>a.yes),sum=list.reduce((a,b)=>a+Number(b.cost),0),hold=t.draft.filter(a=>!a.yes);
+ let diff=sum-t.limit;
+ form('确认决策影响','approve',back('preview')+block(E(t.goal),'本轮将新建 '+list.length+' 项行动，合计 '+sum+' 人日。')+list.map(a=>panel('<h3>'+E(a.title)+'</h3>'+pair('项目',a.project)+pair('责任与期限',a.owner+' · '+a.date+' 前')+pair('验收标准',a.criteria))).join('')+(hold.length?call('暂缓，不生成任务 · '+hold.map(a=>E(a.title)).join('、')):'')+
+ (list.some(a=>a.date>t.period)?call('存在晚于复盘日的行动，届时应核对进度。',true):'')+
+ (diff>0?call('当前人力不足，需另行确认资源来源。不会自动增加预算。',true)+field('新增 '+diff+' 人日的安排依据','authorization')+'<label class="tick"><input required type="checkbox" name="agree">单独确认本轮模拟资源调整</label>':'')+small('仅在本地生成任务。试用、预算支出和对外发送均不会实际执行。'),'批准所选行动');dlg.className='wide'
+}
+function prepare(t,a){
+ const project=t.projects.find(p=>p.name===a.project);
+ const focus=pcMode(t)?(a.index?'联系有试用意愿的客户，明确授权和环境边界。':'从已确认的渠道名单抽取访谈对象，核对采购决策人。'):t.kind==='device'?'核对设备、固件版本和缺失的回归资料。':'核实项目范围及当前可引用的依据。';
+ const usable=t.facts.filter(f=>!f[8]).map(f=>f[3]);
+ return [focus,'对照“'+(project?.effect||t.goal)+'”整理材料。','交付前核对标准 · '+a.criteria,'依据来源为 '+(usable.join('、')||'待提供')+'。标注未验证项，交给 '+a.owner+' 复核。'].join('\\n')
+}
+function agentTask(t,a,n){
+ const role=t.kind==='device'?'质量工程':pcMode(t)?(a.index?'产品策划':'市场营销'):'项目管理';
+ form(role+' Agent · 模拟协作','agent:'+n,back('open:'+n)+block(E(a.title),E(t.goal))+pair('支撑项目',a.project)+pair('审核人',a.owner)+
+ call('清单由当前项目资料和验收标准生成。可修改后交给负责人执行，不会自动生成客户反馈或验收结论。')+
+ '<label>执行清单<textarea required name="checklist" class="field" style="min-height:190px" maxlength="1500">'+E(a.checklist||prepare(t,a))+'</textarea></label>','确认执行清单')
+}
+function task(t,i){
+ let a=t.tasks[i],r=latest(a);
+ let history=a.reports.map((r,j)=>panel(row('<b>第 '+(j+1)+' 次提交</b>',small(E(r.date)))+block(E(r.source),E(r.result))+small(r.proof?'已提交目标依据 · '+E(r.proof):'尚缺目标依据')+(r.comment?pair('验收意见',r.comment):''))).join('');
+ box('行动详情',row('<h3>'+E(a.title)+'</h3>',pill(a.status,'info'))+pair('支撑项目',a.project)+pair('负责人',a.owner)+pair('截止日期',a.date)+pair('验收标准',a.criteria)+(a.reason?call(E(a.reason),true):'')+(a.checklist?'<details><summary>已确认的执行清单</summary><p class="notes copy">'+E(a.checklist)+'</p></details>':'')+history+
+ (a.status==='阻塞'?btn('resolve:'+i,'协调资源并解除阻塞','primary'):a.status==='待验收'?buttons(btn('return:'+i,'退回补证','outline'),btn('accept:'+i,'验收成果','primary')):active(a)?group(btn('agent:'+i,I('ai')+(a.checklist?'调整 Agent 执行清单':'让专业 Agent 拆解任务'),'light')+btn('report:'+i,'以负责人身份提交反馈','primary')+buttons(btn('block:'+i,'上报阻塞','outline'),btn('assign:'+i,'调整安排','outline'))):call('本项成果已验收。经营目标将在复盘时单独判断。'))+btn(t.step===4?'review':'work',t.step===4?'复盘经营目标':'查看本轮全部行动'))
+}
+function updateStep(t){t.step=t.tasks.every(a=>!active(a))?4:3}
+function feedback(t,i){
+ let a=t.tasks[i],j=a.index,s=pcMode(t)?j?'完成 2 家企业试用，知识检索使用频次最高，尚无采购承诺。':'已访谈 5 家企业，3 家愿意试用，2 家观望，暂未确认采购预算。':t.kind==='device'?'已补充真机录像，等待质量负责人核对复测结论。':'已整理初步反馈，关键指标仍待核实。';
+ form('负责人提交反馈','report:'+i,back('open:'+i)+block(E(a.owner)+' · '+E(a.title),E(a.criteria))+
+ field('成果摘要','result',latest(a)?.result||s,'area',600)+field('证据名称','source',latest(a)?.source||(pcMode(t)?j?'试用记录':'客户访谈纪要':'项目验证记录'))+
+ '<label>可核实的目标依据（选填）<textarea name="proof" class="field" maxlength="350" placeholder="仅在已有证据支持经营结果时填写，缺少证据请留空。"></textarea></label>'+
+ btn('example','填入一份满足目标的模拟样例','light')+small('提交后由 CEO 验收。成果验收与经营目标达成分别记录。'),'提交反馈')
+}
+function review(t){
+ if(t.step!==4||t.end)return act('work');
+ let evidence=t.tasks.map(a=>latest(a)?.proof).filter(Boolean);
+ form('经营复盘 · 第 '+t.round+' 轮','review',block(E(t.goal),E(t.metric))+t.tasks.map((a,i)=>panel(row('<b>'+E(a.title)+'</b>',pill('已验收','good'))+block(E(latest(a).source),E(latest(a).result))+pair('目标依据',latest(a).proof||'尚缺可核实依据'))).join('')+
+ (evidence.length?call('已提交目标依据，请对照判定标准人工核实。'):call('即使所有任务已完成，仍缺少目标依据。可继续验证或停止投入。',true))+
+ select('下一轮决策','decision',['继续验证','调整方向',...(pcMode(t)?['转入产品试用']:[]),'停止投入',...(evidence.length?['确认达成并归档']:[])])+field('复盘判断与理由','note',evidence.length?'':'尚缺可核实的目标证据。','area',450)+'<div id="verify"></div>','保存复盘并执行选择');
+ let selectEl=dlg.querySelector('select');selectEl.onchange=()=>$('#verify').innerHTML=selectEl.value==='确认达成并归档'?'<label class="tick"><input required type="checkbox">已核实目标依据与本轮验收标准相符</label>':''
+}
+
+function talk(q){
+ let t=T(),res='',k='goal',link='查看目标';
+ if(t.step===2&&!t.hold&&(/一起|并行|同时|两项都/.test(q)||pcMode(t)&&/访谈|试用|客户需求/.test(q)&&/先做|先验证|先访谈|先试用|暂缓|只做|批准|只批|优先/.test(q))){
+ const both=/一起|并行|同时|两项都/.test(q),second=/先试用|先做.{0,5}试用|优先.{0,5}试用|只做.{0,5}试用|只批.{0,6}试用|暂缓.{0,5}访谈/.test(q);
+ const pick=both?[0,1]:[second?1:0];
+ res='拟执行“'+pick.map(i=>t.plans[i][0]).join('、')+'”'+(both?'':'，暂缓“'+t.plans[1-pick[0]][0]+'”')+'。默认投入 '+pick.reduce((sum,i)=>sum+amount(t)[i],0)+' 人日。您可以先调整范围，确认前不派单。';
+ k='propose:'+(both?2:pick[0]);link='核对选择并预览'
+ }
+ else if(/谁|负责|任务|阻塞/.test(q)){res=t.tasks.map(a=>a.title+'由'+a.owner+'负责，'+a.date+' 前完成。当前'+a.status+'。'+(a.reason||'')).join('')||'尚未下达行动，可在预览时指定负责人。';k=t.tasks.length?'work':'projects';link='查看项目与行动'}
+ else if(/变化|反馈|进展|上次|复盘/.test(q)){
+ res=S.log.filter(e=>e.i===S.cur).slice(0,3).map(e=>e.title+'。'+e.detail).join('\n')||'本议题尚无进展。';k='topiclog';link='查看完整记录'}
+ else if(/比较|方案|选择/.test(q)){res=t.plans.map(p=>p[0]+'可以验证'+p[6]+'，需 '+p[3]+'。').join('')+suggest(t);k='compare';link='对比方案'}
+ else if(/资源|人日|成本|投入/.test(q)){res=suggest(t)+' '+t.plans.map(p=>p[0]+'需要 '+p[3]).join('，')+'。';k='projects';link='查看资源依据'}
+ else if(/下一步/.test(q)){res=t.end?'本轮已归档，可重新规划。':t.hold?'议题已暂缓，请先核实恢复条件。':['请明确目标值、期限和约束。','请先核对项目来源和资源。','确认拟批准的行动、负责人和验收标准。','请处理阻塞或提交并验收行动成果。','对照证据复盘经营目标，选择下一轮方向。'][t.step];k='step:'+t.step;link='继续当前步骤'}
+ else if(/依据|证据|风险|为什么|付费|客户/.test(q)){
+ res=t.facts.filter(f=>!f[8]).map(f=>f[1]+' · '+f[6]).join('\n')||'目前没有可核实的资料，需由负责人补充。';k='sources';link='查看全部依据'}
+ else if(/目标|衡量/.test(q)){res=t.goal+'。判定标准为'+(t.metric||'待补充')}
+ else {res='离线演示只能按当前资料回答目标、依据、方案、资源和进展。可以将这个问题作为新的经营议题。';k='fromchat';link='以此发起规划'}
+ if(q){t.chats.push([q,res]);save()}
+ box('CEO 助手 · 模拟对话',t.chats.map(([a,b])=>'<p class="msg">'+E(a)+'</p><div class="answer">'+I('ai')+'<p class="notes">'+E(b)+'</p></div>').join('')+(q?btn(k,link+I('right'),'light'):small('本议题的追问与回复保存在当前浏览器。'))+quick(t)+ask());dlg.scrollTop=dlg.scrollHeight
+}
+function act(code,el){
+ let [k,id,j]=code.split(':'),n=Number(id),t=T(),a=t.tasks[n];
+ switch(k){
+ case 'nav':S.page=n;done(true);break;
+ case 'close':dlg.close();break;
+ case 'jump':$('.decision').scrollIntoView({block:'start'});break;
+ case 'guide':box('体验完整流程',block('从经营问题开始','首页输入目标，或进入鸿蒙 PC 增长规划。阶段栏可查看当前步骤。也可以输入“先访谈，产品试用暂缓”来预选方案。')+block('从选择到行动','核对项目与依据，对比两种方案，预览时可只选一项，也可同时批准。资源不足时另行确认。')+block('切换到负责人','进入行动跟踪，请专业 Agent 拟定执行清单，再提交反馈或上报阻塞。回到议题验收或退回，所有行动验收后再复盘。')+block('尝试不同结局','只提交使用兴趣，目标仍待验证。补齐证据后可人工确认达成，也可转入下一轮。')+btn('go:0','进入鸿蒙 PC 议题','primary'));break;
+ case 'reset':box('重置演示','<p>仅清除本版本在此浏览器中的议题、记录和草稿，恢复三个初始场景。</p>'+buttons(btn('close','取消','outline'),btn('clear','重置演示','primary')));break;
+ case 'clear':S=fresh();done(true);break;
+ case 'go':go(n);break;
+ case 'new':chooseNew();break;
+ case 'start':go(0);if(T().step<3&&!T().hold)clarify(T());else if(T().end)act('topiclog');else if(T().tasks.length)act('work');break;
+ case 'fromchat':chooseNew(t.chats.at(-1)[0]);break;
+ case 'switch':box('切换经营议题',group(S.topics.map((x,i)=>line('go:'+i,x.name,x.goal,status(x))).join(''))+btn('new','新建议题','light'));break;
+ case 'risks':box('需要协调的事项',S.topics.map((x,i)=>blocked(x)||late(x)?line('go:'+i,x.name,blocked(x)?.reason||'行动已超过截止日期',status(x)):'').join('')||'当前暂无阻塞或超期行动。');break;
+ case 'step':
+ if(n===0)return act('goal');
+ if(n===1)return projects(t);
+ if(n===2)return t.tasks.length||t.end?act('topiclog'):t.step===2?compare(t):generate(t);
+ if(!t.tasks.length)return alertBox('本轮尚无行动，先明确目标并确认行动范围。',t.end?'topiclog':t.step===2?'preview':'projects');
+ if(n===4&&t.step<4)return alertBox('请先验收本轮所有成果，再复盘经营目标。','work');
+ if(n===4)return review(t);
+ return act('work');
+ case 'goal':box('经营目标',block(E(t.name),E(t.goal))+pair('判定标准',t.metric||'待补充')+pair('优先级',t.priority)+pair('最晚决策',t.deadline)+pair('延迟影响',t.impact)+pair('复盘日期',t.period)+pair('人力约束',t.limit+' 人日')+pair('经营结果',t.objective)+(t.previous?call(E(t.previous)):'')+btn('projects','查看支撑项目','light')+(t.rounds.length?btn('topiclog','历次复盘档案','outline'):'')+(t.step<3?btn('clarify','调整目标与资源','primary'):t.rounds.length?'':btn('topiclog','回看决策')));break;
+ case 'clarify':clarify(t);break;
+ case 'projects':projects(t);break;
+ case 'project':{
+ let p=t.projects[n];box('项目详情',back('projects')+block(E(p.name),E(p.effect))+pair('负责人',p.owner)+pair('支撑目标',t.goal)+group(t.tasks.map((x,i)=>x.project===p.name?line('open:'+i,x.title,x.owner,x.status):'').join('')||small('本轮尚未为该项目派单。'))+btn('sources','查阅经营依据','light')+(t.step<3?btn('editproject:'+n,'调整项目','outline'):''));break}
+ case 'addproject':case 'editproject':{
+ let p=t.projects[n]||{};form('关联支撑项目','project:'+id,back('projects')+field('现有项目名或新专项名称','name',p.name||t.name+'专项')+field('负责人','owner',p.owner||'项目负责人')+field('预期贡献和交付要求','effect',p.effect||t.goal,'area',300),'保存项目');break}
+ case 'sources':sources(t);break;
+ case 'fact':fact(t,n);break;
+ case 'request':t.facts[n]=['coin','客户记录','脱敏摘要','验收材料摘要','项目负责人',when(),'仅确认需补充测试报告，客户原件仍不可见。','补齐记录后再评估放行。'];log('资料','收到脱敏摘要',t.facts[n][6]);save();fact(t,n);break;
+ case 'editfact':{
+ let f=t.facts[n];form('更新经营依据','fact:'+n,back('fact:'+n)+field('图中摘要','short',f[8]==='missing'?'':f[2],'text',12)+field('材料名称','source',f[3])+field('提供人','owner',f[4])+field('可核实内容','detail',f[8]==='missing'?'':f[6],'area',450)+field('如何影响当前判断','impact',f[8]==='missing'?'':f[7],'area',300)+small('更新资料仅改变本轮依据，不会自动调整已批准的人力或任务。'),'保存并更新依据');break}
+ case 'generate':generate(t);break;
+ case 'build':if(!check(t))return;t.step=2;log('方案','生成行动草案',t.plans.map(p=>p[0]).join(' / '));done();compare(t);break;
+ case 'plan':case 'select':t.sel=n;if(t.draft)t.draft.forEach((a,i)=>a.yes=i===n);done();if(k==='select')preview(t);break;
+ case 'compare':compare(t);break;
+ case 'hold':form('暂缓决策','hold',field('原因与恢复条件','note','等待负责人补充关键证据。','area',350),'确认暂缓');break;
+ case 'resume':delete t.hold;log('恢复','恢复讨论',t.name);done();break;
+ case 'preview':preview(t);break;
+ case 'work':box('负责人待办',block(E(t.name),'点击行动切换到负责人反馈或 CEO 验收。')+group(taskLinks(t))+(t.step===4?btn('review','进入复盘','primary'):'')+btn('topiclog','回看本议题记录'));break;
+ case 'task':go(n);task(T(),Number(j));break;
+ case 'open':task(t,n);break;
+ case 'agent':agentTask(t,a,n);break;
+ case 'block':form('上报阻塞','block:'+n,back('open:'+n)+field('原因、影响及需要的支持','reason','','area',400),'提交协调请求');break;
+ case 'resolve':case 'assign':form('协调执行安排','assign:'+n,(a.reason?call(E(a.reason),true):'')+field('负责人','owner',a.owner)+field('新截止日期','date',a.date,'date')+field('协调结果','msg','','area',300),'确认并继续执行');break;
+ case 'report':feedback(t,n);break;
+ case 'example':{
+ let f=dlg.querySelector('form');f.elements.result.value=pcMode(t)?'项目组已核实一份含预算与采购角色的付费意向函。':'依据已提交，待负责人核对目标口径。';f.elements.source.value='演示验收附件';f.elements.proof.value='模拟佐证 · '+t.metric;break}
+ case 'accept':case 'return':form(k==='accept'?'验收成果':'退回补证',k+':'+n,back('open:'+n)+block('验收标准',E(a.criteria))+block(E(latest(a).source),E(latest(a).result))+field('审核意见','note',k==='accept'?'成果符合任务要求，经营目标另行判断。':'','area',350),k==='accept'?'确认验收':'退回负责人');break;
+ case 'review':if(id!==undefined)go(n);review(T());break;
+ case 'restart':delete t.end;t.objective='待验证';t.step=0;log('重启','重新规划',t.goal);done();clarify(t);break;
+ case 'topiclog':box('本议题决策记录',t.rounds.map((r,i)=>line('past:'+i,'第 '+(i+1)+' 轮档案',r.review,'查看成果')).join('')+timeline(S.log.filter(e=>e.i===S.cur)));break;
+ case 'past':{
+ let r=t.rounds[n];
+ box('第 '+(n+1)+' 轮档案',back('topiclog')+call(E(r.review))+pair('本轮目标',r.decision?.goal||r.goal)+pair('判定标准',r.decision?.metric||r.metric)+
+ r.tasks.map(x=>panel(block(E(x.title),E(x.project)+' · '+E(x.owner)+' · '+E(x.date))+pair('验收标准',x.criteria)+(x.checklist?pair('执行清单',x.checklist):'')+x.reports.map((rep,j)=>group(pair('提交 '+(j+1),rep.source+' · '+rep.result)+pair('目标证据',rep.proof||'未提供')+pair('验收意见',rep.comment))).join(''))).join(''));break}
+ case 'event':{
+ let e=S.log[n];box('记录详情',row(pill(E(e.tag),'info'),small(E(e.date)))+block(E(e.title),E(S.topics[e.i].name))+'<div class="notes">'+E(e.detail)+'</div>'+btn('go:'+e.i,'进入相关议题','primary'));break}
+ case 'propose':if(t.step===2&&!t.hold){t.sel=n===2?0:n;draft(t).forEach((a,i)=>a.yes=n===2||n===i);done();preview(t)}break;
+ case 'query':talk(el.textContent);break;
+ case 'chat':talk('');break;
+ }
+}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)act(el.dataset.act,el)});
+document.addEventListener('submit',e=>{
+ e.preventDefault();let f=e.target,[k,id]=f.dataset.form.split(':'),n=Number(id),t=T(),a=t.tasks[n],d=Object.fromEntries(new FormData(f));
+ for(let name in d){d[name]=d[name].trim();if(!d[name]&&f.elements.namedItem(name)?.required){let input=f.elements.namedItem(name);input.value='';input.reportValidity();return}}
+ function invalid(name,message){let input=f.elements.namedItem(name);input.setCustomValidity(message);input.reportValidity();input.oninput=()=>input.setCustomValidity('')}
+ switch(k){
+ case 'intent':
+ if(/访谈|产品试用|客户需求/.test(d.q)&&/先|同时|暂缓|只做|批准|优先/.test(d.q)&&S.topics[0].step===2&&pcMode(S.topics[0])){go(0);return talk(d.q)}
+ if(/阻塞|受阻|超期/.test(d.q))return act('risks');
+ if(/上次|进展|跟踪|复盘/.test(d.q))return act('nav:3');
+ return start(d.q);
+ case 'ask':f.reset();return talk(d.q);
+ case 'new':return start(d.q);
+ case 'clarify':
+ if(d.period<d.deadline)return invalid('period','复盘日期应在决策日期当天或之后');
+ Object.assign(t,d,{limit:Number(d.limit),step:1,sel:0,draft:null,plans:structuredClone(directions[d.focus]?.[2]||standard)});
+ t.title=pcMode(t)?base.title:t.goal;
+ t.facts[2]=['chart','交付资源','可用 '+t.limit+' 人日','本轮资源约束','议题发起人',when(),'本轮可用 '+t.limit+' 人日，未自动增加预算。','超出部分需单独协调。'];
+ log('目标','确认目标与约束',t.goal+'\n'+t.metric+'\n复盘日期 '+t.period+' · '+t.limit+' 人日');done();return projects(t);
+ case 'project':
+ if(t.projects.some((p,i)=>i!==n&&p.name===d.name))return invalid('name','本议题已关联同名项目');
+ if(Number.isNaN(n))t.projects.push(d);else t.projects[n]=d;t.draft=null;
+ if(t.kind!=='pc')t.facts[1]=['box','支撑项目',t.projects.length+' 个项目','关联项目清单',d.owner,when(),t.projects.map(p=>p.name+' · '+p.effect).join('，'),'需结合项目交付情况验证目标。'];
+ log('项目','更新支撑项目',d.name+' · '+d.effect);done();return projects(t);
+ case 'fact':t.facts[n]=[...t.facts[n].slice(0,2),d.short,d.source,d.owner,when(),d.detail,d.impact];t.facts[n][9]=true;log('证据',d.source,d.detail+'\n'+d.impact);done();return fact(t,n);
+ case 'hold':t.hold=d.note;log('暂缓','暂缓决策',d.note);break;
+ case 'preview':t.draft.forEach((a,i)=>{if(a.yes)for(let key of ['title','criteria','owner','project','date','cost'])a[key]=d[key+i]});save();return confirmPlan(t);
+ case 'approve':{
+ if(t.step!==2||t.tasks.length||!t.draft)return;
+ t.tasks=t.draft.map((x,index)=>({...x,index,cost:+x.cost,status:'执行中',reports:[]})).filter(x=>x.yes);
+ const held=t.draft.filter(x=>!x.yes).map(x=>x.title);
+ t.step=3;t.decision={goal:t.goal,metric:t.metric,projects:structuredClone(t.projects),facts:structuredClone(t.facts),time:when(),held,authorization:d.authorization};
+ log('已批准','第 '+t.round+' 轮 · '+t.tasks.map(x=>x.title).join('、'),t.goal+'\n'+t.metric+'\n'+t.tasks.map(x=>[x.project,x.title,x.owner,x.date,x.cost+' 人日',x.criteria].join(' · ')).join('\n')+(held.length?'\n暂缓 · '+held.join('、'):'')+(d.authorization?'\n额外资源 · '+d.authorization:'')+'\n决策时的依据\n'+t.facts.map(x=>x[1]+' · '+(x[8]?'未核实':x[6])).join('\n'));
+ t.draft=null;done();return act('work')}
+ case 'agent':a.checklist=d.checklist;log('协同','确认执行清单 · '+a.title,d.checklist);done();return task(t,n);
+ case 'block':a.status='阻塞';a.reason=d.reason;log('阻塞',a.title,a.reason);break;
+ case 'assign':a.owner=d.owner;a.status='执行中';delete a.reason;a.date=d.date;log('协调',a.title,d.msg+' · '+a.owner+' · '+a.date);break;
+ case 'report':a.reports.push({...d,date:when()});a.status='待验收';delete a.reason;log('待验收',a.title,d.result+'\n'+d.source+'\n'+d.proof);updateStep(t);done();return task(t,n);
+ case 'return':case 'accept':{
+ let accepted=k==='accept';a.status=accepted?'已验收':'待补证';latest(a).comment=d.note;if(!accepted)a.reason=d.note;
+ log(a.status,a.title,d.note);updateStep(t);done();return act('work')}
+ case 'review':{
+ if(t.step!==4||!t.tasks.length)return;
+ const conclusion=d.decision,finished=conclusion==='确认达成并归档',stop=conclusion==='停止投入';
+ if(finished&&!t.tasks.some(a=>latest(a).proof))return;
+ t.previous=conclusion+' · '+d.note;t.objective=finished?'已达成':stop?'停止投入，未确认为达成':'待验证';
+ log('经营复盘','第 '+t.round+' 轮 · '+conclusion,t.goal+'\n判定标准 · '+t.metric+'\n'+t.tasks.map(a=>a.title+' · '+latest(a).result+'\n依据 · '+(latest(a).proof||'待补充')).join('\n')+'\n判断 · '+d.note+'\n目标状态 · '+t.objective);
+ t.rounds.push({goal:t.goal,metric:t.metric,tasks:t.tasks,decision:t.decision,review:t.previous});t.tasks=[];delete t.decision;t.round++;t.draft=null;t.sel=conclusion==='转入产品试用'?1:0;
+ if(stop||finished){t.end=t.previous;t.step=4;done();return act('topiclog')}
+ t.step=conclusion==='调整方向'?0:2;done();
+ if(t.step===0)return clarify(t);
+ return box('进入第 '+t.round+' 轮',call('上轮成果已验收。经营目标仍待验证。')+block('上轮判断',E(t.previous))+block('下一步建议',E(t.plans[t.sel][0]))+buttons(btn('projects','更新项目依据','outline'),btn('preview','拟订新行动','primary')))}
+ }done()
+});
+$('#reset').innerHTML=I('reset');render();
+</script></body></html>

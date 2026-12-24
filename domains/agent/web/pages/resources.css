@@ -35,7 +35,7 @@
   line-height: 1.45;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius);
   color: var(--profile-sub);
   text-align: left;
   font-size: 12px;
@@ -202,7 +202,7 @@
   min-width: 0;
   height: clamp(340px, 52vh, 720px);
   border: 1px solid #dce2eb;
-  border-radius: 6px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .knowledge-document-body .cw-workspace-markdown-toolbar {
@@ -228,48 +228,12 @@
     padding: 18px;
   }
 }
-@media (max-width: 800px), (min-width: 961px) and (max-width: 1190px) {
+@media (min-width: 961px) and (max-width: 1190px) {
   .resource-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 720px) {
-  .resource-layout {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-  }
-  .resource-list {
-    max-height: 210px;
-    border-right: 0;
-    border-bottom: 1px solid var(--profile-line);
-    border-radius: 0;
-  }
-  .resource-item {
-    padding: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .resource-item code {
-    display: none;
-  }
-  .resource-item .ant-tag {
-    margin: 0;
-  }
-  .resource-editor,
-  .knowledge-index {
-    padding: 14px;
-  }
-  .resource-title .ant-segmented {
-    max-width: 100%;
-    overflow: auto;
-  }
-  .knowledge-document-body .cw-workspace-markdown-content {
-    padding: 14px 12px 36px;
-  }
-}
+
 
 @media (min-width: 801px) and (min-height: 820px) {
   .resource-editor > .resource-actions {

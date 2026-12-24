@@ -10,12 +10,10 @@
   --profile-sub: #596a82;
   --profile-accent: #2157ce;
   --profile-pad: clamp(18px, 2vw, 34px);
-  --profile-top: 76px;
+  --profile-top: calc(76px + var(--topbar));
   color: var(--ink);
 }
-.workspace-content:has(.agent-profile-page) {
-  padding-bottom: 0;
-}
+
 .agent-profile-page .detail-workspace-header {
   margin: 0;
   padding: 0 24px 0 14px;
@@ -49,7 +47,7 @@
   width: 40px;
   height: 40px;
   background: var(--tone);
-  border-radius: 12px;
+  border-radius: var(--radius);
   color: white;
   font-size: 20px;
   font-weight: 600;
@@ -114,7 +112,7 @@
   font-size: 14px;
   padding: 12px;
   color: #41526b;
-  border-radius: 7px;
+  border-radius: var(--radius);
 }
 .agent-profile-page .detail-workspace-nav .anticon {
   font-size: 16px;
@@ -133,7 +131,7 @@
 .profile-section {
   background: white;
   border: 1px solid var(--profile-line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   scroll-margin-top: calc(var(--profile-top) + 16px);
   font-size: 14px;
 }
@@ -210,7 +208,7 @@
 .profile-block .ant-select-multiple .ant-select-selection-item {
   background: #edf3fd;
   color: #284b82;
-  border-radius: 5px;
+  border-radius: var(--radius);
 }
 .profile-palette.ant-radio-group {
   display: flex;
@@ -255,7 +253,7 @@
   padding: 22px 12px 18px;
   margin-bottom: 20px;
   border: 1px solid #dbe6f6;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background:
     radial-gradient(#d8e4f6 0.8px, transparent 1px) top center/13px 13px
       repeat-x,
@@ -282,7 +280,7 @@
 .service-diagram .anticon {
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: white;
   border: 1px solid #dae3f2;
   width: 48px;
@@ -405,48 +403,7 @@
     padding: 10px;
   }
 }
-@media (max-width: 720px) {
-  .agent-profile-page {
-    --profile-top: 62px;
-    --profile-pad: 16px;
-  }
-  .agent-profile-page .detail-workspace-header {
-    padding: 0 12px 0 4px;
-  }
-  .agent-profile-page .detail-workspace-heading {
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .agent-profile-page .detail-workspace-actions {
-    width: auto;
-  }
-  .agent-profile-page .detail-workspace-title-group {
-    gap: 6px;
-  }
-  .agent-profile-page .detail-workspace-heading h1 {
-    font-size: 16px;
-  }
-  .agent-profile-page .profile-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    font-size: 16px;
-  }
-  .profile-phase {
-    display: none;
-  }
-  .agent-profile-page .detail-workspace-content {
-    padding: 10px;
-  }
-  .profile-section-heading {
-    padding-block: 16px;
-  }
-  .profile-form-actions,
-  .resource-actions {
-    gap: 8px;
-    padding: 12px;
-  }
-}
+
 
 .profile-dirty {
   display: inline-block;

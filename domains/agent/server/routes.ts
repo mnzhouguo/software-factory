@@ -63,7 +63,8 @@ const cliConfigBodySchema = z.object({
 });
 
 agentRouter.get("/workers", (_req, res) => {
-  res.json({ items: listWorkers() });
+  const items = listWorkers();
+  res.json({ items: res.locals.admin?.platform ? items : items.map(({ workerId, name, online, busy }) => ({ workerId, name, online, busy })) });
 });
 
 agentRouter.get("/cli-config", (_req, res) => {

@@ -3,12 +3,17 @@
  * Usage: npm run test:api -w server
  */
 const BASE = process.env.API_BASE || "http://127.0.0.1:3780";
+const headers = {
+  "content-type": "application/json",
+  "x-workspace-id": process.env.OH_WORKSPACE_ID || "1",
+  authorization: "Bearer " + process.env.OH_ADMIN_TOKEN,
+};
 
 async function req(path: string, init?: RequestInit) {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
-      "content-type": "application/json",
+      ...headers,
       ...(init?.headers || {}),
     },
   });
@@ -32,6 +37,10 @@ async function main() {
   const health = await req("/api/health");
   assert(health.status === 200, `health failed: ${health.status}`);
   console.log("OK /api/health");
+
+  const guest = await fetch(BASE + "/api/config");
+  assert(guest.status === 401, "anonymous console request must be denied");
+  assert(process.env.OH_ADMIN_TOKEN, "请通过 OH_ADMIN_TOKEN 提供管理员会话");
 
   const config = await req("/api/config");
   assert(config.status === 200, `config failed: ${config.status}`);
@@ -75,7 +84,7 @@ async function main() {
 
   const streamRes = await fetch(`${BASE}/api/exec/stream`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers,
     body: JSON.stringify({
       command: "echo stream-a; sleep 1; echo stream-b",
       timeoutMs: 30000,

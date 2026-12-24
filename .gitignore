@@ -17,6 +17,7 @@ node_modules/
 server/dist/
 web/dist/
 *.tsbuildinfo
-.data/
+# Keep every file under .data/ versioned (including runtime binaries, logs and venv)
+.data/**
 
 .tmp-owc/

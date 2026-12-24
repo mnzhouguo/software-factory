@@ -1,21 +1,18 @@
-/* Ops Bay — 构建与运维机舱语言（与一级页壳配合，禁止页头横幅） */
 .ops-bay {
-  --ops-ink: #142033;
-  --ops-muted: #5c6d7f;
-  --ops-panel: #f4f7fa;
-  --ops-line: #c8d3df;
-  --ops-signal: #0f766e;
-  --ops-signal-soft: #ccfbf1;
+  --ops-ink: var(--ink);
+  --ops-muted: var(--muted);
+  --ops-panel: var(--canvas);
+  --ops-line: var(--line);
+  --ops-signal: var(--primary);
+  --ops-signal-soft: var(--active);
   --ops-warn: #b45309;
   --ops-danger: #b91c1c;
   --ops-terminal: #0b1420;
-  --ops-terminal-fg: #b7dfd0;
-  --ops-terminal-meta: #6f9e93;
+  --ops-terminal-fg: #dce8fa;
+  --ops-terminal-meta: #aec5e8;
   --ops-terminal-err: #f0a8ad;
-  --ops-sans: "IBM Plex Sans", "Segoe UI", "Microsoft YaHei UI", sans-serif;
   --ops-mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
   color: var(--ops-ink);
-  font-family: var(--ops-sans);
   min-width: 0;
 }
 
@@ -38,7 +35,7 @@
 .ops-board {
   background: #fff;
   border: 1px solid var(--ops-line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -52,13 +49,13 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 8px 12px;
-  background: linear-gradient(180deg, #f8fafc, #eef3f7);
+  padding: 14px 18px;
+  background: white;
   border-bottom: 1px solid var(--ops-line);
 }
 
 .ops-board-chrome strong {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -96,46 +93,6 @@
   height: 14px;
 }
 
-.ops-bay button.ops-btn {
-  border: 1px solid var(--ops-line);
-  background: #fff;
-  color: var(--ops-ink);
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 3px;
-  font-family: var(--ops-sans);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.ops-bay button.ops-btn:hover:not(:disabled) {
-  border-color: #94a8bc;
-  background: #f0f5f8;
-}
-
-.ops-bay button.ops-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.ops-bay button.ops-btn-primary {
-  background: var(--ops-signal);
-  border-color: var(--ops-signal);
-  color: #fff;
-}
-
-.ops-bay button.ops-btn-primary:hover:not(:disabled) {
-  background: #0d9488;
-  border-color: #0d9488;
-}
-
-.ops-bay button.ops-btn-danger {
-  color: var(--ops-danger);
-  border-color: #f1c0c4;
-  background: #fff7f7;
-}
-
 .ops-bay .ops-alert {
   border: 1px solid #f1c0c4;
   background: #fff7f7;
@@ -154,7 +111,7 @@
 .ops-bay .ops-ok {
   border: 1px solid #99d6c4;
   background: #f0fdf8;
-  color: #0f766e;
+  color: var(--primary);
   padding: 10px 12px;
   border-radius: 3px;
   font-size: 13px;
@@ -186,7 +143,7 @@
 .ops-gauge-value {
   margin-top: 6px;
   font-family: var(--ops-mono);
-  font-size: 28px;
+  font-size: clamp(21px, 1.8vw, 28px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -316,23 +273,6 @@
 
 .ops-terminal-bar .ops-board-actions {
   margin-left: auto;
-}
-
-.ops-terminal-bar button.ops-btn {
-  background: #152536;
-  border-color: #2a4158;
-  color: #d7e8ef;
-  min-height: 28px;
-}
-
-.ops-terminal-bar button.ops-btn:hover:not(:disabled) {
-  background: #1b3044;
-}
-
-.ops-terminal-bar button.ops-btn-danger {
-  background: #2a171a;
-  border-color: #5c3036;
-  color: #f5c2c6;
 }
 
 .ops-terminal-out {
@@ -623,33 +563,6 @@
   line-height: 1.65;
   white-space: pre-wrap;
   overflow: auto;
-}
-
-@media (max-width: 960px) {
-  .ops-gauge-row,
-  .ops-preset-layout,
-  .ops-config-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .ops-preset-layout {
-    min-height: 0;
-  }
-
-  .ops-recipe-list {
-    max-height: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .ops-gauge-row,
-  .ops-config-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .ops-command-row label {
-    flex: 1 1 100%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

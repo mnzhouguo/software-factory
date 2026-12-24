@@ -11,14 +11,7 @@ export type PrimaryPageShellProps = {
   children: ReactNode;
 };
 
-/**
- * 一级页统一外壳（架构约束）：
- * - 顶栏面包屑之后直接进入正文，中间禁止再插状态条 / 说明条 / 工具条
- * - 禁止可见「大标题 + 说明」页头
- * - 筛选、刷新等操作必须放在正文内部（卡片头、表格工具栏等）
- *
- * 详情页请使用 DetailWorkspaceShell。
- */
+/** 一级页面共同提供语义标题和内容区域，具体操作放在 Toolbar 或表格头部。 */
 export function PrimaryPageShell({
   title,
   className,

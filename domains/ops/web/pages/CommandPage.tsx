@@ -1,10 +1,5 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-} from "react";
+import { Button } from "antd";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PrimaryPageShell } from "@/components/PrimaryPageShell";
 import { api } from "../api";
 import "../ops.css";
@@ -127,11 +122,7 @@ export default function CommandPage() {
     stickBottomRef.current = distance < 48;
   }
 
-  const statusClass = running
-    ? "ops-live"
-    : exitMeta && exitMeta.code !== 0
-      ? "ops-fail"
-      : "";
+  const statusClass = running ? "ops-live" : exitMeta && exitMeta.code !== 0 ? "ops-fail" : "";
 
   return (
     <PrimaryPageShell title="命令执行" className="ops-bay" fill>
@@ -139,40 +130,22 @@ export default function CommandPage() {
         <div className="ops-terminal-screen">
           <div className="ops-terminal-bar">
             <span className={statusClass}>
-              {running
-                ? "streaming"
-                : exitMeta
-                  ? `exit ${exitMeta.code}`
-                  : "idle"}
+              {running ? "streaming" : exitMeta ? `exit ${exitMeta.code}` : "idle"}
             </span>
             {exitMeta && <span>{exitMeta.durationMs} ms</span>}
             <span>SSH 流式输出 · Enter 执行 · Shift+Enter 换行</span>
             <div className="ops-board-actions">
-              <button
-                type="button"
-                className="ops-btn"
-                onClick={clearOutput}
-                disabled={running}
-              >
+              <Button onClick={clearOutput} disabled={running}>
                 清空
-              </button>
+              </Button>
               {running && (
-                <button
-                  type="button"
-                  className="ops-btn ops-btn-danger"
-                  onClick={stop}
-                >
+                <Button danger onClick={stop}>
                   停止
-                </button>
+                </Button>
               )}
             </div>
           </div>
-          <pre
-            tabIndex={0}
-            ref={outputRef}
-            className="ops-terminal-out"
-            onScroll={onOutputScroll}
-          >
+          <pre tabIndex={0} ref={outputRef} className="ops-terminal-out" onScroll={onOutputScroll}>
             {lines.length === 0 ? (
               <span className="muted-term">等待命令输出…</span>
             ) : (
@@ -212,19 +185,13 @@ export default function CommandPage() {
                 min={1000}
                 max={300000}
                 value={timeoutMs}
-                onChange={(e) =>
-                  setTimeoutMs(Number(e.target.value) || 120000)
-                }
+                onChange={(e) => setTimeoutMs(Number(e.target.value) || 120000)}
                 disabled={running}
               />
             </label>
-            <button
-              type="submit"
-              className="ops-btn ops-btn-primary"
-              disabled={running || !command.trim()}
-            >
+            <Button htmlType="submit" type="primary" disabled={running || !command.trim()}>
               {running ? "执行中…" : "执行"}
-            </button>
+            </Button>
           </div>
           <div className="ops-chip-row">
             {EXAMPLES.map((ex) => (

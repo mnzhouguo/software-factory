@@ -1,0 +1,144 @@
+.console-toolbar,
+.console-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.console-toolbar {
+  margin-bottom: 18px;
+  min-height: 34px;
+}
+.primary-page-body > .console-toolbar:first-child,
+.primary-page-body > .project-heading:first-child .console-toolbar {
+  margin: calc(-1 * var(--gutter)) 0 var(--gutter);
+  padding: 9px 0;
+  box-shadow: var(--gutter) 0 white, calc(-1 * var(--gutter)) 0 white;
+  min-height: 50px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.console-toolbar h2 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.console-toolbar + .ant-alert {
+  margin-bottom: 14px;
+}
+.console-filter.ant-input-affix-wrapper {
+  width: clamp(248px, 24vw, 420px);
+}
+.console-filter .anticon {
+  color: #77859d;
+}
+.console-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: 0 2px 4px #182e5006;
+}
+.console-panel + .console-panel {
+  margin-top: 16px;
+}
+.console-panel > header {
+  margin-bottom: 16px;
+}
+.console-panel > header h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.console-panel .factory-table .ant-table-cell {
+  padding-block: 10px !important;
+}
+.console-panel .factory-table .ant-btn-link {
+  padding: 0;
+  height: auto;
+}
+.console-panel .ant-pagination {
+  margin-top: 16px !important;
+}
+.console-loading {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+}
+.console-panel a:hover {
+  text-decoration: underline;
+}
+.console-panel .ant-tag {
+  margin: 0;
+}
+.console-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.console-stack > .console-panel {
+  margin-top: 0;
+}
+.console-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.console-copy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.console-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.console-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+.console-title:hover {
+  color: var(--primary);
+}
+.ant-modal .ant-modal-body {
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  padding: 2px 4px;
+}
+.ant-modal .ant-form-vertical .ant-form-item-label > label {
+  height: auto;
+}
+.ant-modal .ant-form-vertical .ant-form-item {
+  margin-bottom: 18px;
+}
+.ant-form > .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+.console-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.console-panel .ant-descriptions-view {
+  overflow-wrap: anywhere;
+}
+.console-panel .ant-list-item {
+  gap: 16px;
+}
+.console-panel .ant-list-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.console-panel .ant-list-item .ant-space {
+  flex-shrink: 0;
+}
+.console-panel .ant-table-cell a {
+  max-width: 100%;
+}
+.console-panel .ant-table-cell .ant-btn {
+  font-size: 13px;
+}

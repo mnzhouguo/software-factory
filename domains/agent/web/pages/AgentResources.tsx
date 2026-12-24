@@ -62,6 +62,8 @@ export function AgentSkills({
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [packaging, setPackaging] = useState(false);
+  const [packageVersion, setPackageVersion] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [conflict, setConflict] = useState("");
 
@@ -72,6 +74,14 @@ export function AgentSkills({
         `${basePath(agentId)}/skills`,
       );
       setItems(result.items);
+      try {
+        const pack = await apiRequest<{
+          items: Array<{ version: number }>;
+        }>(`${basePath(agentId)}/expert-package`);
+        setPackageVersion(pack.items[0]?.version ?? null);
+      } catch {
+        setPackageVersion(null);
+      }
     } catch (err) {
       setError(String(err));
     } finally {
@@ -191,6 +201,32 @@ export function AgentSkills({
     }
   }
 
+  async function publishPackage() {
+    const publishedCount = items.filter((item) => item.publishedVersion).length;
+    if (!publishedCount) {
+      message.warning("请先发布至少一条 Skill，再打包专家包");
+      return;
+    }
+    setPackaging(true);
+    try {
+      const pack = await apiRequest<{
+        version: number;
+        manifest: { skillCount: number; knowledgeCount: number };
+      }>(`${basePath(agentId)}/expert-package/publish`, {
+        method: "POST",
+        body: body({}),
+      });
+      setPackageVersion(pack.version);
+      message.success(
+        `专家包 v${pack.version} 已发布（Skill ${pack.manifest.skillCount} · 知识 ${pack.manifest.knowledgeCount}）`,
+      );
+    } catch (err) {
+      message.error(`发布专家包失败：${String(err)}`);
+    } finally {
+      setPackaging(false);
+    }
+  }
+
   const filtered = items.filter((item) =>
     (item.name + " " + item.action)
       .toLowerCase()
@@ -208,16 +244,28 @@ export function AgentSkills({
             共 {items.length} 项，已发布{" "}
             {items.filter((item) => item.publishedVersion).length}{" "}
             项。客户端仅同步已发布的版本。
+            {packageVersion
+              ? ` 专家包最新 v${packageVersion}。`
+              : " 尚未发布专家包。"}
           </p>
         </div>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          disabled={dirty || saving || loading}
-          onClick={create}
-        >
-          新建 Skill
-        </Button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <Button
+            disabled={dirty || saving || packaging || loading}
+            onClick={() => void publishPackage()}
+            loading={packaging}
+          >
+            发布专家包
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            disabled={dirty || saving || packaging || loading}
+            onClick={create}
+          >
+            新建 Skill
+          </Button>
+        </div>
       </div>
       {error && (
         <Alert

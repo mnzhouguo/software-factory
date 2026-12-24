@@ -5,10 +5,6 @@ import { listWorkers, pickIdleWorker, setWorkerBusy } from "./workers.js";
 
 let tcpServer: AgentTcpServer | null = null;
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export function bindAgentTcpServer(server: AgentTcpServer): void {
   tcpServer = server;
 }
@@ -97,51 +93,4 @@ export function cancelRun(runId: string): AgentRunRecord {
     error: "已发送取消请求；远程进程停止前，Agent 仍可能处于忙碌状态。",
   });
   return getRun(runId)!;
-}
-
-/** Block until Agent TCP run reaches a terminal status (for in-process callers). */
-export async function dispatchPromptAndWait(input: {
-  prompt: string;
-  cwd?: string;
-  meta?: Record<string, unknown>;
-  labels?: string[];
-  timeoutMs?: number;
-}): Promise<AgentRunRecord> {
-  const run = dispatchPrompt(input);
-  if (
-    run.status === "failed" ||
-    run.status === "succeeded" ||
-    run.status === "cancelled" ||
-    run.status === "timed_out"
-  ) {
-    return run;
-  }
-
-  const timeoutMs = input.timeoutMs ?? 300_000;
-  const started = Date.now();
-  while (Date.now() - started < timeoutMs) {
-    await sleep(1000);
-    const current = getRun(run.runId);
-    if (!current) {
-      throw new Error(`agent run disappeared: ${run.runId}`);
-    }
-    if (
-      current.status === "succeeded" ||
-      current.status === "failed" ||
-      current.status === "cancelled" ||
-      current.status === "timed_out"
-    ) {
-      return current;
-    }
-  }
-
-  updateRunStatus(run.runId, "timed_out", {
-    error: `wait timeout (>${timeoutMs}ms)`,
-  });
-  const timed = getRun(run.runId)!;
-  if (timed.workerId) {
-    tcpServer?.send(timed.workerId, { type: "cancel", runId: timed.runId });
-    setWorkerBusy(timed.workerId, false);
-  }
-  return timed;
 }

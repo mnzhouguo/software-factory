@@ -19,7 +19,6 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@domains/goal/*": ["../domains/goal/web/*"],
       "@domains/task/*": ["../domains/task/web/*"],
       "@domains/agent/*": ["../domains/agent/web/*"],
       "@domains/knowledge/*": ["../domains/knowledge/web/*"],
