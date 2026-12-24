@@ -63,15 +63,7 @@ const administration = [
   page("/audit", "账号审计", <SafetyOutlined />, "查询账号与权限变更"),
 ];
 
-export default function ConsoleLayout({
-  children,
-  account,
-  homeSpace,
-}: {
-  children: ReactNode;
-  account: string;
-  homeSpace: number;
-}) {
+export default function ConsoleLayout({ children, account }: { children: ReactNode; account: string }) {
   const { current, workspaces, switchWorkspace, createWorkspace, platform, admin } = useWorkspace();
   const { modal, message } = App.useApp();
   const role = platform ? "系统管理员" : admin ? "空间管理员" : "项目管理员";
@@ -166,27 +158,25 @@ export default function ConsoleLayout({
           });
         },
       })),
-      ...(platform
-        ? [
-            { type: "divider" as const },
-            {
-              key: "create",
-              icon: <PlusOutlined />,
-              label: "新建工作空间",
-              onClick: () => setCreateOpen(true),
-            },
-          ]
-        : []),
+      { type: "divider" as const },
+      {
+        key: "create",
+        icon: <PlusOutlined />,
+        label: "新建工作空间",
+        onClick: () => setCreateOpen(true),
+      },
     ],
   };
 
-  const brandBlock = (
+  const brandBlock = platform ? (
     <Dropdown menu={brandMenu} trigger={["click"]} placement="bottomLeft">
       <button type="button" className="factory-brand factory-brand-switcher">
         <span title={workspaceName}>{workspaceName}</span>
         <DownOutlined />
       </button>
     </Dropdown>
+  ) : (
+    <div className="factory-brand"><span title={workspaceName}>{workspaceName}</span></div>
   );
 
   const navigation = (
@@ -281,7 +271,7 @@ export default function ConsoleLayout({
               menu={{
                 items: [
                   { key: "name", label: role + " · " + account, disabled: true },
-                  { key: "logout", label: "退出登录", onClick: () => void logout(homeSpace) },
+                  { key: "logout", label: "退出登录", onClick: () => void logout() },
                 ],
               }}
             >

@@ -1,13 +1,12 @@
 import { AppstoreOutlined, LockOutlined, UserOutlined } from "@ant-design/icons";
-import { Alert, Button, Form, Input, Result, Select, Spin } from "antd";
+import { Alert, Button, Form, Input, Result, Spin } from "antd";
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { apiRequest, currentSpace, endSession, hasSession, login, loginPath } from "./api/http";
+import { apiRequest, endSession, hasSession, login, loginPath } from "./api/http";
 import { WorkspaceProvider } from "./workspace/WorkspaceContext";
 import ConsoleLayout from "./layout/ConsoleLayout";
 
-type Session = { name: string; expires: number; platform: boolean; admin: boolean; homeSpace: number };
-type Space = { id: number; name: string };
+type Session = { name: string; expires: number; platform: boolean; admin: boolean };
 
 function destination() {
   const path = new URLSearchParams(location.search).get("returnTo");
@@ -20,27 +19,18 @@ function destination() {
 }
 
 function Login() {
-  const [spaces, setSpaces] = useState<Space[]>([]);
-  const [form] = Form.useForm();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     document.title = "管理员登录 · 鸿蒙AI大脑";
-    apiRequest<{ items: Space[] }>("/api/console/workspaces")
-      .then(({ items }) => {
-        if (!items.length) setError("尚未开通管理员账号，请联系系统管理员");
-        setSpaces(items);
-        form.setFieldValue("space", items.find((w) => w.id === currentSpace())?.id ?? items[0]?.id);
-      })
-      .catch(() => setError("工作空间加载失败，请刷新重试"));
-  }, [form]);
+  }, []);
 
-  async function submit({ space, name, password }: { space: number; name: string; password: string }) {
+  async function submit({ name, password }: { name: string; password: string }) {
     setBusy(true);
     setError("");
     try {
-      await login(space, name, password);
+      await login(name, password);
       location.replace(destination());
     } catch (err) {
       setError(err instanceof TypeError ? "暂时无法连接服务，请稍后重试" : (err as Error).message);
@@ -58,14 +48,7 @@ function Login() {
           鸿蒙AI大脑
         </div>
         <h1 id="login-title">管理员登录</h1>
-        <Form form={form} layout="vertical" requiredMark={false} onFinish={submit}>
-          <Form.Item name="space" label="工作空间" rules={[{ required: true, message: "请选择工作空间" }]}>
-            <Select
-              placeholder="选择工作空间"
-              loading={!spaces.length && !error}
-              options={spaces.map((w) => ({ label: w.name, value: w.id }))}
-            />
-          </Form.Item>
+        <Form layout="vertical" requiredMark={false} onFinish={submit}>
           <Form.Item
             name="name"
             label="管理员账号"
@@ -87,22 +70,8 @@ function Login() {
               maxLength={128}
             />
           </Form.Item>
-          {error && (
-            <Alert
-              type="error"
-              showIcon
-              message={error}
-              action={!spaces.length ? <Button onClick={() => location.reload()}>刷新</Button> : undefined}
-            />
-          )}
-          <Button
-            type="primary"
-            size="large"
-            htmlType="submit"
-            block
-            disabled={!spaces.length}
-            loading={busy}
-          >
+          {error && <Alert type="error" showIcon message={error} />}
+          <Button type="primary" size="large" htmlType="submit" block loading={busy}>
             登录管理台
           </Button>
         </Form>
@@ -157,9 +126,7 @@ export default function ConsoleAccess({ children }: { children: ReactNode }) {
   if (pathname === "/login") return <Navigate replace to={destination()} />;
   return (
     <WorkspaceProvider platform={session.platform} admin={session.admin}>
-      <ConsoleLayout account={session.name} homeSpace={session.homeSpace}>
-        {children}
-      </ConsoleLayout>
+      <ConsoleLayout account={session.name}>{children}</ConsoleLayout>
     </WorkspaceProvider>
   );
 }

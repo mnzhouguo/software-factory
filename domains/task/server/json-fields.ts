@@ -24,18 +24,18 @@ export function readJson<T>(value: unknown, fallback: T): T {
   return value as T
 }
 
-export function hydrateProject<T extends RowDataPacket>(row: T): T {
+export function hydrateProject(row: RowDataPacket) {
   row.criteria = readJson(row.criteria, [])
   row.plan = readJson(row.plan, [])
   return row
 }
 
-export function hydratePlan<T extends RowDataPacket>(row: T): T {
+export function hydratePlan(row: RowDataPacket) {
   row.body = readJson(row.body, {})
   return row
 }
 
-export function hydrateEvent<T extends RowDataPacket>(row: T): T {
+export function hydrateEvent(row: RowDataPacket) {
   if ('detail' in row) row.detail = readJson(row.detail, {})
   return row
 }

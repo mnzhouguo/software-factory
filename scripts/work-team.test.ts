@@ -13,14 +13,7 @@ let url = 'http://127.0.0.1:3780/api/work/team'
 const contract = process.argv.includes('--model-contract')
 const app = express()
 app.use(express.json())
-app.use(
-  '/api/work/team',
-  (req, _res, next) => {
-    req.workspaceId = 1
-    next()
-  },
-  team,
-)
+app.use('/api/work/team', team)
 app.post('/model', (req, res) => {
   const data = JSON.parse(req.body.messages[1].content)
   const answer = !data.report
@@ -57,8 +50,7 @@ async function create(canCreate = false) {
     const res = await fetch(url + query, {
       method: 'POST',
       headers: {
-        'x-workspace-id': '1',
-        authorization: 'Bearer ' + token,
+        ...(op === 'login' ? {} : { 'x-workspace-id': '1', authorization: 'Bearer ' + token }),
         'content-type': binary ? 'application/octet-stream' : 'application/json',
       },
       body: binary ? new Uint8Array(binary) : JSON.stringify({ op, ...data }),
@@ -67,7 +59,9 @@ async function create(canCreate = false) {
     if (!res.ok) throw Error(value.error)
     return value
   }
-  token = (await request('login', { name: username, password })).token
+  const session = await request('login', { name: username, password })
+  assert.equal(session.workspaceId, 1)
+  token = session.token
   return { request, token, id, username, password }
 }
 try {
@@ -82,10 +76,15 @@ try {
     tester: tester.id,
     approved: true,
   }
+  const consoleLogin = { scope: 'console', name: user.username, password: user.password }
+  await assert.rejects(user.request('login', consoleLogin), /需要项目或空间管理权限/)
   await assert.rejects(stranger.request('create', input))
   if (contract)
     await assert.rejects(user.request('create', { ...input, goal: 'invalid-plan' }), /规划缺少工作项/)
   const { id } = await user.request('create', { title: input.title, goal: input.goal })
+  const session = await user.request('login', consoleLogin)
+  assert.equal(session.me, user.id)
+  assert.equal(session.workspaceId, 1)
   const initial = await user.request('list', { scope: 'audit' })
   const agent = initial.agents[0]
   assert.ok(agent, '工作空间需配置至少一个专家')

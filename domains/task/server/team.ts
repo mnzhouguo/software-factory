@@ -102,7 +102,7 @@ async function member(req: Request, db: Pick<PoolConnection, 'query'>) {
   const key = req.header('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
   if (!key) return
   const [rows] = await db.query<RowDataPacket[]>(
-    `SELECT a.id,a.name,a.canCreate,a.admin,a.space,s.expires,
+    `SELECT a.id,a.name,a.canCreate,a.admin,a.space,w.name AS workspaceName,s.expires,
             sys.member IS NOT NULL AS platform, ${managesProject} AS projectAdmin
        FROM team_sessions s JOIN team_accounts a ON s.member=a.id
        JOIN workspaces w ON w.id=? LEFT JOIN team_disabled d ON d.member=a.id
@@ -117,7 +117,7 @@ export const requireConsole: RequestHandler = async (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   const space = Number(req.header('x-workspace-id'))
   if (!Number.isSafeInteger(space) || space < 1 || !req.header('authorization')?.startsWith('Bearer ')) {
-    res.status(401).json({ error: '请登录工作空间管理员账号' })
+    res.status(401).json({ error: '请登录管理台' })
     return
   }
   req.workspaceId = space
@@ -678,16 +678,12 @@ export const team = Router()
 team.use(raw({ type: 'application/octet-stream', limit: '128mb' }))
 team.use(async (req, res) => {
   res.set('Cache-Control', 'no-store')
-  const employeeLogin =
-    req.method === 'POST' &&
-    req.body?.op === 'login' &&
-    !req.body.scope &&
-    req.header('x-workspace-id') === undefined
-  if (!employeeLogin && Number(req.header('x-workspace-id')) !== req.workspaceId) {
+  const signingIn = req.method === 'POST' && req.body?.op === 'login'
+  const space = Number(req.header('x-workspace-id'))
+  if (!signingIn && (!Number.isSafeInteger(space) || space < 1)) {
     res.status(400).json({ error: '缺少工作空间编号' })
     return
   }
-  const space = req.workspaceId!
   const file = Buffer.isBuffer(req.body) ? req.body : undefined
   const b = file || req.method === 'GET' ? req.query : req.body
   if (req.method !== 'POST' && !(req.method === 'GET' && b.op === 'download')) {
@@ -702,13 +698,13 @@ team.use(async (req, res) => {
     return
   }
   try {
-    if (req.method === 'POST' && b.op === 'login') {
+    if (signingIn) {
       const { name, password } = login.parse(b)
       const [rows] = await db.query<RowDataPacket[]>(
         `SELECT a.*,${managesProject} AS projectAdmin FROM team_accounts a
          JOIN workspaces w ON w.id=a.space LEFT JOIN team_disabled d ON d.member=a.id
-         WHERE d.member IS NULL AND a.name=?${employeeLogin ? '' : ' AND a.space=?'}`,
-        employeeLogin ? [name] : [name, space],
+         WHERE d.member IS NULL AND a.name=?`,
+        [name],
       )
       let account: RowDataPacket | undefined
       if (!rows.length) await derive(password, 'unknown', 64)
@@ -728,11 +724,12 @@ team.use(async (req, res) => {
       await db.query('INSERT INTO team_sessions VALUES(?,?,?)', [
         hash(token),
         account.id,
-        employeeLogin && b.persistent === true ? null : Date.now() + 8 * 3600000,
+        !b.scope && b.persistent === true ? null : Date.now() + 8 * 3600000,
       ])
       res.json({ token, me: account.id, workspaceId: Number(account.space) })
       return
     }
+    req.workspaceId = space
     const user = await member(req, db)
     if (!user) {
       res.status(401).json({ error: '请先登录员工账号' })
@@ -991,7 +988,7 @@ team.use(async (req, res) => {
           people.push({ id, name: '系统管理员', external: true } as RowDataPacket)
       res.json({
         me,
-        account: { ...user, workspaceName: req.workspace?.name },
+        account: user,
         people:
           user.admin || user.canCreate || (user.projectAdmin && b.scope === 'audit')
             ? people

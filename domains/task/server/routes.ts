@@ -161,8 +161,8 @@ function welcomeFeed(now: number): Feed {
 }
 
 export const workRouter = Router()
-workRouter.use(requireWorkspace)
 workRouter.use('/team', team)
+workRouter.use(requireWorkspace)
 workRouter.post(
   '/',
   (req, res, next) => {

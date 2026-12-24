@@ -138,7 +138,7 @@ p {
   flex: none;
   border-top: 1px solid var(--line);
 }
-.factory-brand:hover,
+.factory-brand-switcher:hover,
 .sidebar-toggle:hover {
   color: var(--primary);
 }

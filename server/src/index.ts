@@ -4,7 +4,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { getApiPort, getMysqlConfig, readServerConfig, ROOT } from "./config.js";
 import { migrate } from "./db/migrate.js";
-import { getPool, pingDb } from "./db/pool.js";
+import { pingDb } from "./db/pool.js";
 import { opsRouter } from "../../domains/ops/server/routes.js";
 import { agentRouter, startAgentDomain } from "../../domains/agent/server/index.js";
 import { workspacesRouter } from "../../domains/workspace/server/routes.js";
@@ -42,20 +42,10 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/work", workRouter);
-app.get("/api/console/workspaces", async (_req, res) => {
-  try {
-    const [items] = await getPool().query(
-      "SELECT w.id,w.name FROM workspaces w WHERE EXISTS (SELECT 1 FROM team_accounts a LEFT JOIN team_disabled d ON d.member=a.id WHERE a.space=w.id AND d.member IS NULL AND (a.admin=1 OR EXISTS (SELECT 1 FROM team_projects p WHERE p.space=w.id AND p.owner=a.id) OR EXISTS (SELECT 1 FROM team_project_admins g WHERE g.space=w.id AND g.member=a.id))) ORDER BY w.id",
-    );
-    res.json({ items });
-  } catch {
-    res.status(503).json({ error: "工作空间加载失败" });
-  }
-});
 app.use("/api", requireConsole);
 app.get("/api/console/session", (_req, res) => {
-  const { name, expires, platform, admin, space } = res.locals.admin;
-  res.json({ name, expires, platform: !!platform, admin: !!admin, homeSpace: space });
+  const { name, expires, platform, admin } = res.locals.admin;
+  res.json({ name, expires, platform: !!platform, admin: !!admin });
 });
 const platformOnly: express.RequestHandler = (_req, res, next) => {
   if (res.locals.admin.platform) next();

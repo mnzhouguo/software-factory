@@ -19,18 +19,20 @@ export function loginPath() {
   return "/login?returnTo=" + encodeURIComponent(pathname + search + hash);
 }
 
-export function endSession(space = currentSpace()) {
+export function endSession() {
   sessionStorage.removeItem(tokenKey);
-  sessionStorage.setItem(spaceKey, String(space));
+  sessionStorage.removeItem(spaceKey);
   location.replace(loginPath());
 }
 
 export async function apiFetch(path: string, init?: RequestInit) {
   const headers = new Headers(init?.headers);
   if (init?.body && !headers.has("content-type")) headers.set("content-type", "application/json");
-  if (currentSpace() && !headers.has("x-workspace-id")) headers.set("x-workspace-id", String(currentSpace()));
   const token = sessionStorage.getItem(tokenKey);
-  if (token) headers.set("authorization", "Bearer " + token);
+  if (token) {
+    headers.set("authorization", "Bearer " + token);
+    if (currentSpace() && !headers.has("x-workspace-id")) headers.set("x-workspace-id", String(currentSpace()));
+  }
 
   const res = await fetch(path, { ...init, headers });
   if (
@@ -49,17 +51,16 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   return data as T;
 }
 
-export async function login(space: number, name: string, password: string) {
-  const result = await apiRequest<{ token: string }>("/api/work/team", {
+export async function login(name: string, password: string) {
+  const result = await apiRequest<{ token: string; workspaceId: number }>("/api/work/team", {
     method: "POST",
-    headers: { "x-workspace-id": String(space) },
     body: JSON.stringify({ op: "login", scope: "console", name, password }),
   });
-  sessionStorage.setItem(spaceKey, String(space));
+  sessionStorage.setItem(spaceKey, String(result.workspaceId));
   sessionStorage.setItem(tokenKey, result.token);
 }
 
-export async function logout(space = currentSpace()) {
+export async function logout() {
   try {
     await apiRequest("/api/work/team", {
       method: "POST",
@@ -69,6 +70,6 @@ export async function logout(space = currentSpace()) {
   } catch {
     // Always remove the local credential, including when offline.
   } finally {
-    endSession(space);
+    endSession();
   }
 }
