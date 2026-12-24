@@ -58,7 +58,7 @@ export function WorkspaceMarkdownEditor({
   placeholder,
   onSave,
   className,
-  ariaLabel = "需求文档 Markdown 编辑器",
+  ariaLabel = "Markdown 编辑器",
   readOnly = false,
   documentMode = false,
   editorRef: editorHandleRef,

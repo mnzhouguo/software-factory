@@ -217,8 +217,8 @@ export default function AgentProfilePage() {
         <Link
           className="detail-workspace-back"
           to="/agent/workers"
-          aria-label="返回 Agent 集群"
-          title="返回 Agent 集群"
+          aria-label="返回 Agent 管理"
+          title="返回 Agent 管理"
         >
           <ArrowLeftOutlined />
         </Link>
@@ -258,7 +258,7 @@ export default function AgentProfilePage() {
     <DetailWorkspaceShell
       className="agent-profile-page"
       backTo="/agent/workers"
-      backLabel="返回 Agent 集群"
+      backLabel="返回 Agent 管理"
       title={`${employee.role} Agent`}
       leading={
         <div className={`profile-avatar avatar-${color ?? employee.avatar}`}>
@@ -365,6 +365,19 @@ export default function AgentProfilePage() {
                       maxLength={300}
                       showCount
                       placeholder="说明工作范围和交付要求"
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name="systemPrompt"
+                    label="系统提示词（人设）"
+                    extra="客户端选中本专家后，将作为 Codex developerInstructions 的人设部分。发布专家包时一并打入版本。"
+                    rules={[{ max: 20000 }]}
+                  >
+                    <Input.TextArea
+                      rows={8}
+                      maxLength={20000}
+                      showCount
+                      placeholder="描述专家身份、能力边界与回答风格；勿写成通用办公助手"
                     />
                   </Form.Item>
                   <Form.Item

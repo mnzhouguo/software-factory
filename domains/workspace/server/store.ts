@@ -1,12 +1,11 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { getPool } from "../../../server/src/db/pool.js";
-import { seedModulesForWorkspace } from "../../goal/server/moduleStore.js";
 import type { Workspace, WorkspaceCreateInput } from "./types.js";
 
 type WorkspaceRow = Workspace & RowDataPacket;
 
 const DEFAULT_SLUG = "openharmony";
-const DEFAULT_NAME = "OpenHarmony";
+const DEFAULT_NAME = "产品研发空间";
 
 function slugify(input: string): string {
   const base = input
@@ -26,54 +25,42 @@ export async function ensureDefaultWorkspace(): Promise<Workspace> {
   await pool.query(
     `INSERT INTO workspaces (slug, name, description)
      VALUES (:slug, :name, :description)
-     ON DUPLICATE KEY UPDATE name = VALUES(name)`,
+     ON DUPLICATE KEY UPDATE slug = VALUES(slug)`,
     {
       slug: DEFAULT_SLUG,
       name: DEFAULT_NAME,
-      description: "默认软件工厂 · OpenHarmony 产线工作空间",
+      description: "产品研发与项目协作",
     },
   );
-  const [rows] = await pool.query<WorkspaceRow[]>(
-    "SELECT * FROM workspaces WHERE slug = :slug LIMIT 1",
-    { slug: DEFAULT_SLUG },
-  );
+  const [rows] = await pool.query<WorkspaceRow[]>("SELECT * FROM workspaces WHERE slug = :slug LIMIT 1", {
+    slug: DEFAULT_SLUG,
+  });
   if (!rows[0]) throw new Error("failed to ensure default workspace");
-  await seedModulesForWorkspace(rows[0].id);
   return rows[0];
 }
 
-export async function listWorkspaces(): Promise<Workspace[]> {
-  await ensureDefaultWorkspace();
+export async function listWorkspaces(space?: number): Promise<Workspace[]> {
   const pool = getPool();
   const [rows] = await pool.query<WorkspaceRow[]>(
-    "SELECT * FROM workspaces ORDER BY id ASC",
+    "SELECT * FROM workspaces WHERE (:space IS NULL OR id=:space) ORDER BY id ASC",
+    { space: space ?? null },
   );
   return rows;
 }
 
 export async function getWorkspace(id: number): Promise<Workspace | null> {
   const pool = getPool();
-  const [rows] = await pool.query<WorkspaceRow[]>(
-    "SELECT * FROM workspaces WHERE id = :id",
-    { id },
-  );
+  const [rows] = await pool.query<WorkspaceRow[]>("SELECT * FROM workspaces WHERE id = :id", { id });
   return rows[0] || null;
 }
 
-export async function getWorkspaceBySlug(
-  slug: string,
-): Promise<Workspace | null> {
+export async function getWorkspaceBySlug(slug: string): Promise<Workspace | null> {
   const pool = getPool();
-  const [rows] = await pool.query<WorkspaceRow[]>(
-    "SELECT * FROM workspaces WHERE slug = :slug",
-    { slug },
-  );
+  const [rows] = await pool.query<WorkspaceRow[]>("SELECT * FROM workspaces WHERE slug = :slug", { slug });
   return rows[0] || null;
 }
 
-export async function createWorkspace(
-  input: WorkspaceCreateInput,
-): Promise<Workspace> {
+export async function createWorkspace(input: WorkspaceCreateInput): Promise<Workspace> {
   const pool = getPool();
   const name = input.name.trim();
   if (!name) throw new Error("工作空间名称不能为空");
@@ -99,7 +86,6 @@ export async function createWorkspace(
   );
   const created = await getWorkspace(result.insertId);
   if (!created) throw new Error("创建工作空间失败");
-  await seedModulesForWorkspace(created.id);
   return created;
 }
 
@@ -112,9 +98,7 @@ export async function updateWorkspace(
 
   const name = patch.name?.trim() || current.name;
   const description =
-    patch.description === undefined
-      ? current.description
-      : patch.description?.trim() || null;
+    patch.description === undefined ? current.description : patch.description?.trim() || null;
 
   await getPool().query(
     `UPDATE workspaces

@@ -208,11 +208,18 @@ knowledgeRouter.get("/employees/:agentId/knowledge/documents/:id", handler(async
 knowledgeRouter.post("/employees/:agentId/knowledge/documents", handler(async (req, res) => {
   if (!agentExists(req, res)) return;
   const body = documentBody.parse(req.body);
-  const knowledge = await getKnowledge(req.workspaceId!, req.params.agentId);
-  if (!knowledge) { res.status(404).json({ error: "知识库尚未初始化" }); return; }
+  let kbId = (await getKnowledge(req.workspaceId!, req.params.agentId))?.id
+  if (!kbId) {
+    const agent = listEmployees(req.workspaceId!).find((item) => item.id === req.params.agentId);
+    kbId = randomUUID();
+    await getPool().query(
+      "INSERT INTO agent_knowledge_bases (id, workspace_id, agent_id, name) VALUES (?, ?, ?, ?)",
+      [kbId, req.workspaceId, req.params.agentId, agent?.nickname || agent?.role || "专有知识库"],
+    );
+  }
   const id = randomUUID();
   await getPool().query("INSERT INTO agent_knowledge_documents (id, knowledge_base_id, path, content) VALUES (?, ?, ?, ?)",
-    [id, knowledge.id, body.path, body.content]);
+    [id, kbId, body.path, body.content]);
   res.status(201).json({ id, ...body, version: 1 });
 }));
 

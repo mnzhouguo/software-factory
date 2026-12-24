@@ -1,0 +1,346 @@
+/* 技能 / 连接器：控制台级能力目录（主从工作台） */
+
+.primary-page-fill.collab-catalog-page > .primary-page-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.collab-catalog {
+  --cc-line: var(--line, #e1e7ef);
+  --cc-ink: var(--ink, #18263c);
+  --cc-muted: #596a82;
+  --cc-accent: var(--primary, #2458d3);
+  --cc-panel: #f7f9fc;
+  --cc-selected: #eaf1ff;
+  --cc-selected-border: #c7dafa;
+  --cc-ok: #1f7a45;
+  --cc-ok-bg: #e8f6ee;
+  --cc-off: #657286;
+  --cc-off-bg: #eef1f5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  flex: 1;
+  color: var(--cc-ink);
+}
+
+.collab-catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-height: 40px;
+}
+
+.collab-catalog-toolbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+  flex: 1;
+  color: var(--cc-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.collab-catalog-toolbar-meta strong {
+  color: var(--cc-ink);
+  font-weight: 600;
+}
+
+.collab-catalog-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.collab-catalog-search {
+  width: 100%;
+}
+
+.collab-catalog-panel {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  border: 1px solid var(--cc-line);
+  background: #fff;
+  overflow: hidden;
+}
+
+.collab-catalog-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--cc-panel);
+  border-right: 1px solid var(--cc-line);
+}
+
+.collab-catalog-list-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--cc-line);
+}
+
+.collab-catalog-list-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+}
+
+.collab-catalog-item {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 12px 11px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.collab-catalog-item + .collab-catalog-item {
+  margin-top: 2px;
+}
+
+.collab-catalog-item:hover:not(:disabled) {
+  background: #eef3fa;
+}
+
+.collab-catalog-item:focus-visible {
+  outline: 2px solid var(--cc-accent);
+  outline-offset: 1px;
+}
+
+.collab-catalog-item[aria-pressed="true"] {
+  background: var(--cc-selected);
+  border-color: var(--cc-selected-border);
+}
+
+.collab-catalog-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.collab-catalog-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.collab-catalog-item-name {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--cc-ink);
+  overflow-wrap: anywhere;
+}
+
+.collab-catalog-item[aria-pressed="true"] .collab-catalog-item-name {
+  color: var(--cc-accent);
+}
+
+.collab-catalog-item-desc {
+  margin: 0;
+  color: var(--cc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.collab-catalog-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.collab-catalog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.collab-catalog-pill--on {
+  color: var(--cc-ok);
+  background: var(--cc-ok-bg);
+}
+
+.collab-catalog-pill--off {
+  color: var(--cc-off);
+  background: var(--cc-off-bg);
+}
+
+.collab-catalog-pill--tag {
+  color: #3d4f6a;
+  background: #e8eef7;
+}
+
+.collab-catalog-empty {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 24px 16px;
+}
+
+.collab-catalog-empty .factory-empty {
+  margin-bottom: 14px;
+}
+
+.collab-catalog-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #fff;
+}
+
+.collab-catalog-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--cc-line);
+}
+
+.collab-catalog-detail-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.collab-catalog-detail-title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--cc-ink);
+}
+
+.collab-catalog-detail-title p {
+  margin: 0;
+  color: var(--cc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.collab-catalog-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.collab-catalog-detail-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 20px 20px;
+}
+
+.collab-catalog-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.collab-catalog-form-grid .ant-form-item-span-2,
+.collab-catalog-span-2 {
+  grid-column: 1 / -1;
+}
+
+.collab-catalog-form-hint {
+  margin: -4px 0 16px;
+  color: var(--cc-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.collab-catalog-detail-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--cc-line);
+  background: #fbfcfe;
+}
+
+.collab-catalog-detail-foot-note {
+  color: var(--cc-muted);
+  font-size: 12px;
+}
+
+.collab-catalog-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+  min-height: 280px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.collab-catalog-placeholder h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cc-ink);
+}
+
+.collab-catalog-placeholder p {
+  margin: 0;
+  max-width: 360px;
+  color: var(--cc-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.collab-catalog .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.collab-catalog .ant-form-item-label > label {
+  color: #3a4a63;
+  font-size: 13px;
+}
+
+.collab-catalog-alert {
+  margin: 0;
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .collab-catalog-item {
+    transition: none;
+  }
+}

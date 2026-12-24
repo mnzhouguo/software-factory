@@ -194,13 +194,11 @@ daemon-cpp/                    # 一级目录：C++/Qt 远端客户端
 
 1. ~~Agent 监控页（Worker / Run / Traffic）~~  
 2. ~~取消 Run（`POST /api/agent/runs/:id/cancel`）~~；~~多 Worker 选路（最久未派发优先）~~  
-3. ~~目标域需求生成经 Agent TCP 下发（`dispatchPromptAndWait`）~~  
 4. 取消 Run 的远端硬中断细化；复杂集群编排二期  
 
 ## 9. 当前主路径
 
 - 远端：`daemon-cpp`（Qt + Codex CLI）
-- 平台下发：`dispatchPrompt` / `dispatchPromptAndWait`
 - 目标域：`generateRequirementWithCodex` → Agent TCP → Worker  
 - 运行说明（Qt 原理 / CLI / 配置 / 沙箱）：[`OH-Agent-Daemon-Cpp运行说明.md`](./OH-Agent-Daemon-Cpp运行说明.md)
 

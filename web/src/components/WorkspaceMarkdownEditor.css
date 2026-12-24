@@ -466,12 +466,3 @@
   display: flex;
   flex-direction: column;
 }
-
-
-/* 需求文档：正文铺满编辑列 */
-.req-doc-markdown-editor .cw-workspace-markdown-content {
-  max-width: none !important;
-  width: 100%;
-  margin: 0 !important;
-  padding: 28px 44px 72px 32px;
-}

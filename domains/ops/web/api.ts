@@ -1,4 +1,4 @@
-import { apiRequest } from "@/api/http";
+import { apiFetch, apiRequest } from "@/api/http";
 
 export type PublicConfig = {
   host: string;
@@ -97,15 +97,8 @@ export const api = {
     },
     options?: { timeoutMs?: number; signal?: AbortSignal },
   ) => {
-    const { getHttpWorkspaceId } = await import("@/api/http");
-    const headers: Record<string, string> = {
-      "content-type": "application/json",
-    };
-    const wsId = getHttpWorkspaceId();
-    if (wsId != null) headers["x-workspace-id"] = String(wsId);
-    const res = await fetch("/api/exec/stream", {
+    const res = await apiFetch("/api/exec/stream", {
       method: "POST",
-      headers,
       body: JSON.stringify({
         command,
         timeoutMs: options?.timeoutMs,

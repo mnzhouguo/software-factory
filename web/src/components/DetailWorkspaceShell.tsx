@@ -11,7 +11,6 @@ export type DetailWorkspaceNavItem = {
 };
 
 export type DetailWorkspaceShellProps = {
-  /** 根节点 class，用于隐藏外壳标题栏等页面专属样式 */
   className?: string;
   backTo: string;
   backLabel: string;
@@ -40,7 +39,7 @@ function resolveSection(
 
 /**
  * 详情工作台外壳：一行标题栏（返回图标 + 标题 + 操作）+ 左侧分区导航。
- * 用于需求详情、Agent 档案等同构页面。
+ * 用于Agent 档案等同构页面。
  */
 export function DetailWorkspaceShell({
   className,

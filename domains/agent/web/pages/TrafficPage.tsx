@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert, Button, Checkbox, Popconfirm, Select } from "antd";
+import { Toolbar, Panel } from "@/components/ConsoleUI";
 import type { ColumnsType } from "antd/es/table";
 import { FactoryTable } from "@/components/FactoryTable";
 import { PrimaryPageShell } from "@/components/PrimaryPageShell";
@@ -66,16 +68,12 @@ export default function TrafficPage() {
     return () => window.clearInterval(id);
   }, [auto, refresh]);
 
-  const selected = useMemo(
-    () => items.find((i) => i.id === selectedId) || null,
-    [items, selectedId],
-  );
-
   const visible = useMemo(() => {
     if (!typeFilter) return items;
     return items.filter((i) => i.type === typeFilter);
   }, [items, typeFilter]);
 
+  const selected = visible.find((i) => i.id === selectedId) ?? visible[0];
   const types = useMemo(() => {
     const set = new Set(items.map((i) => i.type));
     return [...set].sort();
@@ -104,7 +102,7 @@ export default function TrafficPage() {
         render: (v: string) => <span className="mono">{v}</span>,
       },
       {
-        title: "Worker",
+        title: "节点",
         dataIndex: "workerId",
         width: "28%",
         ellipsis: true,
@@ -128,87 +126,52 @@ export default function TrafficPage() {
   }
 
   return (
-    <PrimaryPageShell title="通信监控" className="page">
-      {error && (
-        <div className="banner error" role="alert">
-          {error}
-        </div>
-      )}
-
-      <div
-        tabIndex={0}
-        className="panel"
-        style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}
-      >
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={includeHeartbeat}
-            onChange={(e) => setIncludeHeartbeat(e.target.checked)}
-          />
+    <PrimaryPageShell title="通信记录">
+      <Toolbar title="通信记录">
+        <Select
+          aria-label="执行节点"
+          style={{ width: 150 }}
+          value={workerFilter}
+          onChange={setWorkerFilter}
+          options={[
+            { value: "", label: "全部节点" },
+            ...workers.map((w) => ({
+              value: w.workerId,
+              label: w.name + (w.online ? "（在线）" : "（离线）"),
+            })),
+          ]}
+        />
+        <Select
+          aria-label="报文类型"
+          style={{ width: 150 }}
+          value={typeFilter}
+          onChange={setTypeFilter}
+          options={[{ value: "", label: "全部类型" }, ...types.map((value) => ({ value, label: value }))]}
+        />
+        <Checkbox checked={includeHeartbeat} onChange={(e) => setIncludeHeartbeat(e.target.checked)}>
           显示心跳
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={auto}
-            onChange={(e) => setAuto(e.target.checked)}
-          />
-          1.5s 自动刷新
-        </label>
-        <button type="button" onClick={() => void refresh()}>
-          立即刷新
-        </button>
-        <button type="button" onClick={() => void onClear()}>
-          清空
-        </button>
-        <label>
-          Worker{" "}
-          <select
-            value={workerFilter}
-            onChange={(e) => setWorkerFilter(e.target.value)}
-          >
-            <option value="">全部</option>
-            {workers.map((w) => (
-              <option key={w.workerId} value={w.workerId}>
-                {w.name} ({w.online ? "在线" : "离线"})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          类型{" "}
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-          >
-            <option value="">全部</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="muted">共 {visible.length} 条</span>
-      </div>
-
+        </Checkbox>
+        <Checkbox checked={auto} onChange={(e) => setAuto(e.target.checked)}>
+          自动刷新
+        </Checkbox>
+        <Button onClick={() => void refresh()}>刷新</Button>
+        <Popconfirm title="清空所有节点的通信记录？" onConfirm={onClear}>
+          <Button danger disabled={!items.length}>
+            清空
+          </Button>
+        </Popconfirm>
+      </Toolbar>
+      {error && <Alert type="error" showIcon message={error} />}
       <div className="split-workspace">
-        <div
-          className="panel"
-          style={{ marginBottom: 0, maxHeight: 620, overflow: "auto" }}
-        >
-          <div className="muted" style={{ marginBottom: 8 }}>
-            通信流水（新→旧）
-          </div>
+        <Panel title={"通信流水 · " + visible.length}>
           <FactoryTable<TrafficEntry>
             rowKey="id"
             columns={columns}
             dataSource={visible}
-            pagination={false}
+            pagination={{ pageSize: 10, showSizeChanger: false, hideOnSinglePage: true }}
             size="small"
             locale={{
-              emptyText: "暂无通信记录。启动 daemon 或发送任务后会出现。",
+              emptyText: "暂无通信记录。节点接入并发送报文后会显示在这里。",
             }}
             onRow={(row) => ({
               tabIndex: 0,
@@ -222,16 +185,12 @@ export default function TrafficPage() {
               },
               style: {
                 cursor: "pointer",
-                background: selectedId === row.id ? "#f0f5ff" : undefined,
+                background: selected?.id === row.id ? "#f0f5ff" : undefined,
               },
             })}
           />
-        </div>
-
-        <div tabIndex={0} className="panel" style={{ marginBottom: 0 }}>
-          <div className="muted" style={{ marginBottom: 8 }}>
-            报文内容
-          </div>
+        </Panel>
+        <Panel title="报文内容">
           {!selected ? (
             <div className="muted">点击左侧一条通信查看完整 JSON</div>
           ) : (
@@ -249,16 +208,12 @@ export default function TrafficPage() {
                   {selected.workerId ? ` · ${selected.workerId}` : ""}
                 </div>
               </div>
-              <pre
-                tabIndex={0}
-                className="term"
-                style={{ maxHeight: 520, margin: 0 }}
-              >
+              <pre tabIndex={0} className="term" style={{ maxHeight: 520, margin: 0 }}>
                 {JSON.stringify(selected.payload, null, 2)}
               </pre>
             </>
           )}
-        </div>
+        </Panel>
       </div>
     </PrimaryPageShell>
   );

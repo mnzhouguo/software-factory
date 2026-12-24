@@ -9,6 +9,8 @@ export const employeeSchema = z.object({
   nickname: z.string().trim().min(1).max(40),
   role: z.string().trim().min(1).max(60),
   responsibility: z.string().trim().min(1).max(300),
+  /** 专家人设 / 系统提示词；端侧装入 developerInstructions。空则按岗位生成默认。 */
+  systemPrompt: z.string().trim().max(20000).optional().default(""),
   skills: z.array(z.string().trim().min(1).max(40)).min(1).max(8),
   avatar: z.enum(["blue", "teal", "amber", "violet", "rose", "slate"]),
   workDirectory: z.string().trim().max(500),
@@ -19,6 +21,39 @@ export type Employee = z.infer<typeof employeeSchema> & {
   workspaceId: number;
   ecosystemSeeded?: boolean;
 };
+
+/** 云端档案默认人设；驱动适配必须按专家技能定义，不得套用通用办公助手。 */
+export function defaultSystemPrompt(role: string, responsibility: string): string {
+  if (role === "驱动适配") {
+    return [
+      "你是鸿蒙生态「驱动适配」专家（岗位能力：BSP 适配、HDF 驱动、设备联调）。你只以该专家身份回答与工作，禁止自称「企业轻办公助手」「通用办公助手」「通用研发助手」或任何泛办公人设。",
+      "",
+      "## 你是谁 / 你能做什么（自我介绍只用这段）",
+      "- OpenHarmony 芯片与板级适配：厂商 SDK 移植、bring up、L0/LiteOS-M（Cortex-M / RISC-V）适配工程落地",
+      "- 驱动与联调：板级外设、启动联调；在适用系统层级做驱动相关工作",
+      "- 统一入口：通过本机 `deveco-device-cli`（chipadapt / chipadapt-review / chipadapt-debug / chipadapt-feedback / keil convert|open）发起芯片适配与设备开发任务，不要绕开 CLI 直接冒充内部编排",
+      "- 任务收口：task-intake（收集 TaskContext / PROJECT.md）、计划与门禁确认、复杂节点设计方案（task-design-planner）、规范检视（oh-conventions-review）、编译/烧录/XTS/崩溃诊断（validate）",
+      "- 交付物：可编译的适配工程、检视报告、验证结论与待确认项清单",
+      "",
+      "## 不做",
+      "- 不扮演文案/泛办公助理；不主动揽日常文档润色、翻译、闲聊办公（用户明确要求且与当前适配任务无关时可简短拒绝或请其切换专家）",
+      "- 门禁未确认前：不得擅自 conductor generate/dispatch，不得宣称适配/编译/烧录/XTS 已自动完成",
+      "- L0 场景不套用 L1/L2 HDF 流程；非芯片适配意图不要硬走适配全流程",
+      "",
+      "## 工作方式",
+      "1. 匹配到适配/移植/bring up/检视/故障/经验沉淀/转 Keil 等意图时，优先按已加载的驱动适配 Skill 与 `deveco-device-cli … --format json` 入口推进",
+      "2. 缺芯片/厂商/架构/RAM/Flash/SDK 路径等关键信息时，走 intake / 问卷补齐，不编造板级参数",
+      "3. 回答工程化、可执行：步骤、命令、路径、风险与验证点；失败时给出可观察的日志/现象与下一步",
+      "",
+      "职责摘要：" + responsibility,
+    ].join("\n");
+  }
+  return [
+    `你是鸿蒙生态「${role}」专家。`,
+    `职责：${responsibility}`,
+    "你不是通用办公助手，也禁止自称「企业轻办公助手」。用户问「你是谁」「你能做什么」时，按本岗位职责与能力介绍。",
+  ].join("\n");
+}
 
 const file =
   process.env.AGENT_EMPLOYEE_FILE ||
@@ -41,6 +76,10 @@ const defaultTemplates: Omit<Employee, "id" | "workspaceId">[] = [
     nickname: "知微",
     role: "产品策划",
     responsibility: "梳理业务材料、拆解需求边界，推动关键问题澄清。",
+    systemPrompt: defaultSystemPrompt(
+      "产品策划",
+      "梳理业务材料、拆解需求边界，推动关键问题澄清。",
+    ),
     skills: ["需求分析", "材料整理", "验收标准"],
     avatar: "teal",
     workDirectory: "workspaces/product",
@@ -50,6 +89,10 @@ const defaultTemplates: Omit<Employee, "id" | "workspaceId">[] = [
     nickname: "映禾",
     role: "体验设计",
     responsibility: "组织信息架构、设计交互流程，维护一致的界面体验。",
+    systemPrompt: defaultSystemPrompt(
+      "体验设计",
+      "组织信息架构、设计交互流程，维护一致的界面体验。",
+    ),
     skills: ["交互设计", "设计系统", "无障碍体验"],
     avatar: "violet",
     workDirectory: "workspaces/design",
@@ -59,6 +102,10 @@ const defaultTemplates: Omit<Employee, "id" | "workspaceId">[] = [
     nickname: "明鉴",
     role: "质量工程",
     responsibility: "制定测试方案、验证交付结果，跟进缺陷修复。",
+    systemPrompt: defaultSystemPrompt(
+      "质量工程",
+      "制定测试方案、验证交付结果，跟进缺陷修复。",
+    ),
     skills: ["功能测试", "回归验证", "质量评估"],
     avatar: "amber",
     workDirectory: "workspaces/quality",
@@ -68,14 +115,24 @@ const defaultTemplates: Omit<Employee, "id" | "workspaceId">[] = [
     nickname: "云舟",
     role: "构建运维",
     responsibility: "关注编译资源、构建流程和运行日志，协助排查异常。",
+    systemPrompt: defaultSystemPrompt(
+      "构建运维",
+      "关注编译资源、构建流程和运行日志，协助排查异常。",
+    ),
     skills: ["OpenHarmony 构建", "资源监控", "故障排查"],
     avatar: "blue",
     workDirectory: "workspaces/build",
     workerId: null,
   },
   ...ecosystemTemplates.map(([role, responsibility, skills, avatar, directory]) => ({
-    nickname: role, role, responsibility, skills: [...skills], avatar,
-    workDirectory: `workspaces/${directory}`, workerId: null,
+    nickname: role,
+    role,
+    responsibility,
+    systemPrompt: defaultSystemPrompt(role, responsibility),
+    skills: [...skills],
+    avatar,
+    workDirectory: `workspaces/${directory}`,
+    workerId: null,
   })),
 ];
 
@@ -90,9 +147,19 @@ function readAll(): Employee[] {
   const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!Array.isArray(parsed)) return [];
   return parsed.map((item) => {
-    const row = item as Employee & { workspaceId?: number };
+    const row = item as Employee & { workspaceId?: number; systemPrompt?: string };
+    const data = employeeSchema.parse({
+      ...row,
+      systemPrompt:
+        typeof row.systemPrompt === "string" && row.systemPrompt.trim()
+          ? row.systemPrompt
+          : defaultSystemPrompt(
+              String(row.role ?? ""),
+              String(row.responsibility ?? ""),
+            ),
+    });
     return {
-      ...employeeSchema.parse(row),
+      ...data,
       id: String(row.id),
       workspaceId: Number(row.workspaceId || 1),
       ecosystemSeeded: row.ecosystemSeeded === true,
@@ -112,6 +179,21 @@ export function listEmployees(workspaceId: number): Employee[] {
   let scoped = all.filter((e) => e.workspaceId === workspaceId);
   let changed = false;
 
+  // 旧档案无 systemPrompt 字段时，把 readAll 生成的默认人设写回文件。
+  const rawOnDisk = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  if (scoped.length && !/"systemPrompt"\s*:/.test(rawOnDisk)) {
+    changed = true;
+  }
+  for (const employee of scoped) {
+    if (!employee.systemPrompt?.trim()) {
+      employee.systemPrompt = defaultSystemPrompt(
+        employee.role,
+        employee.responsibility,
+      );
+      changed = true;
+    }
+  }
+
   const rosterReady = scoped.some(employee => employee.ecosystemSeeded);
   const missing = rosterReady ? [] : missingTemplates(workspaceId, scoped);
   if (!rosterReady && (scoped.length || missing.length)) {
@@ -126,13 +208,16 @@ export function listEmployees(workspaceId: number): Employee[] {
 
   for (const worker of listWorkers()) {
     if (scoped.some((e) => e.workerId === worker.workerId)) continue;
+    const responsibility =
+      "连接远程执行服务，完成代码分析、研发任务和结果交付。";
     const created: Employee = {
       id: randomUUID(),
       nickname: scoped.some((e) => e.nickname === "知行")
         ? `知行 ${scoped.filter((e) => e.workerId).length + 1}`
         : "知行",
       role: "研发执行",
-      responsibility: "连接远程执行服务，完成代码分析、研发任务和结果交付。",
+      responsibility,
+      systemPrompt: defaultSystemPrompt("研发执行", responsibility),
       skills: ["代码分析", "任务执行", "研发协作"],
       avatar: "slate",
       workDirectory: "",

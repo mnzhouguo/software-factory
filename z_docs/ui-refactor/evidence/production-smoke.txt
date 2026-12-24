@@ -1,1 +1,0 @@
-Production smoke: 6 deep links, 4 JSON APIs, unknown API 404 and JS asset passed.

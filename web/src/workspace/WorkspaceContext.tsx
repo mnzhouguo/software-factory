@@ -1,22 +1,10 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import { setHttpWorkspaceId } from "@/api/http";
-import {
-  workspacesApi,
-  type Workspace,
-} from "@domains/workspace/api";
-
-const STORAGE_KEY = "oh.workspaceId";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { currentSpace, enterSpace } from "@/api/http";
+import { workspacesApi, type Workspace } from "@domains/workspace/api";
 
 type WorkspaceContextValue = {
+  platform: boolean;
+  admin: boolean;
   workspaces: Workspace[];
   current: Workspace | null;
   loading: boolean;
@@ -32,40 +20,21 @@ type WorkspaceContextValue = {
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
-function readStoredId(): number | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const n = Number(raw);
-    return Number.isInteger(n) && n > 0 ? n : null;
-  } catch {
-    return null;
-  }
-}
-
-function persistId(id: number) {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(id));
-  } catch {
-    /* ignore */
-  }
-}
-
-export function WorkspaceProvider({ children }: { children: ReactNode }) {
+export function WorkspaceProvider({
+  children,
+  platform,
+  admin,
+}: {
+  children: ReactNode;
+  platform: boolean;
+  admin: boolean;
+}) {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [currentId, setCurrentId] = useState<number | null>(readStoredId);
+  const currentId = currentSpace();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const current = useMemo(
-    () => workspaces.find((w) => w.id === currentId) || workspaces[0] || null,
-    [workspaces, currentId],
-  );
-
-  // Page effects must see the selected workspace on their first request.
-  useLayoutEffect(() => {
-    setHttpWorkspaceId(current?.id ?? null);
-  }, [current?.id]);
+  const current = useMemo(() => workspaces.find((w) => w.id === currentId) || null, [workspaces, currentId]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -73,12 +42,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     try {
       const { items } = await workspacesApi.list();
       setWorkspaces(items);
-      setCurrentId((prev) => {
-        if (prev && items.some((w) => w.id === prev)) return prev;
-        const stored = readStoredId();
-        if (stored && items.some((w) => w.id === stored)) return stored;
-        return items[0]?.id ?? null;
-      });
     } catch (err) {
       setError(String(err));
     } finally {
@@ -92,25 +55,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const switchWorkspace = useCallback(
     (id: number) => {
-      if (!workspaces.some((w) => w.id === id)) return;
-      setCurrentId(id);
-      persistId(id);
-      setHttpWorkspaceId(id);
+      if (!platform || !workspaces.some((w) => w.id === id)) return;
+      enterSpace(id);
     },
-    [workspaces],
+    [workspaces, platform],
   );
 
   const createWorkspace = useCallback(
-    async (input: {
-      name: string;
-      slug?: string;
-      description?: string | null;
-    }) => {
+    async (input: { name: string; slug?: string; description?: string | null }) => {
       const { item } = await workspacesApi.create(input);
       setWorkspaces((prev) => [...prev, item]);
-      setCurrentId(item.id);
-      persistId(item.id);
-      setHttpWorkspaceId(item.id);
       return item;
     },
     [],
@@ -118,6 +72,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      platform,
+      admin,
       workspaces,
       current,
       loading,
@@ -126,22 +82,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       switchWorkspace,
       createWorkspace,
     }),
-    [
-      workspaces,
-      current,
-      loading,
-      error,
-      refresh,
-      switchWorkspace,
-      createWorkspace,
-    ],
+    [platform, admin, workspaces, current, loading, error, refresh, switchWorkspace, createWorkspace],
   );
 
-  return (
-    <WorkspaceContext.Provider value={value}>
-      {children}
-    </WorkspaceContext.Provider>
-  );
+  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }
 
 export function useWorkspace() {

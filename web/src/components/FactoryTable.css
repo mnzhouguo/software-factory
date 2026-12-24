@@ -46,7 +46,7 @@
 .factory-pro-table .ant-table-thead > tr > th,
 .factory-table .ant-table-tbody > tr > td,
 .factory-pro-table .ant-table-tbody > tr > td {
-  padding: 8px 10px !important;
+  padding: 12px 10px !important;
 }
 
 .factory-table .ant-pagination,
@@ -68,7 +68,7 @@
 .factory-table .ant-table-placeholder > .ant-table-cell,
 .factory-pro-table .ant-table-placeholder > .ant-table-cell {
   border-bottom: 0 !important;
-  padding: 48px 12px !important;
+  padding: 10px 12px !important;
   white-space: normal;
   overflow: visible;
 }
@@ -79,17 +79,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 12px 4px;
+  padding: 4px 12px;
   text-align: center;
-}
-
-.factory-empty-rule {
-  width: 28px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--primary, #2458d3);
-  opacity: 0.45;
-  margin-bottom: 4px;
 }
 
 .factory-empty-title {

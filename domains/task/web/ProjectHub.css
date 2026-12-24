@@ -1,0 +1,208 @@
+.project-hub {
+  min-width: 0;
+  color: #192d4c;
+}
+.hub-line,
+.hub-board header,
+.hub-card footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.project-heading h2 {
+  min-width: 0;
+}
+.project-heading .console-toolbar > .ant-space {
+  flex-shrink: 0;
+}
+.project-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.project-name > a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: #354969;
+  font-size: 18px;
+  border-radius: var(--radius);
+}
+.project-name > a:hover {
+  background: #e3ebfb;
+  color: var(--primary);
+}
+.project-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.project-name .ant-btn {
+  color: #657895;
+  flex-shrink: 0;
+}
+.project-description {
+  max-width: 420px;
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.project-hub .ant-tabs-nav {
+  margin-bottom: 16px;
+}
+.project-hub .ant-tabs-tab {
+  font-size: 14px;
+  padding: 10px 3px;
+}
+.project-hub .ant-tabs-tab-active {
+  font-weight: 600;
+}
+.hub-line {
+  margin: 0 0 16px;
+  color: #677892;
+  font-size: 13px;
+}
+.hub-line > strong {
+  font-size: 18px;
+  color: #15294c;
+}
+.hub-line > :last-child {
+  margin-left: auto;
+}
+.hub-board,
+.hub-ai {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.hub-board section {
+  --tint: #5571ab;
+  min-height: clamp(330px, 50vh, 670px);
+  padding: 12px;
+  border: 1px solid #e0e7f2;
+  background: #eaf0f8;
+  border-radius: var(--radius);
+}
+.hub-board section[data-stage="doing"] {
+  --tint: #346bea;
+  background: #eaf1ff;
+}
+.hub-board section[data-stage="review"] {
+  --tint: #c68823;
+  background: #f5f1eb;
+}
+.hub-board section[data-stage="done"] {
+  --tint: #219579;
+  background: #e8f4f1;
+}
+.hub-board section.over {
+  outline: 2px dashed var(--tint);
+}
+.hub-board header {
+  height: 36px;
+  padding-left: 5px;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.hub-board header:before {
+  content: "";
+  background: var(--tint);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.hub-board header span:not(.anticon) {
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  background: #ffffffbd;
+  color: var(--tint);
+}
+.hub-board header button {
+  margin-left: auto;
+  color: #637590;
+}
+.hub-card {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #dfe6f0;
+  box-shadow: 0 2px 5px #21386506;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.hub-card[draggable="true"] {
+  cursor: grab;
+}
+.hub-card:hover {
+  border-color: var(--tint);
+  box-shadow: 0 5px 12px #1733650d;
+}
+.hub-card small {
+  font-size: 12px;
+  color: var(--tint);
+}
+.hub-card strong {
+  display: block;
+  margin: 10px 0 16px;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.hub-card p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #576781;
+}
+.hub-card footer {
+  justify-content: space-between;
+  font-size: 12px;
+  color: #5c6f8d;
+  flex-wrap: wrap;
+}
+.hub-card footer .ant-tag {
+  margin: 0;
+}
+.hub-blank {
+  padding: 30px 0;
+  border: 1px dashed #cbd6e4;
+  color: #6d7f97;
+  text-align: center;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.hub-ai {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 10px 0;
+}
+.hub-ai section {
+  padding: 24px;
+  border: 1px solid #e0e8f6;
+  background: #f6f8fb;
+  border-radius: var(--radius);
+}
+.hub-ai section > .anticon {
+  color: #305ede;
+  font-size: 24px;
+}
+.hub-ai h3 {
+  margin: 14px 0 10px;
+}
+.hub-ai p {
+  color: #536786;
+  line-height: 1.8;
+}

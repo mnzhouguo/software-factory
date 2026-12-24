@@ -1,91 +1,25 @@
-import { ecosystemPhase, ecosystemPhases } from "../../shared/ecosystem";
-import {
-  FolderOpenOutlined,
-  LinkOutlined,
-  SettingOutlined,
-  ArrowRightOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  LeftOutlined,
-  RightOutlined,
-  DeploymentUnitOutlined,
-  RocketOutlined,
-  CodeOutlined,
-  CompassOutlined,
-  SafetyCertificateOutlined,
-  GlobalOutlined,
-  TeamOutlined,
-} from "@ant-design/icons";
-import {
-  Alert,
-  Button,
-  Drawer,
-  Form,
-  Grid,
-  Input,
-  Modal,
-  Select,
-  Switch,
-  Spin,
-} from "antd";
-import { AgentPortrait } from "./AgentPortrait";
-import { ClusterCore } from "./ClusterCore";
+import { PlusOutlined } from "@ant-design/icons";
+import { Alert, Button, Form, Input, Modal, Select, Space, Switch } from "antd";
+import { Filter, Panel, Status, Toolbar } from "@/components/ConsoleUI";
+import { FactoryTable } from "@/components/FactoryTable";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  agentApi,
-  type DigitalEmployee,
-  type WorkerInfo,
-  type AgentRun,
-} from "../api";
+import { Link, useNavigate } from "react-router-dom";
+import { agentApi, type DigitalEmployee, type WorkerInfo, type AgentRun } from "../api";
 
-const zoneDeliverables: Record<string, string> = {
-  planning: "场景与方案",
-  development: "适配代码与应用包",
-  validation: "测试报告与送测资料",
-  delivery: "版本包与交付反馈",
-  growth: "伙伴贡献与市场反馈",
-};
-
-const phaseVisuals: Record<string, { icon: React.ReactNode; line?: string }> = {
-  planning: { icon: <CompassOutlined />, line: "M500 465V319" },
-  development: {
-    icon: <CodeOutlined />,
-    line: "M500 465Q580 465 620 404T677 382",
-  },
-  validation: {
-    icon: <SafetyCertificateOutlined />,
-    line: "M500 465Q580 465 628 580T680 660",
-  },
-  delivery: {
-    icon: <RocketOutlined />,
-    line: "M500 465Q420 465 372 580T320 660",
-  },
-  growth: {
-    icon: <GlobalOutlined />,
-    line: "M500 465Q420 465 380 404T261 382",
-  },
-  other: { icon: <TeamOutlined /> },
-};
-const statusLabels = {
-  busy: "执行中",
-  ready: "在线待命",
-  offline: "服务离线",
-  pending: "待接入",
-};
-const groups = [...ecosystemPhases, { id: "other", label: "其他 Agent" }];
 type ProfileForm = Omit<DigitalEmployee, "id" | "skills"> & { skills: string };
 export default function EmployeeTeam({
   workers,
   loading,
   onConfigure,
+  nodes,
   autoRefresh,
   onAutoRefreshChange,
   onRefresh,
 }: {
   workers: WorkerInfo[];
   loading: boolean;
-  onConfigure: (id: string) => void;
+  onConfigure?: (id: string) => void;
+  nodes: boolean;
   autoRefresh?: boolean;
   onAutoRefreshChange?: (value: boolean) => void;
   onRefresh?: () => void;
@@ -95,17 +29,17 @@ export default function EmployeeTeam({
   const [error, setError] = useState("");
   const [adding, setAdding] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [showDetail, setShowDetail] = useState(false);
-  const { xl } = Grid.useBreakpoint();
+  const [query, search] = useState("");
+  const [filter, setFilter] = useState("all");
   const [saving, setSaving] = useState(false);
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
   const [runs, setRuns] = useState<AgentRun[] | null>(null);
   const [form] = Form.useForm<ProfileForm>();
+  const showRuns = !!onConfigure && !nodes;
   const load = useCallback(async () => {
     try {
       const [profiles, tasks] = await Promise.all([
         agentApi.employees(),
-        agentApi.runs().catch(() => null),
+        showRuns ? agentApi.runs().catch(() => null) : null,
       ]);
       setEmployees(profiles.items);
       setRuns(tasks?.items || null);
@@ -115,21 +49,11 @@ export default function EmployeeTeam({
     } finally {
       setLoaded(true);
     }
-  }, []);
+  }, [showRuns]);
   useEffect(() => {
     void load();
   }, [load, workers]);
-  const runtime = (employee: DigitalEmployee) =>
-    workers.find((w) => w.workerId === employee.workerId);
-  const connected = employees.filter((e) => runtime(e)?.online);
-  const busy = connected.filter((e) => runtime(e)?.busy).length;
-  const teams = groups
-    .map((group) => ({
-      ...group,
-      members: employees.filter((e) => ecosystemPhase(e.role) === group.id),
-    }))
-    .filter((team) => team.members.length > 0);
-  const ordered = teams.flatMap((team) => team.members);
+  const runtime = (employee: DigitalEmployee) => workers.find((w) => w.workerId === employee.workerId);
   async function save() {
     try {
       const value = await form.validateFields();
@@ -144,336 +68,157 @@ export default function EmployeeTeam({
         workerId: value.workerId || null,
       });
       setAdding(false);
-      setSelectedEmployeeId(saved.id);
-      await load();
+      navigate("/agent/workers/" + encodeURIComponent(saved.id));
     } catch (err) {
-      if (!(err && typeof err === "object" && "errorFields" in err))
-        setError(`保存失败：${String(err)}`);
+      if (!(err && typeof err === "object" && "errorFields" in err)) setError(`保存失败：${String(err)}`);
     } finally {
       setSaving(false);
     }
   }
-  const selectedEmployee =
-    ordered.find((e) => e.id === selectedEmployeeId) || ordered[0];
-  const selectedWorker = selectedEmployee
-    ? runtime(selectedEmployee)
-    : undefined;
-  const activeRun =
-    selectedWorker &&
-    runs?.find(
-      (r) =>
-        r.workerId === selectedWorker.workerId &&
-        ["running", "queued", "dispatched"].includes(r.status),
-    );
-
-  const stateOf = (employee: DigitalEmployee) => {
-    const worker = runtime(employee);
-    return worker?.online
-      ? worker.busy
-        ? "busy"
-        : "ready"
-      : employee.workerId
-        ? "offline"
-        : "pending";
+  const stateOf = (e: DigitalEmployee) => {
+    const worker = runtime(e);
+    if (!worker?.online) return e.workerId ? "offline" : "unbound";
+    return worker.busy ? "running" : "online";
   };
-  const phase = selectedEmployee && ecosystemPhase(selectedEmployee.role);
-  const selectedGroup = teams.find((group) => group.id === phase);
-  const openProfile = (e: DigitalEmployee) =>
-    navigate("/agent/workers/" + encodeURIComponent(e.id));
-  const cycle = (step: number) => {
-    const i = ordered.indexOf(selectedEmployee);
-    setSelectedEmployeeId(
-      ordered[(i + step + ordered.length) % ordered.length].id,
-    );
-  };
-  const detail = selectedEmployee && (
-    <aside className="agent-inspector" aria-label="成员详情">
-      <div className="agent-showcase">
-        <div className="inspector-heading">
-          <span>{selectedGroup?.label}</span>
-          <div>
-            <button
-              type="button"
-              disabled={ordered.length < 2}
-              aria-label="上一位 Agent"
-              onClick={() => cycle(-1)}
-            >
-              <LeftOutlined />
-            </button>
-            <button
-              type="button"
-              disabled={ordered.length < 2}
-              aria-label="下一位 Agent"
-              onClick={() => cycle(1)}
-            >
-              <RightOutlined />
-            </button>
-          </div>
-        </div>
-        <div className="inspector-portrait" key={selectedEmployee.id}>
-          <AgentPortrait employee={selectedEmployee} />
-        </div>
-        <h2>{selectedEmployee.role} Agent</h2>
-        <span className="agent-status" data-state={stateOf(selectedEmployee)}>
-          <i />
-          {statusLabels[stateOf(selectedEmployee)]}
-        </span>
-      </div>
-      <div className="agent-info">
-        <section>
-          <h3>职责与能力</h3>
-          <p>{selectedEmployee.responsibility}</p>
-          <div className="agent-skills">
-            {selectedEmployee.skills.map((skill, i) => (
-              <span key={i}>{skill}</span>
-            ))}
-          </div>
-        </section>
-        <section>
-          <h3>
-            当前任务{" "}
-            {selectedWorker?.online && (
-              <button type="button" onClick={() => navigate("/agent/runs")}>
-                任务调度 <ArrowRightOutlined />
-              </button>
-            )}
-          </h3>
-          <p>
-            {activeRun?.prompt ||
-              (selectedWorker?.busy
-                ? runs === null
-                  ? "暂时无法读取任务信息"
-                  : "正在执行，暂无对应任务记录"
-                : selectedWorker?.online
-                  ? "在线待命，暂无执行中的任务。"
-                  : selectedEmployee.workerId
-                    ? "服务离线，等待重新连接。"
-                    : "尚未绑定执行服务，可在档案中选择远程服务。")}
-          </p>
-        </section>
-        <section className="agent-environment">
-          <h3>
-            <FolderOpenOutlined /> 工作目录
-          </h3>
-          <code>
-            {selectedWorker?.workDirectory ||
-              selectedEmployee.workDirectory ||
-              "未设置"}
-          </code>
-          {selectedEmployee.workDirectory && !selectedWorker?.workDirectory && (
-            <small>档案路径，尚未在远端确认</small>
-          )}
-          <h3>
-            <LinkOutlined /> 远程服务
-          </h3>
-          <p>{selectedWorker?.name || selectedEmployee.workerId || "未绑定"}</p>
-          {selectedWorker && (
-            <small>
-              {selectedWorker.workerId}
-              {selectedWorker.lastSeenAt &&
-                "　最近心跳 " +
-                  new Date(selectedWorker.lastSeenAt).toLocaleTimeString(
-                    "zh-CN",
-                  )}
-            </small>
-          )}
-        </section>
-      </div>
-      <div className="agent-detail-actions">
-        <Button type="primary" onClick={() => openProfile(selectedEmployee)}>
-          Agent 档案 <ArrowRightOutlined />
-        </Button>
-        <Button
-          icon={<SettingOutlined />}
-          disabled={!selectedWorker}
-          onClick={() => {
-            if (selectedWorker) {
-              setShowDetail(false);
-              onConfigure(selectedWorker.workerId);
-            }
-          }}
-        >
-          执行配置
-        </Button>
-      </div>
-    </aside>
+  const match = (s: string) => s.toLowerCase().includes(query.trim().toLowerCase());
+  const configured = employees.filter((e) => runtime(e)?.online).length;
+  const filtered = employees.filter(
+    (e) =>
+      (filter === "all" || stateOf(e) === filter) &&
+      match([e.role, e.skills.join(" "), e.workerId].join(" ")),
   );
-  const mapTeams = teams.filter((t) => t.id !== "other");
-  const extra = teams.find((t) => t.id === "other");
-  function renderGroup(team: (typeof teams)[number]) {
-    const { id, label, members } = team;
-    return (
-      <section
-        key={id}
-        className={"cluster-group phase-" + id}
-        aria-label={label}
-      >
-        <h3>
-          {phaseVisuals[id].icon}
-          {label}
-        </h3>
-        <div className="cluster-members">
-          {members.map((employee) => {
-            const state = stateOf(employee);
-            return (
-              <button
-                type="button"
-                className="cluster-member"
-                key={employee.id}
-                data-state={state}
-                aria-pressed={selectedEmployee?.id === employee.id}
-                aria-label={employee.role + " Agent，" + statusLabels[state]}
-                title={
-                  employee.role + " · " + statusLabels[state] + "，双击打开档案"
-                }
-                onClick={() => {
-                  setSelectedEmployeeId(employee.id);
-                  if (!xl) setShowDetail(true);
-                }}
-                onDoubleClick={() => openProfile(employee)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    openProfile(employee);
-                  }
-                }}
-              >
-                <span className="agent-orb">
-                  <AgentPortrait employee={employee} />
-                  <i />
-                </span>
-                <span className="cluster-role">{employee.role}</span>
-              </button>
-            );
-          })}
-        </div>
-        {zoneDeliverables[id] && <p>{zoneDeliverables[id]}</p>}
-      </section>
-    );
-  }
   return (
     <>
-      {error && (
-        <Alert
-          type="error"
-          message={error}
-          showIcon
-          action={<Button onClick={() => void load()}>重试</Button>}
+      <Toolbar
+        title={nodes ? "节点与模型" : "Agent 管理"}
+        source={{ loading, error, refresh: () => onRefresh?.() }}
+      >
+        <Switch
+          checked={autoRefresh}
+          onChange={onAutoRefreshChange}
+          checkedChildren="自动更新"
+          unCheckedChildren="暂停更新"
         />
-      )}
-      <div className="cluster-workspace">
-        <section className="cluster-board" aria-label="Agent 集群">
-          <header className="cluster-toolbar">
-            <h2>
-              <DeploymentUnitOutlined />
-              鸿蒙生态集群
-            </h2>
-            <div className="cluster-controls">
-              {onAutoRefreshChange && (
-                <label>
-                  <Switch
-                    size="small"
-                    checked={autoRefresh}
-                    aria-label="实时更新"
-                    onChange={onAutoRefreshChange}
-                  />
-                  实时更新
-                </label>
-              )}
-              <button
-                className="cluster-refresh"
-                type="button"
-                disabled={loading}
-                onClick={onRefresh}
-                aria-label="立即刷新"
-                title="立即刷新"
-              >
-                <ReloadOutlined />
-              </button>
-              <Button icon={<PlusOutlined />} onClick={() => setAdding(true)}>
-                添加 Agent
-              </Button>
-            </div>
-          </header>
-          {!loaded ? (
-            <div className="cluster-empty">
-              <Spin />
-            </div>
-          ) : !employees.length ? (
-            <div className="cluster-empty">暂无成员，请添加 Agent。</div>
-          ) : (
-            <>
-              {mapTeams.length > 0 && (
-                <div
-                  className={
-                    "cluster-map" +
-                    (mapTeams.length < 4 ||
-                    mapTeams.some((t) => t.members.length > 3)
-                      ? " compact-map"
-                      : "")
-                  }
-                >
-                  <div className="cluster-orbits" aria-hidden="true" />
-                  <svg
-                    className="cluster-links"
-                    viewBox="0 0 1000 1000"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      className="cluster-floor"
-                      d="M0 224H1000 M0 265H1000 M0 313H1000 M0 370H1000 M0 438H1000 M0 520H1000 M0 621H1000 M0 747H1000 M0 906H1000"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                    {mapTeams.map((t) => (
-                      <path
-                        key={t.id}
-                        d={phaseVisuals[t.id].line}
-                        vectorEffect="non-scaling-stroke"
-                        className={phase === t.id ? "active" : ""}
-                      />
-                    ))}
-                  </svg>
-                  <div className="cluster-hub">
-                    <ClusterCore />
-                    <strong>{employees.length} 位 Agent</strong>
-                    <span>
-                      {connected.length} 在线　{busy} 执行中
-                    </span>
-                  </div>
-                  {mapTeams.map(renderGroup)}
-                </div>
-              )}
-              {extra && renderGroup(extra)}
-              <footer className="cluster-legend">
-                {Object.entries(statusLabels).map(([state, label]) => (
-                  <span className="agent-status" key={state} data-state={state}>
-                    <i />
-                    {label}{" "}
-                    <b>
-                      {employees.filter((e) => stateOf(e) === state).length}
-                    </b>
-                  </span>
-                ))}
-              </footer>
-            </>
-          )}
-        </section>
-        {xl ? (
-          detail
-        ) : (
-          <Drawer
-            title="成员详情"
-            placement="right"
-            width={370}
-            className="agent-detail-drawer"
-            open={showDetail}
-            onClose={() => setShowDetail(false)}
-          >
-            {detail}
-          </Drawer>
+        <Filter hint={nodes ? "搜索执行节点" : "搜索岗位、技能或节点"} value={query} change={search} />
+        {!nodes && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
+            添加 Agent
+          </Button>
         )}
-      </div>
+      </Toolbar>
+      {nodes ? (
+        <Panel title={"执行节点 · " + workers.length} action={<Link to="/agent/runs">运行调度</Link>}>
+          <FactoryTable
+            rowKey="workerId"
+            dataSource={workers.filter((w) => match(w.name + " " + w.workerId))}
+            locale={{ emptyText: "暂无接入的远程执行节点" }}
+            columns={[
+              {
+                title: "节点",
+                render: (_, w) => (
+                  <>
+                    <strong>{w.name}</strong>
+                    <span className="console-sub">{w.workerId}</span>
+                  </>
+                ),
+              },
+              {
+                title: "关联 Agent",
+                render: (_, w) => employees.find((a) => a.workerId === w.workerId)?.role || "未绑定",
+              },
+              {
+                title: "状态",
+                width: 106,
+                render: (_, w) => <Status value={w.online ? (w.busy ? "running" : "online") : "offline"} />,
+              },
+              { title: "生效模型", render: (_, w) => w.cliConfigApplied?.model || "未上报" },
+              {
+                title: "最后心跳",
+                width: 176,
+                render: (_, w) => (w.lastSeenAt ? new Date(w.lastSeenAt).toLocaleString("zh-CN") : "—"),
+              },
+              {
+                title: "操作",
+                width: 104,
+                render: (_, w) => (
+                  <Button type="link" onClick={() => onConfigure?.(w.workerId)}>
+                    执行配置
+                  </Button>
+                ),
+              },
+            ]}
+          />
+        </Panel>
+      ) : (
+        <Panel
+          title={"岗位档案 · " + employees.length}
+          action={
+            <Space size={18}>
+              <span className="console-note">
+                {configured} 个在线 · {employees.filter((e) => !e.workerId).length} 个未绑定
+              </span>
+              <Select
+                aria-label="服务状态"
+                value={filter}
+                onChange={setFilter}
+                style={{ width: 128 }}
+                options={[
+                  { label: "全部状态", value: "all" },
+                  { label: "在线", value: "online" },
+                  { label: "执行中", value: "running" },
+                  { label: "离线", value: "offline" },
+                  { label: "未绑定", value: "unbound" },
+                ]}
+              />
+            </Space>
+          }
+        >
+          <FactoryTable
+            rowKey="id"
+            loading={!loaded}
+            dataSource={filtered}
+            columns={[
+              {
+                title: "Agent 岗位",
+                width: 162,
+                render: (_, e) => (
+                  <Link className="console-title" to={"/agent/workers/" + encodeURIComponent(e.id)}>
+                    {e.role}
+                  </Link>
+                ),
+              },
+              { title: "能力", render: (_, e) => e.skills.join("、") },
+              { title: "执行节点", render: (_, e) => runtime(e)?.name || e.workerId || "—" },
+              { title: "状态", width: 90, render: (_, e) => <Status value={stateOf(e)} /> },
+              {
+                title: "当前任务",
+                width: 135,
+                render: (_, e) =>
+                  e.workerId
+                    ? runs?.find(
+                        (r) =>
+                          r.workerId === e.workerId && ["running", "queued", "dispatched"].includes(r.status),
+                      )?.prompt || "—"
+                    : "—",
+              },
+              {
+                title: "操作",
+                width: 164,
+                render: (_, e) => (
+                  <Space>
+                    <Link to={"/agent/workers/" + encodeURIComponent(e.id)}>管理档案</Link>
+                    {onConfigure && runtime(e) && (
+                      <Button type="link" onClick={() => onConfigure(e.workerId!)}>
+                        执行配置
+                      </Button>
+                    )}
+                  </Space>
+                ),
+              },
+            ]}
+          />
+        </Panel>
+      )}
       <Modal
         title="添加 Agent"
         open={adding}
@@ -484,6 +229,7 @@ export default function EmployeeTeam({
         cancelText="取消"
         destroyOnHidden
       >
+        {error && <Alert message={error} type="error" />}
         <Form
           form={form}
           clearOnDestroy
@@ -493,10 +239,7 @@ export default function EmployeeTeam({
           <Form.Item
             name="role"
             label="岗位名称"
-            rules={[
-              { required: true, whitespace: true, message: "请输入岗位名称" },
-              { max: 60 },
-            ]}
+            rules={[{ required: true, whitespace: true, message: "请输入岗位名称" }, { max: 60 }]}
           >
             <Input maxLength={60} />
           </Form.Item>
@@ -515,10 +258,7 @@ export default function EmployeeTeam({
           <Form.Item
             name="responsibility"
             label="岗位职责"
-            rules={[
-              { required: true, whitespace: true, message: "请说明专责范围" },
-              { max: 300 },
-            ]}
+            rules={[{ required: true, whitespace: true, message: "请说明专责范围" }, { max: 300 }]}
           >
             <Input.TextArea rows={3} maxLength={300} />
           </Form.Item>
@@ -538,13 +278,9 @@ export default function EmployeeTeam({
                     .split(/[、,，\n]/)
                     .map((s) => s.trim())
                     .filter(Boolean);
-                  return skills.length > 0 &&
-                    skills.length <= 8 &&
-                    skills.every((s) => s.length <= 40)
+                  return skills.length > 0 && skills.length <= 8 && skills.every((s) => s.length <= 40)
                     ? Promise.resolve()
-                    : Promise.reject(
-                        new Error("请填写 1–8 项能力，每项不超过 40 字"),
-                      );
+                    : Promise.reject(new Error("请填写 1–8 项能力，每项不超过 40 字"));
                 },
               },
             ]}
@@ -558,18 +294,12 @@ export default function EmployeeTeam({
           >
             <Input maxLength={500} placeholder="例如 /workspace/product" />
           </Form.Item>
-          <Form.Item
-            name="workerId"
-            label="绑定远程服务"
-            extra="可暂不连接。每个远程服务只属于一位Agent。"
-          >
+          <Form.Item name="workerId" label="绑定远程服务" extra="可暂不连接。每个远程服务只属于一位Agent。">
             <Select
               allowClear
               placeholder="暂不连接"
               options={workers
-                .filter(
-                  (w) => !employees.some((e) => e.workerId === w.workerId),
-                )
+                .filter((w) => !employees.some((e) => e.workerId === w.workerId))
                 .map((w) => ({
                   value: w.workerId,
                   label: `${w.name}（${w.online ? "在线" : "离线"}）`,
