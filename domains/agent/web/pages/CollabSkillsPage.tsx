@@ -147,7 +147,7 @@ export default function CollabSkillsPage() {
     form.setFieldsValue({
       name: "",
       description: "",
-      category: "鸿蒙",
+      category: "",
       content: "",
       enabled: true,
     });
@@ -408,7 +408,7 @@ export default function CollabSkillsPage() {
                           { max: 120 },
                         ]}
                       >
-                        <Input placeholder="例如：鸿蒙政策核验" maxLength={120} />
+                        <Input placeholder="例如：项目风险分析" maxLength={120} />
                       </Form.Item>
                       <Form.Item name="category" label="分类">
                         <Input placeholder="例如：政策研究" maxLength={60} />

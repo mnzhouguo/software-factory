@@ -48,6 +48,12 @@ export type PlanCard = {
   due?: string | null;
   updated: number;
 };
+export type ProjectBinding = {
+  experts: string[]
+  skills: string[]
+  connectors: string[]
+  members: string[]
+}
 export type TeamProject = Item & {
   plans: PlanCard[];
   canManage: boolean;
@@ -56,10 +62,11 @@ export type TeamProject = Item & {
   approved: boolean;
   tester: string;
   developer: string;
-  agent: string;
+  binding?: ProjectBinding & { enabled: boolean };
   created: number;
   criteria: string[];
   capabilityVersion: number | null;
+  canExecute?: boolean;
   events: {
     op: string;
     actor: string;
@@ -93,6 +100,10 @@ export type Team = {
   me: string;
   people: Person[];
   agents: { id: string; role: string; skills: string[]; responsibility: string }[];
+  catalog: {
+    skills: Record<string, { name: string; description: string }>;
+    connectors: Record<string, { name: string; description: string }>;
+  };
   projects: TeamProject[];
 };
 

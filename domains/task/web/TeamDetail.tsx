@@ -3,17 +3,16 @@ import {
   HistoryOutlined,
   TeamOutlined,
   RobotOutlined,
-  ToolOutlined,
-  ApiOutlined,
   ProjectOutlined,
   CheckSquareOutlined,
   FolderOpenOutlined,
 } from "@ant-design/icons";
+import ProjectCapabilities from "./ProjectCapabilities";
 import ProjectMembers from "./ProjectMembers";
 import PlanBoard from "./PlanBoard";
 import "./ProjectHub.css";
 import { useState } from "react";
-import { Alert, Button, Drawer, Tag, Empty, Input, List, Modal, Space, Tabs, App } from "antd";
+import { Alert, Button, Drawer, Input, List, Modal, Space, Tabs, App } from "antd";
 import { FactoryTable } from "@/components/FactoryTable";
 import { Panel, Status } from "@/components/ConsoleUI";
 import { apiFetch } from "@/api/http";
@@ -34,7 +33,7 @@ const actions: Record<string, string> = {
   capabilities: "调整能力授权",
   finish: "执行结束",
   upload: "共享成果",
-  verify: "提交测试",
+  verify: "提交验证",
   accept: "验收通过",
   return: "退回整改",
 };
@@ -79,7 +78,7 @@ export default function TeamDetail({
   const { person, staff } = data;
   const owner = p.canManage;
 
-  const [decision, confirm] = useState<{ op: string; title: string; rev: number; enabled?: boolean }>();
+  const [decision, confirm] = useState<{ op: string; title: string; rev: number }>();
   const [reason, setReason] = useState("");
   const [error, fail] = useState("");
   const [busy, save] = useState(false);
@@ -87,14 +86,14 @@ export default function TeamDetail({
   const test = p.events.find(
     (e) => e.op === "verify" && build && e.detail.build === build.id && e.detail.digest === build.digest,
   )?.detail;
-  function action(op: string, title: string, enabled?: boolean) {
+  function action(op: string, title: string) {
     return (
       <Button
-        type={op === "capabilities" || op === "return" ? "default" : "primary"}
+        type={op === "return" ? "default" : "primary"}
         onClick={() => {
           fail("");
           setReason("");
-          confirm({ title, op, rev: p.rev, enabled });
+          confirm({ title, op, rev: p.rev });
         }}
       >
         {title}
@@ -105,7 +104,7 @@ export default function TeamDetail({
     if (!decision) return;
     save(true);
     try {
-      await team({ op: decision.op, project: p.id, rev: decision.rev, enabled: decision.enabled, reason });
+      await team({ op: decision.op, project: p.id, rev: decision.rev, reason });
       confirm(undefined);
       message.success("项目已更新");
       refresh();
@@ -134,7 +133,6 @@ export default function TeamDetail({
     setParams(next, { replace: true });
   }
   const writable = owner && p.phase !== "archived";
-  const agent = staff.agents.find((a) => a.id === p.agent);
   return (
     <div className="project-hub">
       <Tabs
@@ -145,53 +143,7 @@ export default function TeamDetail({
             key: "ai",
             label: "AI 能力",
             icon: <RobotOutlined />,
-            children: (
-              <Panel
-                title="项目 AI 能力"
-                action={
-                  <Space>
-                    <Tag color={p.capabilityVersion ? "green" : "default"}>
-                      {p.capabilityVersion ? "已启用" : "未启用"}
-                    </Tag>
-                    {writable &&
-                      p.agent &&
-                      p.phase !== "done" &&
-                      action(
-                        "capabilities",
-                        p.capabilityVersion ? "停用能力" : "恢复能力",
-                        !p.capabilityVersion,
-                      )}
-                  </Space>
-                }
-              >
-                {p.agent ? (
-                  <div className="hub-ai">
-                    <section>
-                      <RobotOutlined />
-                      <h3>{agent?.role || "Agent 不可用"}</h3>
-                      <p>{agent?.responsibility || "执行项目开发和编译任务"}</p>
-                      {agent?.skills?.map((s) => (
-                        <Tag key={s}>{s}</Tag>
-                      ))}
-                    </section>
-                    <section>
-                      <ToolOutlined />
-                      <h3>项目技能</h3>
-                      <p>开发 · 横竖屏适配</p>
-                      <p>测试与验收 · 真机核验</p>
-                    </section>
-                    <section>
-                      <ApiOutlined />
-                      <h3>连接器与执行</h3>
-                      <p>开发 · 项目查询</p>
-                      <p>返工授权 · {p.approved ? "已预授权" : "逐次确认"}</p>
-                    </section>
-                  </div>
-                ) : (
-                  <Empty description="完善项目后可配置执行能力" />
-                )}
-              </Panel>
-            ),
+            children: <ProjectCapabilities project={p} data={data} refresh={refresh} />,
           },
           {
             key: "plans",
@@ -211,7 +163,7 @@ export default function TeamDetail({
                     <Space>
                       <Status value={p.phase === "pending" ? "authorize" : p.phase} />
                       {writable &&
-                        p.capabilityVersion &&
+                        p.canExecute &&
                         ["pending", "paused", "failed", "interrupted"].includes(p.phase) &&
                         action("authorize", "授权开工")}
                     </Space>
@@ -226,7 +178,7 @@ export default function TeamDetail({
                       {
                         title: "阶段",
                         width: 124,
-                        render: (_, __, i) => ["01 开发", "02 测试", "03 验收"][i],
+                        render: (_, __, i) => ["01 执行", "02 验证", "03 验收"][i],
                       },
                       { title: "任务", dataIndex: "title" },
                       { title: "责任人", width: 180, render: (_, t) => person(t.assignee) },
@@ -253,7 +205,7 @@ export default function TeamDetail({
                   />
                   {test?.report && (
                     <p className="console-copy">
-                      {test.device} · {test.system}　{test.report}
+                      {[test.device, test.system, test.report].filter(Boolean).join(" · ")}
                     </p>
                   )}
                   <List

@@ -15,7 +15,7 @@ test("digital team persists profiles and validates employee identity", async () 
     const { listEmployees, saveEmployee } =
       await import("../domains/agent/server/employees.js");
     const items = listEmployees(WS_A);
-    assert.equal(items.length, 13);
+    assert.equal(items.length, 4);
     assert.ok(
       items.every(
         (e) =>
@@ -58,7 +58,7 @@ test("digital team persists profiles and validates employee identity", async () 
       workDirectory: first.workDirectory,
       workerId: "isolated-test-worker",
     });
-    assert.equal(listEmployees(WS_A).length, 14);
+    assert.equal(listEmployees(WS_A).length, 5);
     assert.throws(
       () =>
         saveEmployee(WS_A, null, {
@@ -87,7 +87,7 @@ test("digital team persists profiles and validates employee identity", async () 
     );
 
     const wsB = listEmployees(WS_B);
-    assert.equal(wsB.length, 13);
+    assert.equal(wsB.length, 4);
     assert.ok(wsB.every((e) => e.workspaceId === WS_B));
     assert.ok(
       !wsB.some((e) => e.id === first.id),
@@ -107,6 +107,11 @@ test("digital team persists profiles and validates employee identity", async () 
     assert.equal(worker.busy, false);
     assert.equal(heartbeat(worker.workerId, true)?.busy, true);
     assert.equal(heartbeat(worker.workerId, false)?.busy, false);
+    const manualSpace = 3;
+    fs.writeFileSync(`${process.env.AGENT_EMPLOYEE_FILE}.${manualSpace}.manual`, "");
+    assert.deepEqual(listEmployees(manualSpace), []);
+    const added = saveEmployee(manualSpace, null, { ...first, workerId: null });
+    assert.deepEqual(listEmployees(manualSpace).map((e) => e.id), [added.id]);
     listEmployees(WS_A);
     assert.ok(
       listEmployees(WS_A).some((e) => e.workerId === worker.workerId),

@@ -22,7 +22,7 @@ const skillBody = z.object({
 const connectorBody = z.object({
   name: nameSchema,
   description: descSchema,
-  kind: z.string().trim().max(60).default('harmony'),
+  kind: z.string().trim().max(60).default('mcp'),
   endpoint: z
     .union([
       z.literal(''),
@@ -57,7 +57,7 @@ export async function ensureCollabCatalogSchema(): Promise<void> {
     id CHAR(36) NOT NULL,
     name VARCHAR(120) NOT NULL,
     description VARCHAR(500) NOT NULL,
-    kind VARCHAR(60) NOT NULL DEFAULT 'harmony',
+    kind VARCHAR(60) NOT NULL DEFAULT 'mcp',
     endpoint VARCHAR(2048) NOT NULL DEFAULT '',
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     created_at BIGINT NOT NULL,

@@ -1,3 +1,4 @@
+import { projectCatalog } from './capabilities.js'
 import { assetIndex, AssetError, projectAsset, assetSchema } from './assets.js'
 import { team, ensureTeamSchema, requireConsole, projectGrants } from './team.js'
 import { Router } from 'express'
@@ -69,7 +70,7 @@ const task = z.object({
   due: z.string().datetime(),
   mode: z.enum(['auto', 'guided', 'manual']),
   depends: z.array(z.string().uuid()).max(50).default([]),
-  skill: z.enum(['harmony-policy', 'digest']).default('digest'),
+  skill: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64).default('digest'),
   repeatDays: z.number().int().min(0).max(365).default(0),
 })
 type Event = { at: number; actor: string; action: string; text: string }
@@ -205,26 +206,15 @@ workRouter.post(
           'SELECT body FROM work_projects WHERE workspace_id=?',
           [workspace],
         )
-        const [connectorRows] = await db.query<RowDataPacket[]>(
-          "SELECT id,name,description,kind FROM collab_connectors WHERE workspace_id=? AND enabled=1 AND endpoint<>''",
+        const catalog = await projectCatalog(db, workspace)
+        const [published] = await db.query<RowDataPacket[]>(
+          'SELECT agent_id,action,published_name AS name FROM agent_skills WHERE workspace_id=? AND published_version IS NOT NULL',
           [workspace],
         )
-        const [skillRows] = await db.query<RowDataPacket[]>(
-          'SELECT id,name,description,category FROM collab_skills WHERE workspace_id=? AND enabled=1',
-          [workspace],
-        )
-        const connectorsById = Object.fromEntries(
-          connectorRows.map((r) => [
-            r.id,
-            { id: r.id, name: r.name, description: r.description, kind: r.kind },
-          ]),
-        )
-        const skillsById = Object.fromEntries(
-          skillRows.map((r) => [
-            r.id,
-            { id: r.id, name: r.name, description: r.description, category: r.category },
-          ]),
-        )
+        const positions = agents.map(a => ({
+          ...a,
+          actions: published.filter(row => row.agent_id === a.id).map(({ action, name }) => ({ action, name })),
+        }))
         const projects: Project[] = rows
           .map((row) => {
             const p = normalize(JSON.parse(row.body) as Project, now)
@@ -245,7 +235,7 @@ workRouter.post(
         result =
           !consoleScope && !projects.length
             ? { me, projects, agents: [], catalog: { skills: {}, connectors: {} } }
-            : { me, projects, agents, catalog: { connectors: connectorsById, skills: skillsById } }
+            : { me, projects, agents: positions, catalog }
       } else if (b.op === 'create') {
         if (!account?.admin) {
           await db.rollback()
@@ -377,6 +367,13 @@ workRouter.post(
           check(owner)
           const data = task.parse(b)
           check(allowed(data.agent) && p.members.includes(data.assignee), '请选择项目成员与有效岗位')
+          if (data.skill !== 'digest') {
+            const [rows] = await db.query<RowDataPacket[]>(
+              'SELECT 1 FROM agent_skills WHERE workspace_id=? AND agent_id=? AND action=? AND published_version IS NOT NULL',
+              [workspace, data.agent, data.skill],
+            )
+            check(rows.length, '所选岗位未发布该技能')
+          }
           check(
             data.depends.every((id) => p.tasks.some((t) => t.id === id)),
             '前置任务必须属于当前项目',
@@ -411,6 +408,7 @@ workRouter.post(
               'SELECT published_content AS content,published_version AS version FROM agent_skills WHERE workspace_id=? AND agent_id=? AND action=? AND published_version IS NOT NULL',
               [workspace, t.agent, t.skill],
             )
+            check(t.skill === 'digest' || skills.length, '该技能已停用，请重新选择')
             t.status = 'running'
             t.device = device
             t.lease = randomUUID()

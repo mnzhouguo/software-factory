@@ -8,7 +8,7 @@ import { z } from 'zod'
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise'
 import { ROOT } from '../../../server/src/config.js'
 import { getPool } from '../../../server/src/db/pool.js'
-import { listEmployees } from '../../agent/server/employees.js'
+import { availableBinding, bindingSchema, lastBinding, projectCatalog, projectExperts } from './capabilities.js'
 
 const derive = promisify(scrypt)
 const hash = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
@@ -176,7 +176,8 @@ async function projects(db: PoolConnection, space: number, user: RowDataPacket, 
        OR (? AND (p.developer=? OR p.tester=? OR EXISTS (SELECT 1 FROM team_members tm WHERE tm.project=p.id AND tm.member=?)))) ORDER BY created DESC`,
     [space, !!user.admin && !memberView, me, me, !consoleView, me, me, me],
   )
-  const agents = candidates(space)
+  const agents = projectExperts(space)
+  const catalog = await projectCatalog(db, space)
   for (const p of items) {
     const [members] = await db.query<RowDataPacket[]>('SELECT member FROM team_members WHERE project=?', [
       p.id,
@@ -197,26 +198,32 @@ async function projects(db: PoolConnection, space: number, user: RowDataPacket, 
       'SELECT * FROM team_events WHERE project=? ORDER BY rev DESC',
       [p.id],
     )
-    const release = events.find((e) => e.op === 'capabilities')
-    p.capabilityVersion = release?.detail.enabled === false ? null : 1
-    p.events = events
+    const binding = lastBinding(p, events)
+    const available = availableBinding(binding, agents, catalog)
+    const recipients = binding.members.filter(id => p.members.includes(id))
+    const enabled = binding.enabled && p.phase !== 'archived' && recipients.length > 0 &&
+      !!(available.experts.length || available.skills.length || available.connectors.length)
+    if (consoleView && p.canManage) {
+      p.binding = { ...binding, members: recipients }
+      p.canExecute = enabled && recipients.includes(p.developer) && available.experts.length > 0
+    }
+    delete p.agent
+    const granted = enabled && recipients.includes(me)
+    p.capabilityVersion = (consoleView ? enabled : granted) ? binding.version : null
+    p.experts = granted ? available.experts.map(id => ({ id, agentId: id })) : []
+    p.skills = granted ? available.skills : []
+    p.connectors = granted ? available.connectors : []
+    p.events = events.map(e => {
+      if (e.op === 'capabilities') return { ...e, detail: { enabled: e.detail.enabled, phase: e.detail.phase } }
+      if (e.op === 'create' || e.op === 'configure') return { ...e, detail: { planner: e.detail.planner } }
+      if (e.op === 'claim') return { ...e, detail: { run: e.detail.run, phase: e.detail.phase } }
+      return e
+    })
     const [files] = await db.query<RowDataPacket[]>(
       'SELECT id,project,actor,filename,digest,kind,created FROM team_files WHERE project=? ORDER BY created DESC',
       [p.id],
     )
     p.files = files
-    p.experts = [{ id: p.agent, agentId: p.agent }]
-    p.skills = [
-      ...(p.developer === me ? ['arkui-adapt'] : []),
-      ...(p.tester === me || p.canManage ? ['device-review'] : []),
-    ]
-    if (!p.capabilityVersion || !agents.some((a) => a.id === p.agent)) p.capabilityVersion = null
-    if (p.developer !== me || !p.capabilityVersion) p.experts = []
-    p.connectors = p.developer === me ? ['project-query'] : []
-    if (!p.capabilityVersion) {
-      p.skills = []
-      p.connectors = []
-    }
     p.knowledge = p.criteria.join('\n')
     const [run] = await db.query<RowDataPacket[]>(
       'SELECT * FROM team_runs WHERE project=? ORDER BY started DESC LIMIT 1',
@@ -224,9 +231,9 @@ async function projects(db: PoolConnection, space: number, user: RowDataPacket, 
     )
     if (p.phase === 'running' && run[0]?.expires < Date.now()) p.phase = 'interrupted'
     p.tasks = p.plan.map((step: string, i: number) => ({
-      skills: p.capabilityVersion ? [i === 0 ? 'arkui-adapt' : 'device-review'] : [],
-      experts: i === 0 ? p.experts : [],
-      connectors: i === 0 ? p.connectors : [],
+      experts: p.experts,
+      skills: p.skills,
+      connectors: p.connectors,
       id: p.id + '-' + i,
       title: step,
       criteria: p.knowledge,
@@ -239,7 +246,16 @@ async function projects(db: PoolConnection, space: number, user: RowDataPacket, 
             : 'waiting',
     }))
   }
-  return items
+  if (consoleView) return { visible: items, agents, catalog }
+  const expertIds = new Set(items.flatMap(p => p.experts.map((e: { id: string }) => e.id)))
+  const filter = (kind: 'skills' | 'connectors') => {
+    const ids = new Set(items.flatMap(p => p[kind]))
+    return Object.fromEntries(Object.entries(catalog[kind]).filter(([id]) => ids.has(id)))
+  }
+  return {
+    visible: items, agents: agents.filter(a => expertIds.has(a.id)),
+    catalog: { skills: filter('skills'), connectors: filter('connectors') },
+  }
 }
 function phaseIndex(phase: string) {
   return phase === 'review' ? 2 : phase === 'test' ? 1 : 0
@@ -249,16 +265,10 @@ const wizard = z.object({
   title: name,
   goal: note,
   criteria: z.array(note).min(1).max(20),
-  agent: name,
   developer: uuid,
   tester: uuid,
   approved: z.boolean(),
 })
-function candidates(space: number) {
-  return listEmployees(space)
-    .filter((a) => a.skills.some((s) => /^Ark(UI|TS)$/i.test(s)))
-    .map(({ id, role, skills, responsibility }) => ({ id, role, skills, responsibility }))
-}
 
 async function infer(instruction: string, input: unknown) {
   const response = await fetch(process.env.WORK_MODEL_URL!, {
@@ -285,29 +295,19 @@ async function infer(instruction: string, input: unknown) {
   }
 }
 
-async function plan(input: z.infer<typeof wizard>, space: number) {
-  const agents = candidates(space).filter((a) => input.agent === 'auto' || input.agent === a.id)
-  requireThat(agents.length, '项目需要具备 ArkTS 或 ArkUI 技能的 Agent')
-  const preferred = agents.find((a) => a.role === '应用开发') ?? agents[0]
-  if (!process.env.WORK_MODEL_URL)
-    return {
-      agent: preferred,
-      tasks: ['修改应用并编译', '真机验证与记录', '逐项复核与验收'],
-      reason: preferred.skills.join('、'),
-    }
+async function plan(input: z.infer<typeof wizard>) {
+  if (!process.env.WORK_MODEL_URL) return ['执行项目计划', '核对交付成果', '验收与确认']
   const result = await infer(
-    '按目标和技能从候选人选一位开发 Agent，按开发编译、真机验证、人工验收顺序拆成三项具体工作。返回 {"agent":"候选人id","reason":"匹配原因","tasks":["标题","标题","标题"]}。',
-    { goal: input.goal, criteria: input.criteria, agents },
+    '根据项目目标和验收标准，按执行、验证、验收顺序拆成三项工作。返回 {"tasks":["标题","标题","标题"]}。',
+    { goal: input.goal, criteria: input.criteria },
   )
-  const parsed = z.object({ agent: name, reason: note, tasks: z.array(name).length(3) }).safeParse(result)
-  requireThat(parsed.success, '规划缺少执行者、理由或工作项，请重试')
-  const agent = agents.find((a) => a.id === parsed.data.agent)
-  requireThat(agent, '规划结果超出授权候选范围')
-  return { ...parsed.data, agent }
+  const parsed = z.object({ tasks: z.array(name).length(3) }).safeParse(result)
+  requireThat(parsed.success, '规划缺少工作项，请重试')
+  return parsed.data.tasks
 }
 
 const verdict = z.enum(['pass', 'fail', 'missing'])
-const record = z.object({ device: name, system: name, report: note, build: uuid, results: z.array(verdict) })
+const record = z.object({ device: name.optional(), system: name.optional(), report: note, build: uuid, results: z.array(verdict) })
 async function assess(db: PoolConnection, space: number, me: string, b: Record<string, unknown>) {
   if (!process.env.WORK_MODEL_URL) return
   const [rows] = await db.query<RowDataPacket[]>(
@@ -319,7 +319,7 @@ async function assess(db: PoolConnection, space: number, me: string, b: Record<s
   const criteria = rows[0].criteria
   requireThat(input.results.length === criteria.length)
   const result = await infer(
-    '根据真机测试文字记录，按标准原顺序逐条输出 JSON 数组，每项为 {"result":"pass 或 fail 或 missing","reason":"根据记录给出理由"}。不推断未提供的证据。',
+    '根据交付验证记录，按标准原顺序逐条输出 JSON 数组，每项为 {"result":"pass 或 fail 或 missing","reason":"根据记录给出理由"}。不推断未提供的证据。',
     { criteria, ...input },
   )
   const parsed = z
@@ -350,7 +350,7 @@ async function act(
   requireThat(owner || allowed(p, me))
   if (p.phase === 'draft')
     requireThat(
-      ['archive', 'settings', 'member_add', 'member_remove', 'remove_project'].includes(op),
+      ['archive', 'settings', 'capabilities', 'member_add', 'member_remove', 'remove_project'].includes(op),
       '请先完善项目配置',
     )
   if (p.phase === 'archived') requireThat(op === 'restore', '请先恢复项目')
@@ -431,15 +431,34 @@ async function act(
     }
     detail.member = id
   } else if (op === 'capabilities') {
-    requireThat(!(phase === 'running' && b.enabled === true))
     requireThat(owner && phase !== 'done')
     const enabled = z.boolean().parse(b.enabled)
+    requireThat(!enabled || phase !== 'running', '请先停用正在执行的能力')
+    const binding = bindingSchema.parse(b.binding)
+    const available = availableBinding(binding, projectExperts(space), await projectCatalog(db, space))
+    requireThat(
+      (['experts', 'skills', 'connectors'] as const).every(key => available[key].length === binding[key].length),
+      '所选能力已停用或不属于当前空间')
+    if (enabled) {
+      requireThat(binding.experts.length || binding.skills.length || binding.connectors.length, '请选择 AI 能力')
+      requireThat(binding.members.length, '请选择授权成员')
+    }
+    if (binding.members.length) {
+      const [members] = await db.query<RowDataPacket[]>(
+        `SELECT a.id FROM team_accounts a LEFT JOIN team_disabled d ON d.member=a.id
+          WHERE a.space=? AND d.member IS NULL AND a.id IN (?) AND
+          (EXISTS (SELECT 1 FROM team_members m WHERE m.project=? AND m.member=a.id)
+           OR EXISTS (SELECT 1 FROM team_project_admins g WHERE g.space=a.space AND g.source='team' AND g.project=? AND g.member=a.id)) FOR UPDATE`,
+        [space, binding.members, p.id, p.id],
+      )
+      requireThat(members.length === binding.members.length, '只能授权给本项目已启用的成员')
+    }
     if (!enabled && ['running', 'ready'].includes(phase)) {
       if (phase === 'running')
         await db.query("UPDATE team_runs SET outcome='revoked' WHERE project=? AND outcome IS NULL", [p.id])
       phase = 'paused'
     }
-    detail = { version: 1, enabled }
+    detail = { version: p.rev + 1, enabled, binding }
   } else if (op === 'authorize') {
     requireThat(owner && ['pending', 'paused', 'failed', 'running'].includes(phase))
     if (phase === 'running') {
@@ -453,17 +472,16 @@ async function act(
     phase = 'ready'
   } else if (op === 'claim') {
     requireThat(dev && phase === 'ready')
-    const [release] = await db.query<RowDataPacket[]>(
-      "SELECT detail FROM team_events WHERE project=? AND op='capabilities' ORDER BY rev DESC LIMIT 1",
+    const [events] = await db.query<RowDataPacket[]>(
+      "SELECT op,rev,detail FROM team_events WHERE project=? AND op IN ('capabilities','member_remove','configure') ORDER BY rev DESC",
       [p.id],
     )
-    requireThat(
-      release[0]?.detail.enabled !== false && candidates(space).some((a) => a.id === p.agent),
-      '项目能力已停用',
-    )
+    const binding = lastBinding(p, events)
+    const { experts, skills, connectors } = availableBinding(binding, projectExperts(space), await projectCatalog(db, space))
+    requireThat(binding.enabled && binding.members.includes(me) && experts.length, '请先向执行人授权项目专家')
     const run = randomUUID()
     await db.query('INSERT INTO team_runs VALUES (?,?,?,?,?,NULL)', [run, p.id, me, now, now + 90000])
-    detail = { run, version: 1, agent: p.agent, skill: 'arkui-adapt', tool: 'project_query' }
+    detail = { run, version: binding.version, agent: experts[0], experts, skills, connectors }
     phase = 'running'
   } else if (op === 'finish' || op === 'renew') {
     requireThat(dev && phase === 'running')
@@ -501,14 +519,14 @@ async function act(
       .max(180)
       .regex(/^[^\\/:*?"<>|\x00-\x1f]+$/)
       .parse(b.filename)
-    if (kind === 'build') requireThat(/\.hap$/i.test(filename), '请选择 HAP 安装包')
-    else requireThat(/\.(png|jpe?g|webp|log|txt|md|pdf)$/i.test(filename), '请选择截图、日志或文档')
+    if (kind === 'evidence') requireThat(/\.(png|jpe?g|webp|log|txt|md|pdf)$/i.test(filename), '请选择截图、日志或文档')
+    else requireThat(/\.(pdf|docx?|xlsx?|pptx?|txt|md|csv|zip|png|jpe?g|webp)$/i.test(filename), '请选择交付文档、图片或归档文件')
     const [source] = await db.query<RowDataPacket[]>(
       "SELECT detail FROM team_events WHERE project=? AND op='finish' ORDER BY rev DESC LIMIT 1",
       [p.id],
     )
     const origin = source[0]?.detail
-    requireThat(origin?.run && (kind !== 'build' || origin.digest === digest), '文件与本次构建的安装包不一致')
+    requireThat(origin?.run && (kind !== 'build' || origin.digest === digest), '文件与本次交付记录不一致')
     const id = randomUUID()
     await mkdir(folder, { recursive: true })
     await writeFile(join(folder, id), file, { flag: 'wx' })
@@ -953,14 +971,13 @@ team.use(async (req, res) => {
         'SELECT a.id,a.name,p.fullName,p.position,a.admin,d.member IS NOT NULL AS disabled FROM team_accounts a LEFT JOIN team_profiles p ON p.member=a.id LEFT JOIN team_disabled d ON d.member=a.id WHERE a.space=? ORDER BY name',
         [space],
       )
-      const visible = await projects(db, space, user, b.scope)
+      const { visible, agents, catalog } = await projects(db, space, user, b.scope)
       const ids = new Set(
         visible.flatMap((p) => [...p.members, ...p.events.map((e: RowDataPacket) => e.actor)]),
       )
       for (const id of ids)
         if (!people.some((p) => p.id === id))
           people.push({ id, name: '系统管理员', external: true } as RowDataPacket)
-      const agents = candidates(space)
       res.json({
         me,
         account: { ...user, workspaceName: req.workspace?.name },
@@ -970,19 +987,7 @@ team.use(async (req, res) => {
             : people.filter((p) => ids.has(p.id) || p.id === me),
         agents,
         projects: visible,
-        catalog: {
-          skills: {
-            'arkui-adapt': {
-              name: '横竖屏适配',
-              description: '检查布局约束，使用弹性内容区，保留提交按钮并编译验证。',
-            },
-            'device-review': {
-              name: '真机核验',
-              description: '按验收标准记录同一版本的设备、系统、横屏点击和竖屏回归结果。',
-            },
-          },
-          connectors: { 'project-query': { name: '项目查询' } },
-        },
+        catalog,
       })
     } else if (b.op === 'create' && b.criteria === undefined) {
       requireThat(user.canCreate, '没有创建项目权限')
@@ -1024,13 +1029,13 @@ team.use(async (req, res) => {
         [space, assigned],
       )
       requireThat(people.length === assigned.length, '请选择当前空间已启用的员工')
-      const { tasks, agent, reason } = await plan(input, space)
+      const tasks = await plan(input)
       const now = Date.now()
       const fields = [
         input.title,
         input.goal,
         JSON.stringify(input.criteria),
-        agent.id,
+        null,
         input.developer,
         input.tester,
         input.approved,
@@ -1039,16 +1044,15 @@ team.use(async (req, res) => {
       ]
       await db.beginTransaction()
       const existing = editing ? await editable(true) : null
+      const removed = existing
+        ? [existing.developer, existing.tester].filter(id => id && id !== existing.owner && !assigned.includes(id))
+        : []
       if (existing) {
+        if (removed.length) await db.query('DELETE FROM team_members WHERE project=? AND member IN (?)', [id, removed])
         await db.query(
           'UPDATE team_projects SET title=?,goal=?,criteria=?,agent=?,developer=?,tester=?,approved=?,phase=?,plan=?,rev=rev+1 WHERE id=?',
           [...fields, id],
         )
-        await db.query('DELETE FROM team_members WHERE project=? AND member IN (?,?)', [
-          id,
-          existing.developer,
-          existing.tester,
-        ])
       } else {
         await db.query(
           'INSERT INTO team_projects (id,space,owner,title,goal,criteria,agent,developer,tester,approved,phase,plan,created,rev) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0)',
@@ -1063,11 +1067,8 @@ team.use(async (req, res) => {
         me,
         b.op,
         JSON.stringify({
+          removed,
           planner: process.env.WORK_MODEL_URL ? 'model' : 'template',
-          role: agent.role,
-          match: reason,
-          agent: agent.id,
-          version: 1,
         }),
         now,
       ])

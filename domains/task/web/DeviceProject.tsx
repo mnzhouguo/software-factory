@@ -77,7 +77,7 @@ type CatalogItem = { id: string; name: string; description?: string; kind?: stri
 export type DeviceData = {
   me: string;
   projects: Project[];
-  agents: { id: string; role: string }[];
+  agents: { id: string; role: string; actions?: { action: string; name: string }[] }[];
   catalog?: {
     connectors: Record<string, CatalogItem>;
     skills: Record<string, CatalogItem>;
@@ -120,6 +120,7 @@ export default function DeviceProject({
   const [planId, selectPlan] = useState("");
   const [tab, setTab] = useState(task ? "tasks" : "overview");
   const [operation, edit] = useState("");
+  const [form] = Form.useForm();
   const [error, fail] = useState("");
   const [saving, save] = useState(false);
   const p = data.projects.find((x) => x.id === pid)!;
@@ -447,6 +448,9 @@ export default function DeviceProject({
       >
         <Form
           layout="vertical"
+          form={form}
+          clearOnDestroy
+          onValuesChange={change => { if ("agent" in change) form.setFieldValue("skill", "digest"); }}
           onFinish={submit}
           initialValues={{
             title: operation === "add" ? p.planItems.find((x) => x.id === planId)?.title : undefined,
@@ -490,13 +494,18 @@ export default function DeviceProject({
                   ]}
                 />
               </Form.Item>
-              <Form.Item label="处理能力" name="skill">
-                <Select
-                  options={[
-                    { label: "资料摘编", value: "digest" },
-                    { label: "鸿蒙政策核验 · 需岗位已发布 Skill", value: "harmony-policy" },
-                  ]}
-                />
+              <Form.Item noStyle dependencies={["agent"]}>
+                {({ getFieldValue }) => {
+                  const actions = data.agents.find(a => a.id === getFieldValue("agent"))?.actions ?? [];
+                  return (
+                    <Form.Item label="处理能力" name="skill">
+                      <Select options={[
+                        { label: actions.find(s => s.action === "digest")?.name || "资料摘编", value: "digest" },
+                        ...actions.filter(s => s.action !== "digest").map(s => ({ label: s.name, value: s.action })),
+                      ]} />
+                    </Form.Item>
+                  );
+                }}
               </Form.Item>
               <Form.Item label="依赖" name="depends">
                 <Select mode="multiple" options={p?.tasks.map((a) => ({ value: a.id, label: a.title }))} />

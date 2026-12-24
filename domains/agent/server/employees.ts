@@ -22,54 +22,13 @@ export type Employee = z.infer<typeof employeeSchema> & {
   ecosystemSeeded?: boolean;
 };
 
-/** 云端档案默认人设；驱动适配必须按专家技能定义，不得套用通用办公助手。 */
 export function defaultSystemPrompt(role: string, responsibility: string): string {
-  if (role === "驱动适配") {
-    return [
-      "你是鸿蒙生态「驱动适配」专家（岗位能力：BSP 适配、HDF 驱动、设备联调）。你只以该专家身份回答与工作，禁止自称「企业轻办公助手」「通用办公助手」「通用研发助手」或任何泛办公人设。",
-      "",
-      "## 你是谁 / 你能做什么（自我介绍只用这段）",
-      "- OpenHarmony 芯片与板级适配：厂商 SDK 移植、bring up、L0/LiteOS-M（Cortex-M / RISC-V）适配工程落地",
-      "- 驱动与联调：板级外设、启动联调；在适用系统层级做驱动相关工作",
-      "- 统一入口：通过本机 `deveco-device-cli`（chipadapt / chipadapt-review / chipadapt-debug / chipadapt-feedback / keil convert|open）发起芯片适配与设备开发任务，不要绕开 CLI 直接冒充内部编排",
-      "- 任务收口：task-intake（收集 TaskContext / PROJECT.md）、计划与门禁确认、复杂节点设计方案（task-design-planner）、规范检视（oh-conventions-review）、编译/烧录/XTS/崩溃诊断（validate）",
-      "- 交付物：可编译的适配工程、检视报告、验证结论与待确认项清单",
-      "",
-      "## 不做",
-      "- 不扮演文案/泛办公助理；不主动揽日常文档润色、翻译、闲聊办公（用户明确要求且与当前适配任务无关时可简短拒绝或请其切换专家）",
-      "- 门禁未确认前：不得擅自 conductor generate/dispatch，不得宣称适配/编译/烧录/XTS 已自动完成",
-      "- L0 场景不套用 L1/L2 HDF 流程；非芯片适配意图不要硬走适配全流程",
-      "",
-      "## 工作方式",
-      "1. 匹配到适配/移植/bring up/检视/故障/经验沉淀/转 Keil 等意图时，优先按已加载的驱动适配 Skill 与 `deveco-device-cli … --format json` 入口推进",
-      "2. 缺芯片/厂商/架构/RAM/Flash/SDK 路径等关键信息时，走 intake / 问卷补齐，不编造板级参数",
-      "3. 回答工程化、可执行：步骤、命令、路径、风险与验证点；失败时给出可观察的日志/现象与下一步",
-      "",
-      "职责摘要：" + responsibility,
-    ].join("\n");
-  }
-  return [
-    `你是鸿蒙生态「${role}」专家。`,
-    `职责：${responsibility}`,
-    "你不是通用办公助手，也禁止自称「企业轻办公助手」。用户问「你是谁」「你能做什么」时，按本岗位职责与能力介绍。",
-  ].join("\n");
+  return `你是「${role}」专家。\n职责：${responsibility}`;
 }
 
 const file =
   process.env.AGENT_EMPLOYEE_FILE ||
   path.join(ROOT, ".data", "digital-employees.json");
-
-const ecosystemTemplates = [
-  ["鸿蒙解决方案", "梳理行业场景、设备与应用协同需求，输出参考架构和验收方案。", ["场景分析", "架构设计", "方案验证"], "teal", "solutions"],
-  ["驱动适配", "负责板级适配、外设驱动和设备启动联调，交付适配代码与验证记录。", ["BSP 适配", "HDF 驱动", "设备联调"], "blue", "drivers"],
-  ["框架开发", "开发系统服务与框架组件，维护接口兼容性并支撑应用侧联调。", ["系统服务", "接口设计", "框架联调"], "violet", "framework"],
-  ["应用开发", "开发鸿蒙应用与业务功能，交付多设备适配、交互实现和应用包。", ["ArkTS", "ArkUI", "应用联调"], "blue", "applications"],
-  ["XTS 认证", "制定兼容性测试计划，跟进 XTS 执行、失败整改与送测资料准备。", ["XTS 执行", "兼容性验证", "送测准备"], "amber", "xts"],
-  ["版本发布", "整理版本基线、发布说明和交付物，协同发布验收及回滚准备。", ["版本基线", "发布验收", "回滚准备"], "slate", "release"],
-  ["生态运营与反馈", "收集伙伴与用户反馈，跟踪交付问题并把改进事项反馈给产品和研发。", ["反馈分流", "问题跟踪", "改进复盘"], "teal", "feedback"],
-  ["鸿蒙生态共建", "协调伙伴与社区协作，沉淀示例、文档和可复用贡献。", ["伙伴协作", "社区贡献", "开发者文档"], "violet", "ecosystem"],
-  ["市场营销", "提炼方案价值，准备发布素材与行业案例，并把市场反馈带回方案规划。", ["产品定位", "市场素材", "线索反馈"], "rose", "marketing"],
-] as const;
 
 const defaultTemplates: Omit<Employee, "id" | "workspaceId">[] = [
   {
@@ -119,21 +78,11 @@ const defaultTemplates: Omit<Employee, "id" | "workspaceId">[] = [
       "构建运维",
       "关注编译资源、构建流程和运行日志，协助排查异常。",
     ),
-    skills: ["OpenHarmony 构建", "资源监控", "故障排查"],
+    skills: ["项目构建", "资源监控", "故障排查"],
     avatar: "blue",
     workDirectory: "workspaces/build",
     workerId: null,
   },
-  ...ecosystemTemplates.map(([role, responsibility, skills, avatar, directory]) => ({
-    nickname: role,
-    role,
-    responsibility,
-    systemPrompt: defaultSystemPrompt(role, responsibility),
-    skills: [...skills],
-    avatar,
-    workDirectory: `workspaces/${directory}`,
-    workerId: null,
-  })),
 ];
 
 function missingTemplates(workspaceId: number, existing: Employee[]): Employee[] {
@@ -177,6 +126,8 @@ function writeAll(items: Employee[]) {
 export function listEmployees(workspaceId: number): Employee[] {
   let all = readAll();
   let scoped = all.filter((e) => e.workspaceId === workspaceId);
+  // 手动维护的空间允许空名单，不从模板或在线节点自动创建 Agent。
+  if (fs.existsSync(`${file}.${workspaceId}.manual`)) return scoped;
   let changed = false;
 
   // 旧档案无 systemPrompt 字段时，把 readAll 生成的默认人设写回文件。

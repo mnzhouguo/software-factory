@@ -77,7 +77,6 @@ function ProjectForm({
           developer: project?.developer,
           tester: project?.tester,
           criteria: project?.criteria.join("\n"),
-          agent: project?.agent || "auto",
           approved: !!project?.approved,
         }}
       >
@@ -94,26 +93,16 @@ function ProjectForm({
             </Form.Item>
             <div className="console-pair">
               {["developer", "tester"].map((name, i) => (
-                <Form.Item key={name} label={i ? "测试人员" : "开发人员"} name={name} rules={required}>
+                <Form.Item key={name} label={i ? "验证人" : "执行人"} name={name} rules={required}>
                   <Select options={people} placeholder="选择员工" showSearch optionFilterProp="label" />
                 </Form.Item>
               ))}
             </div>
-            <div className="console-pair">
-              <Form.Item label="适配 Agent" name="agent">
-                <Select
-                  options={[
-                    { label: "按 ArkUI / ArkTS 技能匹配", value: "auto" },
-                    ...data.staff.agents.map((a) => ({ label: a.role, value: a.id })),
-                  ]}
-                />
-              </Form.Item>
-              <Form.Item name="approved" valuePropName="checked" label="允许客户端开工及自动返工">
-                <Switch checkedChildren="已授权" unCheckedChildren="逐次确认" />
-              </Form.Item>
-            </div>
+            <Form.Item name="approved" label="允许客户端开工及自动返工">
+              <Switch checkedChildren="已授权" unCheckedChildren="逐次确认" />
+            </Form.Item>
             <p className="console-note">
-              保存后生成开发、测试和验收任务。未授权开工时，项目将等待负责人确认。
+              保存后生成执行、验证和验收任务。请在「AI 能力」中单独授权。
             </p>
           </>
         )}
@@ -277,7 +266,7 @@ export default function WorkPage() {
                       ["ready", "待执行"],
                       ["running", "执行中"],
                       ["share", "待共享"],
-                      ["test", "真机验证"],
+                      ["test", "交付验证"],
                       ["review", "待验收"],
                       ["paused", "已暂停"],
                       ["failed", "执行失败"],

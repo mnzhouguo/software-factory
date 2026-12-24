@@ -149,7 +149,7 @@ export default function CollabConnectorsPage() {
     form.setFieldsValue({
       name: "",
       description: "",
-      kind: "harmony",
+      kind: "mcp",
       endpoint: "",
       enabled: true,
     });
@@ -170,7 +170,7 @@ export default function CollabConnectorsPage() {
       const body = {
         name: values.name.trim(),
         description: values.description.trim(),
-        kind: values.kind?.trim() || "harmony",
+        kind: values.kind?.trim() || "mcp",
         endpoint: values.endpoint?.trim() || "",
         enabled: values.enabled,
       };
@@ -349,7 +349,7 @@ export default function CollabConnectorsPage() {
                     </p>
                     <div className="collab-catalog-item-meta">
                       <span className="collab-catalog-pill collab-catalog-pill--tag">
-                        {item.kind || "harmony"}
+                        {item.kind || "mcp"}
                       </span>
                     </div>
                   </button>
@@ -415,7 +415,7 @@ export default function CollabConnectorsPage() {
                         <Input placeholder="例如：飞书连接器" maxLength={120} />
                       </Form.Item>
                       <Form.Item name="kind" label="类型标识">
-                        <Input placeholder="例如：harmony-feishu" maxLength={60} />
+                        <Input placeholder="例如：mcp" maxLength={60} />
                       </Form.Item>
                       <Form.Item
                         className="collab-catalog-span-2"

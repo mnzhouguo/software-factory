@@ -405,12 +405,12 @@ export default function ConsoleLayout({
       >
         <div className="guide-step">
           <strong>准备员工和目标</strong>
-          <p>在员工与权限中开通账号，在当前空间新建项目，选择开发、测试人员和验收标准。</p>
+          <p>在员工与权限中开通账号，在当前空间新建项目，选择执行人、验证人和验收标准。</p>
         </div>
         <div className="guide-step">
           <strong>执行和验收</strong>
           <p>
-            员工在客户端登录同一工作空间，执行开发、确认共享并提交测试记录。负责人在成果验收中核对当前版本。
+            员工在客户端登录同一工作空间，执行开发、确认共享并提交验证记录。负责人在成果验收中核对当前版本。
           </p>
         </div>
         <div className="guide-step">

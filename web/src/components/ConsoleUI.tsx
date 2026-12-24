@@ -143,7 +143,7 @@ const states: Record<string, [string, string]> = {
   interrupted: ["执行中断", "error"],
   paused: ["已暂停", "orange"],
   share: ["待共享", "orange"],
-  test: ["真机验证", "blue"],
+  test: ["交付验证", "blue"],
   review: ["待验收", "gold"],
   help: ["等待协助", "orange"],
   active: ["进行中", "blue"],

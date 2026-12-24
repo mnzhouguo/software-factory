@@ -48,7 +48,7 @@ export default function ProjectMembers({
   const rows = p.members.map((id) => {
     const m = people.get(id);
     const manager = p.managers?.includes(id) ?? false;
-    const roles = [p.owner === id && "验收", p.developer === id && "开发", p.tester === id && "测试"].filter(
+    const roles = [p.owner === id && "验收", p.developer === id && "执行", p.tester === id && "验证"].filter(
       Boolean,
     );
     return {
