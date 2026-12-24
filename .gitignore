@@ -18,6 +18,6 @@ server/dist/
 web/dist/
 *.tsbuildinfo
 # Keep every file under .data/ versioned (including runtime binaries, logs and venv)
-!.data/**
+.data/**
 
 .tmp-owc/

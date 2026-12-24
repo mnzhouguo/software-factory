@@ -9,6 +9,7 @@ import type { PoolConnection, RowDataPacket } from 'mysql2/promise'
 import { ROOT } from '../../../server/src/config.js'
 import { getPool } from '../../../server/src/db/pool.js'
 import { availableBinding, bindingSchema, lastBinding, projectCatalog, projectExperts } from './capabilities.js'
+import { hydrateEvent, hydratePlan, hydrateProject, readJson, upgradeMysqlJsonColumns } from './json-fields.js'
 
 const derive = promisify(scrypt)
 const hash = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
@@ -40,6 +41,7 @@ const schema = [
 ]
 export async function ensureTeamSchema() {
   for (const table of schema) await getPool().query('CREATE TABLE IF NOT EXISTS ' + table + ' ENGINE=InnoDB')
+  await upgradeMysqlJsonColumns()
   // Bootstrap the original installation once. Subsequent checks use the account ID.
   await bootstrapSystemAdmin()
 }
@@ -179,6 +181,7 @@ async function projects(db: PoolConnection, space: number, user: RowDataPacket, 
   const agents = projectExperts(space)
   const catalog = await projectCatalog(db, space)
   for (const p of items) {
+    hydrateProject(p)
     const [members] = await db.query<RowDataPacket[]>('SELECT member FROM team_members WHERE project=?', [
       p.id,
     ])
@@ -191,13 +194,17 @@ async function projects(db: PoolConnection, space: number, user: RowDataPacket, 
         'SELECT id,body,rev,updated FROM team_plans WHERE project=? ORDER BY updated DESC,id',
         [p.id],
       )
-      p.plans = plans.map(({ body, id, rev, updated }) => ({ ...body, id, rev, updated }))
+      p.plans = plans.map((row) => {
+        hydratePlan(row)
+        return { ...row.body, id: row.id, rev: row.rev, updated: row.updated }
+      })
     }
     p.members = [...new Set([...members.map((m) => m.member), ...managers])]
     const [events] = await db.query<RowDataPacket[]>(
       'SELECT * FROM team_events WHERE project=? ORDER BY rev DESC',
       [p.id],
     )
+    events.forEach(hydrateEvent)
     const binding = lastBinding(p, events)
     const available = availableBinding(binding, agents, catalog)
     const recipients = binding.members.filter(id => p.members.includes(id))
@@ -316,7 +323,7 @@ async function assess(db: PoolConnection, space: number, me: string, b: Record<s
   )
   requireThat(rows[0])
   const input = record.parse(b)
-  const criteria = rows[0].criteria
+  const criteria = readJson<string[]>(rows[0].criteria, [])
   requireThat(input.results.length === criteria.length)
   const result = await infer(
     '根据交付验证记录，按标准原顺序逐条输出 JSON 数组，每项为 {"result":"pass 或 fail 或 missing","reason":"根据记录给出理由"}。不推断未提供的证据。',
@@ -344,7 +351,7 @@ async function act(
     'SELECT * FROM team_projects WHERE space=? AND id=? FOR UPDATE',
     [space, uuid.parse(b.project)],
   )
-  const p = rows[0]
+  const p = rows[0] && hydrateProject(rows[0])
   requireThat(p && p.rev === Number(b.rev))
   const owner = await canManage(db, space, p, user)
   requireThat(owner || allowed(p, me))
@@ -386,6 +393,7 @@ async function act(
       "SELECT detail FROM team_events WHERE project=? AND rev=? AND op='archive'",
       [p.id, p.rev],
     )
+    events.forEach(hydrateEvent)
     phase = name.parse(events[0]?.detail.previous)
   } else if (op === 'settings') {
     requireThat(owner && phase !== 'archived')
@@ -476,6 +484,7 @@ async function act(
       "SELECT op,rev,detail FROM team_events WHERE project=? AND op IN ('capabilities','member_remove','configure') ORDER BY rev DESC",
       [p.id],
     )
+    events.forEach(hydrateEvent)
     const binding = lastBinding(p, events)
     const { experts, skills, connectors } = availableBinding(binding, projectExperts(space), await projectCatalog(db, space))
     requireThat(binding.enabled && binding.members.includes(me) && experts.length, '请先向执行人授权项目专家')
@@ -525,6 +534,7 @@ async function act(
       "SELECT detail FROM team_events WHERE project=? AND op='finish' ORDER BY rev DESC LIMIT 1",
       [p.id],
     )
+    source.forEach(hydrateEvent)
     const origin = source[0]?.detail
     requireThat(origin?.run && (kind !== 'build' || origin.digest === digest), '文件与本次交付记录不一致')
     const id = randomUUID()
@@ -567,6 +577,7 @@ async function act(
       "SELECT detail FROM team_events WHERE project=? AND op='capabilities' ORDER BY rev DESC LIMIT 1",
       [p.id],
     )
+    release.forEach(hydrateEvent)
     phase = p.approved && counts[0].total < 3 && release[0]?.detail.enabled !== false ? 'ready' : 'paused'
   }
   await db.query('UPDATE team_projects SET phase=?,rev=rev+1 WHERE id=?', [phase, p.id])
@@ -1017,7 +1028,7 @@ team.use(async (req, res) => {
           'SELECT * FROM team_projects WHERE space=? AND id=?' + (lock ? ' FOR UPDATE' : ''),
           [space, id],
         )
-        const p = rows[0]
+        const p = rows[0] && hydrateProject(rows[0])
         requireThat(p && (await canManage(db, space, p, user)), '无权修改该项目')
         requireThat(['draft', 'pending'].includes(p.phase) && p.rev === b.rev, '项目状态已变化，请刷新后重试')
         return p

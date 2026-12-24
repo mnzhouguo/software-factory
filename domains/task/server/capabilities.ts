@@ -1,6 +1,7 @@
 import type { PoolConnection, RowDataPacket } from 'mysql2/promise'
 import { z } from 'zod'
 import { listEmployees } from '../../agent/server/employees.js'
+import { hydrateEvent, readJson } from './json-fields.js'
 
 export async function projectCatalog(db: PoolConnection, workspace: number) {
   const [connectorRows] = await db.query<RowDataPacket[]>(
@@ -50,10 +51,19 @@ export function availableBinding(binding: Binding, agents: ReturnType<typeof pro
 
 // 旧项目只保留已分配的专家，不从岗位推断技能或连接器。
 export function lastBinding(p: RowDataPacket, events: RowDataPacket[]) {
+  events.forEach(hydrateEvent)
   const event = events.find(e => e.op === 'capabilities')
-  const binding: Binding = event?.detail.binding ?? {
-    experts: p.agent ? [p.agent] : [], skills: [], connectors: [], members: p.developer ? [p.developer] : [],
-  }
+  const stored = event?.detail.binding
+  const binding: Binding = stored
+    ? {
+        experts: readJson(stored.experts, []),
+        skills: readJson(stored.skills, []),
+        connectors: readJson(stored.connectors, []),
+        members: readJson(stored.members, []),
+      }
+    : {
+        experts: p.agent ? [p.agent] : [], skills: [], connectors: [], members: p.developer ? [p.developer] : [],
+      }
   const removed = new Set<string>()
   for (const e of events) {
     if (e.rev <= (event?.rev ?? -1)) break
